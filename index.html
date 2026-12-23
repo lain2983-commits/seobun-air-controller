@@ -568,27 +568,60 @@
   .rp-grp-head { display: flex; align-items: center; gap: 6px; margin: 0 2px 4px; }
   .rp-grp-t { font-size: 12.5px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
   .rp-grp-s { font-size: 11px; font-weight: 700; color: var(--muted); }
-  .rp-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-  .rp-step { position: relative; border: 1px solid var(--line); border-radius: 12px; background: #17171A; padding: 3px 5px 3px 4px; transition: border-color .15s ease, background .15s ease, box-shadow .15s ease; }
-  .rp-top { display: flex; align-items: center; gap: 4px; min-width: 0; }
-  .rp-stepbtn { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 44px; padding: 0; border-radius: 10px; border: 1.5px solid #E4E4E7; background: #F4F4F5; color: #0A0A0B; font-family: "JetBrains Mono", Pretendard, monospace; font-size: 13px; font-weight: 800; line-height: 1; cursor: pointer; transition: transform .08s ease, background .12s ease, border-color .12s ease, box-shadow .12s ease; }
-  .rp-stepbtn:active { transform: scale(.95); }
-  .rp-stepbtn.open { border-color: var(--led-teal); box-shadow: 0 0 0 2px rgba(var(--led-teal-rgb), .30); }
-  .rp-sgrp { border: 1px solid var(--line); border-radius: 14px; background: #101013; padding: 5px 4px; margin-top: 8px; }
+  .rp-sgrp { border: 1px solid var(--line); border-radius: 14px; background: #101013; padding: 3px 4px 4px; margin-top: 5px; }
   .rp-sgrp:first-child { margin-top: 0; }
-  .rp-sgrp-head { display: flex; align-items: center; gap: 6px; margin: 1px 4px 5px; }
+  .rp-sgrp-head { display: flex; align-items: center; gap: 6px; margin: 0 4px 3px; }
   .rp-sgrp-t { font-size: 12px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; line-height: 1.2; }
-  .rp-steppick { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin: 4px 2px 4px; padding: 4px; border-radius: 12px; border: 1px solid var(--line-2); background: #0A0A0C; }
+  .rp-chipgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .rp-chip { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 54px; padding: 5px 3px 4px; border-radius: 12px; border: 1.5px solid #2A2A30; background: linear-gradient(180deg, #1D1D21 0%, #121215 100%); color: #E4E4E7; font-family: inherit; cursor: pointer; transition: transform .08s ease, border-color .15s ease, background .15s ease, box-shadow .15s ease; }
+  .rp-chip:active { transform: scale(.96); }
+  .rp-chip svg { width: 14px; height: 14px; flex-shrink: 0; display: block; color: #8E8E97; }
+  .rp-chip-t { max-width: 100%; font-size: 11.5px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rp-chip-st { display: inline-flex; align-items: center; gap: 3px; min-height: 15px; padding: 0 5px; border-radius: 999px; border: 1px solid #2E2E33; background: #1B1B1F; color: #A1A1AA; font-family: Pretendard, inherit; font-size: 9.5px; font-weight: 800; letter-spacing: 0; line-height: 1; white-space: nowrap; }
+  .rp-chip-st::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: currentColor; box-shadow: 0 0 5px currentColor; }
+  .rp-chip-st.st-run { color: var(--led-green); border-color: rgba(var(--led-green-rgb), .5); background: rgba(var(--led-green-rgb), .10); }
+  .rp-chip-st.st-run.ea { color: var(--led-blue); border-color: rgba(var(--led-blue-rgb), .5); background: rgba(var(--led-blue-rgb), .10); }
+  .rp-chip-st.st-off { color: #E0707A; border-color: rgba(var(--led-red-rgb), .45); background: rgba(var(--led-red-rgb), .10); }
+  .rp-chip-st.st-open { color: var(--led-green); border-color: rgba(var(--led-green-rgb), .5); background: rgba(var(--led-green-rgb), .10); }
+  .rp-chip-st.st-closed { color: var(--led-red); border-color: rgba(var(--led-red-rgb), .5); background: rgba(var(--led-red-rgb), .10); }
+  .rp-chip-st.st-bypass { color: var(--led-teal); border-color: rgba(var(--led-teal-rgb), .55); background: rgba(var(--led-teal-rgb), .10); }
+  .rp-chip-st.st-hold { color: #E4E4E7; border-color: rgba(255, 255, 255, .35); background: rgba(255, 255, 255, .06); }
+  .rp-chip.c-st-run svg { color: var(--led-green); }
+  .rp-chip.c-st-run-ea svg { color: var(--led-blue); }
+  .rp-chip.c-st-open svg { color: var(--led-green); }
+  .rp-chip.c-st-closed svg { color: var(--led-red); }
+  .rp-chip.c-st-bypass svg { color: var(--led-teal); }
+  .rp-chip.sel { border-color: rgba(255, 255, 255, .78); background: linear-gradient(180deg, #26262C 0%, #18181C 100%); box-shadow: 0 0 0 2px rgba(255, 255, 255, .14), 0 0 12px rgba(255, 255, 255, .16); }
+  .rp-ctrlbar { margin-top: 5px; padding: 5px 6px 6px; border-radius: 11px; border: 1px solid rgba(255, 255, 255, .16); background: #0A0A0C; }
+  .rp-cb-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .rp-cb-name { flex: 1 1 auto; min-width: 0; font-size: 12.5px; font-weight: 800; color: #FFFFFF; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rp-cb-state { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; padding: 2px 7px; border-radius: 999px; border: 1px solid #2E2E33; background: #1B1B1F; color: #A1A1AA; font-size: 10.5px; font-weight: 800; line-height: 1.3; white-space: nowrap; }
+  .rp-cb-state::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; box-shadow: 0 0 5px currentColor; }
+  .rp-cb-state.open { color: var(--led-green); border-color: rgba(var(--led-green-rgb), .5); background: rgba(var(--led-green-rgb), .10); }
+  .rp-cb-state.closed { color: var(--led-red); border-color: rgba(var(--led-red-rgb), .5); background: rgba(var(--led-red-rgb), .10); }
+  .rp-cb-state.bypass { color: var(--led-teal); border-color: rgba(var(--led-teal-rgb), .55); background: rgba(var(--led-teal-rgb), .10); }
+  .rp-cb-state.hold { color: #E4E4E7; border-color: rgba(255, 255, 255, .35); background: rgba(255, 255, 255, .06); }
+  .rp-cb-close { flex-shrink: 0; width: 44px; height: 44px; margin: -10px -6px -10px 0; padding: 0; border: 0; border-radius: 10px; background: transparent; color: #8E8E97; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  .rp-cb-close svg { width: 13px; height: 13px; }
+  .rp-cb-close:active { background: rgba(255, 255, 255, .08); color: #FFFFFF; }
+  .rp-cb-row { display: flex; align-items: center; gap: 5px; min-width: 0; margin-top: 4px; }
+  .rp-ctrlbar .rp-fanbtns { flex: 1 1 auto; margin-left: 0; }
+  .rp-ctrlbar .rp-fanbtn { flex: 1 1 0; min-width: 0; min-height: 42px; }
+  .rp-ctrlbar .rp-fanbtns.four .rp-fanbtn { font-size: 11px; }
+  .rp-cb-jump { width: 100%; min-height: 42px; padding: 0 10px; border-radius: 10px; border: 1.5px solid rgba(var(--led-blue-rgb), .65); background: rgba(var(--led-blue-rgb), .10); color: var(--led-blue); font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap; box-shadow: 0 0 9px rgba(var(--led-blue-rgb), .18); transition: transform .08s ease, background .12s ease; }
+  .rp-cb-jump:active { transform: scale(.97); background: rgba(var(--led-blue-rgb), .18); }
+  .rp-cb-steprow { display: flex; align-items: center; gap: 6px; min-width: 0; margin-top: 4px; }
+  .rp-cb-steplbl { flex-shrink: 0; font-size: 11px; font-weight: 800; color: #A1A1AA; letter-spacing: -0.01em; white-space: nowrap; }
+  .rp-steppick { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 3px; border-radius: 10px; border: 1px solid var(--line-2); background: #0A0A0C; }
+  .rp-cb-steprow .rp-steppick { flex: 1 1 auto; min-width: 0; }
   .rp-spick { min-height: 44px; padding: 0; border-radius: 9px; border: 1.5px solid var(--line-2); background: #17171A; color: #D4D4D8; font-family: "JetBrains Mono", Pretendard, monospace; font-size: 13px; font-weight: 800; line-height: 1; cursor: pointer; transition: transform .08s ease, background .12s ease, border-color .12s ease; }
   .rp-spick:active { transform: scale(.95); }
   .rp-spick.on { background: #F4F4F5; border-color: #F4F4F5; color: #0A0A0B; }
-  .rp-title { flex: 1 1 auto; min-width: 0; font-size: 13px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .rp-title-inp { flex: 1 1 80px; min-width: 0; height: 36px; padding: 0 8px; border-radius: 9px; border: 1px dashed #3A3A40; background: #0E0E10; font-family: inherit; font-size: 13px; font-weight: 800; color: var(--text); outline: none; }
+  .rp-title-inp { flex: 1 1 80px; min-width: 0; height: 40px; padding: 0 8px; border-radius: 9px; border: 1px dashed #3A3A40; background: #0E0E10; font-family: inherit; font-size: 13px; font-weight: 800; color: var(--text); outline: none; }
   .rp-title-inp:focus { border-style: solid; border-color: #F4F4F5; }
-  .rp-del { flex-shrink: 0; width: 30px; height: 36px; border: 0; border-radius: 9px; background: transparent; color: #8E8E97; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .rp-del { flex-shrink: 0; width: 36px; height: 40px; border: 0; border-radius: 9px; background: transparent; color: #8E8E97; display: flex; align-items: center; justify-content: center; cursor: pointer; }
   .rp-del svg { width: 15px; height: 15px; }
   .rp-del:active { background: rgba(var(--led-red-rgb), .14); color: var(--led-red); }
-  .rp-bot { display: flex; align-items: center; gap: 4px; margin-top: 4px; padding-left: 40px; }
   .rp-fanbtns { display: flex; gap: 4px; margin-left: auto; flex-shrink: 0; }
   .rp-fanbtn { min-height: 40px; min-width: 50px; padding: 0 9px; border-radius: 10px; border: 1.5px solid var(--line-2); background: #0E0E10; font-family: inherit; font-size: 12.5px; font-weight: 800; color: #8E8E97; cursor: pointer; white-space: nowrap; transition: transform .08s ease, border-color .15s ease, background .15s ease, color .15s ease; }
   .rp-fanbtn:active { transform: scale(.96); }
@@ -738,14 +771,7 @@
   .adv-sum > span, .dev-sec-t, .rp-grp-t { text-shadow: 0 1px 7px rgba(56, 189, 248, .26), 0 3px 12px -2px rgba(56, 189, 248, .30); }
   .rp-sgrp-t { text-shadow: 0 1px 7px rgba(56, 189, 248, .26), 0 3px 12px -2px rgba(56, 189, 248, .30); }
 
-  /* ===== 데이터 설정 댐퍼 위치 배지 (댐퍼 설정 탭 읽기 전용 표시) ===== */
-  .rp-dbadge { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; margin-left: auto; min-height: 40px; min-width: 64px; padding: 0 10px; border-radius: 10px; border: 1.5px solid var(--line-2); background: #0E0E10; font-family: inherit; font-size: 12.5px; font-weight: 800; color: #8E8E97; white-space: nowrap; cursor: pointer; transition: transform .08s ease, border-color .15s ease, background .15s ease, color .15s ease, box-shadow .15s ease; }
-  .rp-dbadge-dot { flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 6px currentColor; }
-  .rp-dbadge-go { margin-left: -1px; font-size: 14px; font-weight: 800; line-height: 1; opacity: .6; }
-  .rp-dbadge:active { transform: scale(.96); }
-  .rp-dbadge.open { border-color: rgba(var(--led-green-rgb), .75); background: rgba(var(--led-green-rgb), .14); color: var(--led-green); box-shadow: 0 0 9px rgba(var(--led-green-rgb), .18); }
-  .rp-dbadge.closed { border-color: rgba(var(--led-red-rgb), .7); background: rgba(var(--led-red-rgb), .14); color: var(--led-red); box-shadow: 0 0 9px rgba(var(--led-red-rgb), .18); }
-  .rp-dbadge.bypass { border-color: rgba(var(--led-teal-rgb), .75); background: rgba(var(--led-teal-rgb), .14); color: var(--led-teal); box-shadow: 0 0 9px rgba(var(--led-teal-rgb), .18); }
+  /* ===== 데이터 설정 칩 상태 배지 (댐퍼 설정 탭 읽기 전용 표시) ===== */
   .rp-note { display: flex; align-items: center; gap: 5px; margin: 6px 2px 0; font-size: 11px; font-weight: 600; color: var(--dim); line-height: 1.4; }
   .rp-note::before { content: ""; flex-shrink: 0; width: 4px; height: 4px; border-radius: 50%; background: rgba(var(--led-blue-rgb), .9); box-shadow: 0 0 5px rgba(var(--led-blue-rgb), .85); }
 </style>
@@ -3232,10 +3258,15 @@
     if (ref) return ref[0] === "dc" ? getDcName(ref[1]) : getAcName(ref[1]);
     return title;
   }
+  function recipeChipLabel(title) {
+    if (title === "급기(SA)") return "급기";
+    if (title === "배기(EA)") return "배기";
+    return recipeDisplayTitle(title);
+  }
   function refreshBoundRecipeTitles() {
-    $$("#recipeBody .rp-title").forEach(el => {
+    $$("#recipeBody .rp-chip-t, #recipeBody .rp-cb-name").forEach(el => {
       const t = el.dataset ? el.dataset.refTitle : null;
-      if (t) el.textContent = recipeDisplayTitle(t);
+      if (t) el.textContent = el.classList.contains("rp-chip-t") ? recipeChipLabel(t) : recipeDisplayTitle(t);
     });
   }
   /* 댐퍼 단계 ↔ 댐퍼 설정 위치(단일 기준) */
@@ -3481,8 +3512,8 @@
     let mx = 0;
     recipeData[key].forEach(s => { if (s.step > mx) mx = s.step; });
     pushUndo();
-    recipeStepPick = null;
     recipeData[key].push({ id: id, title: "새 단계", value: "열림", kind: "damper", custom: true, step: mx + 1 });
+    recipeChipSel = { key: key, id: id };
     recipePersist(key);
     renderRecipe();
     updateJson(true);
@@ -3501,8 +3532,8 @@
     return null;
   }
 
-  /* [N] 배지 탭 → 1~6 스텝 번호 선택 스트립 */
-  let recipeStepPick = null;
+  /* [N] 칩 선택 → 인라인 컨트롤 바 (스텝 번호 선택 + 팬 운전|정지 + 댐퍼 설정 이동) */
+  let recipeChipSel = null;
 
   function buildRecipeStepPicker(key, s) {
     const pick = rcEl("div", "rp-steppick");
@@ -3515,7 +3546,6 @@
       b.dataset.stepNum = String(n);
       b.setAttribute("aria-pressed", n === s.step ? "true" : "false");
       b.addEventListener("click", () => {
-        recipeStepPick = null;
         if (s.step === n) { renderRecipe(); return; }
         pushUndo();
         s.step = n;
@@ -3557,39 +3587,121 @@
     return b;
   }
 
-  function recipeStepEl(key, idx, s) {
-    const pickOpen = !!(recipeStepPick && recipeStepPick.key === key && recipeStepPick.id === s.id);
-    const li = rcEl("li", "rp-step" + (s.custom ? " custom" : ""));
-    li.dataset.stepId = s.id;
-    li.dataset.rkey = key;
-    li.dataset.idx = String(idx);
-    li.dataset.step = String(s.step);
+  function recipeChipStateCls(v, isFan, isEa) {
+    if (isFan) return v === "운전" ? ("st-run" + (isEa ? " ea" : "")) : "st-off";
+    if (v === "열림") return "st-open";
+    if (v === "닫힘") return "st-closed";
+    if (v === "바이패스") return "st-bypass";
+    return "st-hold";
+  }
+  function recipeChipStateText(v, isFan) {
+    if (isFan) return v === "운전" ? "ON" : "OFF";
+    return v;
+  }
+  function recipePosCls(v) {
+    if (v === "열림") return "open";
+    if (v === "닫힘") return "closed";
+    if (v === "바이패스") return "bypass";
+    return "hold";
+  }
 
-    const top = rcEl("div", "rp-top");
-    const stepBtn = rcEl("button", "rp-stepbtn" + (pickOpen ? " open" : ""), String(s.step));
-    stepBtn.type = "button";
-    stepBtn.setAttribute("data-noswipe", "");
-    stepBtn.setAttribute("aria-label", "스텝 " + s.step + ", 스텝 번호 바꾸기");
-    stepBtn.setAttribute("aria-expanded", pickOpen ? "true" : "false");
-    stepBtn.addEventListener("click", () => {
-      if (pickOpen) recipeStepPick = null;
-      else recipeStepPick = { key: key, id: s.id };
+  function recipeChipEl(key, idx, s) {
+    const isSel = !!(recipeChipSel && recipeChipSel.key === key && recipeChipSel.id === s.id);
+    const isFan = s.kind === "fan";
+    const isEa = isFan && s.title === "배기(EA)";
+    const val = recipeStepValue(key, s);
+    const stCls = recipeChipStateCls(val, isFan, isEa);
+    const stText = recipeChipStateText(val, isFan);
+    const fullTitle = recipeDisplayTitle(s.title);
+    const chip = rcEl("button", "rp-chip" + (isSel ? " sel" : "") + (s.custom ? " custom" : "") + " c-" + stCls.replace(/\s+/g, "-"));
+    chip.type = "button";
+    chip.dataset.stepId = s.id;
+    chip.dataset.rkey = key;
+    chip.dataset.idx = String(idx);
+    chip.dataset.kind = isFan ? "fan" : "damper";
+    chip.dataset.state = stText;
+    chip.setAttribute("data-noswipe", "");
+    chip.setAttribute("aria-pressed", isSel ? "true" : "false");
+    chip.setAttribute("aria-label", fullTitle + " " + stText + ", 설정 열기");
+    chip.appendChild(svgUse(isFan ? "i-fan" : "i-damper"));
+    const nm = rcEl("span", "rp-chip-t", recipeChipLabel(s.title));
+    if (!s.custom) nm.dataset.refTitle = s.title;
+    chip.appendChild(nm);
+    chip.appendChild(rcEl("span", "rp-chip-st " + stCls, stText));
+    chip.addEventListener("click", () => {
+      if (recipeChipSel && recipeChipSel.key === key && recipeChipSel.id === s.id) recipeChipSel = null;
+      else recipeChipSel = { key: key, id: s.id };
       renderRecipe();
     });
-    top.appendChild(stepBtn);
+    return chip;
+  }
 
-    const titleText = recipeDisplayTitle(s.title);
+  function recipeChipBar(key, idx, s) {
+    const isFan = s.kind === "fan";
     const ref = recipeStepRef(s);
     const rmode = RECIPE_MODE_OF[key] || "";
     const jumpMode = RECIPE_JUMP_OF[key] || rmode;
-    let grp = null;
+    const val = recipeStepValue(key, s);
+    const fullTitle = recipeDisplayTitle(s.title);
+    const bar = rcEl("div", "rp-ctrlbar");
+    bar.setAttribute("data-noswipe", "");
+    bar.setAttribute("data-step-id", s.id);
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", fullTitle + " 설정");
 
-    if (s.kind === "fan") {
-      /* 팬: 운전 | 정지 분할 버튼 */
+    const top = rcEl("div", "rp-cb-top");
+    if (s.custom) {
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.className = "rp-title-inp";
+      inp.maxLength = 24;
+      inp.value = s.title;
+      inp.setAttribute("aria-label", "단계 이름");
+      inp.addEventListener("input", () => {
+        s.title = String(inp.value || "").slice(0, 24);
+        recipePersist(key);
+        updateJson(true);
+        const chip = $$("#recipeBody .rp-chip").filter(x => x.dataset.stepId === s.id)[0];
+        if (chip) {
+          const ct = chip.querySelector(".rp-chip-t");
+          if (ct) ct.textContent = s.title || "새 단계";
+        }
+      });
+      top.appendChild(inp);
+      const del = rcEl("button", "rp-del");
+      del.type = "button";
+      del.setAttribute("aria-label", "단계 삭제");
+      del.appendChild(svgUse("i-x"));
+      del.addEventListener("click", () => {
+        pushUndo();
+        recipeData[key] = recipeData[key].filter(x => x.id !== s.id);
+        if (recipeChipSel && recipeChipSel.key === key && recipeChipSel.id === s.id) recipeChipSel = null;
+        recipePersist(key);
+        renderRecipe();
+        updateJson(true);
+        showToast("단계를 삭제했어요");
+      });
+      top.appendChild(del);
+    } else {
+      const nm = rcEl("span", "rp-cb-name", fullTitle);
+      nm.dataset.refTitle = s.title;
+      top.appendChild(nm);
+      if (!isFan) top.appendChild(rcEl("span", "rp-cb-state " + recipePosCls(val), val));
+    }
+    const close = rcEl("button", "rp-cb-close");
+    close.type = "button";
+    close.setAttribute("aria-label", "설정 닫기");
+    close.appendChild(svgUse("i-x"));
+    close.addEventListener("click", () => { recipeChipSel = null; renderRecipe(); });
+    top.appendChild(close);
+    bar.appendChild(top);
+
+    if (isFan) {
       const fv = recipeStepValue(key, s);
-      grp = rcEl("div", "rp-fanbtns");
+      const row = rcEl("div", "rp-cb-row");
+      const grp = rcEl("div", "rp-fanbtns");
       grp.setAttribute("role", "group");
-      grp.setAttribute("aria-label", titleText + " 설정");
+      grp.setAttribute("aria-label", fullTitle + " 설정");
       ["운전", "정지"].forEach(label => {
         const fb = rcEl("button", "rp-fanbtn" + (fv === label ? (label === "운전" ? " on-run" : " on-stop") : ""), label);
         fb.type = "button";
@@ -3605,29 +3717,24 @@
         });
         grp.appendChild(fb);
       });
+      row.appendChild(grp);
+      bar.appendChild(row);
     } else if (ref && rmode) {
-      /* 댐퍼 단계: 댐퍼 설정(sb_dpos_* / sb_acpos_*)의 현재 위치를 읽기 전용 배지로 표시. 탭하면 해당 모드로 댐퍼 설정 탭 이동 */
-      const cur = refPosName(ref, rmode);
-      const curCls = cur === "열림" ? "open" : (cur === "닫힘" ? "closed" : "bypass");
-      grp = rcEl("button", "rp-dbadge " + curCls);
-      grp.type = "button";
-      grp.dataset.dpos = String(POS_NAMES.indexOf(cur));
-      grp.dataset.jumpMode = jumpMode;
-      grp.setAttribute("aria-label", titleText + " 위치 " + cur + ", 댐퍼 설정에서 변경");
-      grp.title = "댐퍼 설정에서 변경";
-      const dot = rcEl("span", "rp-dbadge-dot");
-      dot.setAttribute("aria-hidden", "true");
-      grp.appendChild(dot);
-      grp.appendChild(rcEl("span", "rp-dbadge-t", cur));
-      const go = rcEl("span", "rp-dbadge-go", "›");
-      go.setAttribute("aria-hidden", "true");
-      grp.appendChild(go);
-      grp.addEventListener("click", () => jumpToDamperTab(jumpMode));
+      const row = rcEl("div", "rp-cb-row");
+      const jump = rcEl("button", "rp-cb-jump", "댐퍼 설정 이동 ›");
+      jump.type = "button";
+      jump.dataset.jumpMode = jumpMode;
+      jump.dataset.dpos = String(POS_NAMES.indexOf(val));
+      jump.setAttribute("aria-label", fullTitle + " 위치 " + val + ", 댐퍼 설정에서 변경");
+      jump.title = "댐퍼 설정에서 변경";
+      jump.addEventListener("click", () => jumpToDamperTab(jumpMode));
+      row.appendChild(jump);
+      bar.appendChild(row);
     } else {
-      /* 사용자 추가 단계: 열림 | 닫힘 | 전열 | 바이패스 */
-      grp = rcEl("div", "rp-fanbtns four");
+      const row = rcEl("div", "rp-cb-row");
+      const grp = rcEl("div", "rp-fanbtns four");
       grp.setAttribute("role", "group");
-      grp.setAttribute("aria-label", titleText + " 위치");
+      grp.setAttribute("aria-label", fullTitle + " 위치");
       RECIPE_DAMPER_OPTS.forEach(label => {
         const cls = label === "닫힘" ? "on-closed" : (label === "열림" ? "on-open" : (label === "바이패스" ? "on-bypass" : "on-hold"));
         grp.appendChild(recipePosBtn(label, cls, s.value === label, () => {
@@ -3639,52 +3746,19 @@
           updateJson(true);
         }));
       });
+      row.appendChild(grp);
+      bar.appendChild(row);
     }
 
-    if (s.custom) {
-      const inp = document.createElement("input");
-      inp.type = "text";
-      inp.className = "rp-title-inp";
-      inp.maxLength = 24;
-      inp.value = s.title;
-      inp.setAttribute("aria-label", "단계 이름");
-      inp.addEventListener("input", () => {
-        s.title = String(inp.value || "").slice(0, 24);
-        recipePersist(key);
-        updateJson(true);
-      });
-      top.appendChild(inp);
-      const del = rcEl("button", "rp-del");
-      del.type = "button";
-      del.setAttribute("aria-label", "단계 삭제");
-      del.appendChild(svgUse("i-x"));
-      del.addEventListener("click", () => {
-        pushUndo();
-        recipeData[key].splice(idx, 1);
-        recipePersist(key);
-        renderRecipe();
-        updateJson(true);
-        showToast("단계를 삭제했어요");
-      });
-      top.appendChild(del);
-      li.appendChild(top);
-      if (pickOpen) li.appendChild(buildRecipeStepPicker(key, s));
-      const bot = rcEl("div", "rp-bot");
-      bot.appendChild(grp);
-      li.appendChild(bot);
-    } else {
-      const tt = rcEl("span", "rp-title", titleText);
-      tt.dataset.refTitle = s.title;
-      top.appendChild(tt);
-      top.appendChild(grp);
-      li.appendChild(top);
-      if (pickOpen) li.appendChild(buildRecipeStepPicker(key, s));
-    }
-
-    return li;
+    const steprow = rcEl("div", "rp-cb-steprow");
+    steprow.appendChild(rcEl("span", "rp-cb-steplbl", "스텝"));
+    steprow.appendChild(buildRecipeStepPicker(key, s));
+    bar.appendChild(steprow);
+    return bar;
   }
 
   function recipeListBlock(key) {
+    if (recipeChipSel && recipeChipSel.key === key && !recipeData[key].some(x => x.id === recipeChipSel.id)) recipeChipSel = null;
     const wrap = rcEl("div");
     const groups = {};
     const order = [];
@@ -3700,9 +3774,13 @@
       const gh = rcEl("div", "rp-sgrp-head");
       gh.appendChild(rcEl("span", "rp-sgrp-t", "스텝 " + st + (items.length > 1 ? " (동시)" : "")));
       g.appendChild(gh);
-      const ol = rcEl("ol", "rp-list");
-      items.forEach(s => ol.appendChild(recipeStepEl(key, recipeData[key].indexOf(s), s)));
-      g.appendChild(ol);
+      const grid = rcEl("div", "rp-chipgrid");
+      items.forEach(s => grid.appendChild(recipeChipEl(key, recipeData[key].indexOf(s), s)));
+      g.appendChild(grid);
+      if (recipeChipSel && recipeChipSel.key === key) {
+        const selItem = items.filter(x => x.id === recipeChipSel.id)[0];
+        if (selItem) g.appendChild(recipeChipBar(key, recipeData[key].indexOf(selItem), selItem));
+      }
       wrap.appendChild(g);
     });
     const add = rcEl("button", "rp-add", "+ 단계 추가");
@@ -3823,7 +3901,7 @@
   }
   function recipeResetAll() {
     pushUndo();
-    recipeStepPick = null;
+    recipeChipSel = null;
     RECIPE_STEP_KEYS.forEach(k => lsDel(RECIPE_STORE[k]));
     RECIPE_NUM_KEYS.forEach(k => lsDel(k));
     recipeReload();
@@ -3920,7 +3998,7 @@
   $$("#recipeModePills .mchip").forEach(b => {
     b.addEventListener("click", () => {
       recipeMode = b.dataset.rmode;
-      recipeStepPick = null;
+      recipeChipSel = null;
       ssSet("sb_recipe_tab", recipeMode);
       renderRecipe();
     });
