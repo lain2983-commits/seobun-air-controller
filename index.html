@@ -1,0 +1,3937 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>공기순환기 시험 컨트롤러</title>
+<style>
+  :root {
+    color-scheme: dark;
+    /* matte black hardware palette */
+    --bg: #0A0A0B;
+    --card: #121214;
+    --card-2: #161618;
+    --inset: #0C0C0E;
+    --line: #27272A;
+    --line-2: #34343A;
+    --text: #F4F4F5;
+    --muted: #A1A1AA;
+    --dim: #71717A;
+    --ghost: #38383E;
+    /* hardware LED accent colors */
+    --led-green: #2EE87A;
+    --led-green-rgb: 46, 232, 122;
+    --led-blue: #38BDF8;
+    --led-blue-rgb: 56, 189, 248;
+    --led-red: #FF4D5A;
+    --led-red-rgb: 255, 77, 90;
+    --led-orange: #FB923C;
+    --led-orange-rgb: 251, 146, 60;
+    --led-yellow: #FACC15;
+    --led-yellow-rgb: 250, 204, 21;
+    --led-purple: #A78BFA;
+    --led-purple-rgb: 167, 139, 250;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ===== SPLASH SCREEN (SEOBUN HX — black, glowing white logo) ===== */
+  #splash {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background: #0A0A0B;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+  }
+  #splash.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .splash-brand {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 36px;
+    user-select: none;
+  }
+  .splash-brand::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 34%;
+    width: min(340px, 92vw);
+    aspect-ratio: 2.4 / 1;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(ellipse at center, rgba(56, 189, 248, .14) 0%, rgba(56, 189, 248, .05) 38%, rgba(10, 10, 11, 0) 68%);
+    pointer-events: none;
+  }
+  .splash-logo-wrap {
+    position: relative;
+    width: min(240px, 66vw);
+    display: block;
+    user-select: none;
+  }
+  /* original PNG is opaque white bg + navy letters: invert + grayscale makes bg pure black,
+     screen blend drops black to transparent, brightness lifts letters to crisp white */
+  .splash-logo-img {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+    -webkit-user-drag: none;
+    opacity: 1;
+    filter: invert(1) grayscale(1) brightness(1.6) contrast(1.15);
+    mix-blend-mode: screen;
+  }
+  .splash-vortex {
+    position: absolute;
+    left: 32.584%;
+    top: 35.156%;
+    width: 15.730%;
+    height: 54.688%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  /* Blades are bright crisp white from literal 0.0s (base styles, never opacity 0) and animate transform + opacity only */
+  .splash-blade {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transform-origin: center center;
+    opacity: 1;
+    user-select: none;
+    -webkit-user-drag: none;
+    will-change: transform;
+    backface-visibility: hidden;
+    filter: invert(1) grayscale(1) brightness(1.6) contrast(1.15);
+    mix-blend-mode: screen;
+  }
+  /* 0.0s-1.2s: logo held still & crisp (animation-delay), 1.2s-4.0s: 2.8s slow calm rotation */
+  #splash.animating .splash-blade.b1 {
+    animation: blade-settle 2.8s cubic-bezier(0.45, 0, 0.25, 1) 1.2s forwards;
+  }
+  #splash.animating .splash-blade.b2 {
+    animation: blade-settle 2.8s cubic-bezier(0.45, 0, 0.25, 1) 1.2s forwards;
+  }
+  @keyframes blade-settle {
+    0% {
+      opacity: 1;
+      transform: rotate(0deg) scale(1.04);
+    }
+    100% {
+      opacity: 1;
+      transform: rotate(-360deg) scale(1);
+    }
+  }
+  .splash-title {
+    font-size: 21px;
+    font-weight: 800;
+    color: #F4F4F5;
+    letter-spacing: -0.01em;
+    margin-bottom: 12px;
+  }
+  .splash-dept {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: #9A9AA3;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    padding-left: 0.24em;
+    margin-bottom: 52px;
+  }
+  .splash-dept::before,
+  .splash-dept::after {
+    content: "";
+    width: 34px;
+    height: 1px;
+    background: #34343A;
+  }
+  .splash-track {
+    width: min(210px, 58vw);
+    height: 5px;
+    border-radius: 999px;
+    background: #1B1B1F;
+    border: 1px solid #26262B;
+    overflow: hidden;
+  }
+  .splash-bar {
+    height: 100%;
+    width: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #2EE87A 0%, #38BDF8 100%);
+    box-shadow: 0 0 12px rgba(46, 232, 122, .55);
+    transform: scaleX(0);
+    transform-origin: left center;
+    will-change: transform;
+  }
+  #splash.animating .splash-bar {
+    animation: splash-bar var(--splash-bar-dur, 4900ms) linear forwards;
+  }
+  @keyframes splash-bar {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  .splash-credit {
+    position: absolute;
+    left: 50%;
+    bottom: calc(30px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: min(252px, 72vw);
+    padding-top: 12px;
+    border-top: 1px solid #1F1F23;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .splash-credit .sc-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 11.5px;
+    line-height: 1.2;
+  }
+  .splash-credit .sc-k {
+    color: #85858F;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+  }
+  .splash-credit .sc-v {
+    color: #C9C9D1;
+    font-family: "JetBrains Mono", Pretendard, sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .splash-credit .sc-v.han {
+    font-family: Pretendard, sans-serif;
+    letter-spacing: 0.04em;
+  }
+
+  /* ================= APP SHELL ================= */
+  .app {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 8px 12px calc(84px + env(safe-area-inset-bottom));
+  }
+  svg.ic { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------- Minimal top bar (mark + title only) ---------- */
+  .topbar { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 7px 12px; box-shadow: 0 8px 20px -14px rgba(0, 0, 0, .85); }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand img { width: 28px; height: 28px; flex-shrink: 0; display: block; object-fit: contain; filter: brightness(0) invert(1); }
+  .brand-title { font-size: 16px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ---------- Panel head ---------- */
+  .panel { animation: panelIn .22s ease; }
+  .panel[hidden] { display: none; }
+  @keyframes panelIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 2px 10px; }
+  .ph-title { flex: 1 1 auto; min-width: 0; font-size: 19px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; line-height: 1.2; }
+  .ph-title small { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+
+  /* ---------- Edit mode banner ---------- */
+  .edit-banner { display: none; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding: 8px 8px 8px 12px; border-radius: 12px; background: #231C0D; border: 1px solid #5A4718; color: #F7D48B; font-size: 12.5px; font-weight: 700; line-height: 1.4; }
+  .edit-banner > span { min-width: 0; }
+  .edit-banner-btns { display: flex; gap: 6px; flex-shrink: 0; }
+  .edit-hidden-btn, .edit-done-btn { flex-shrink: 0; min-height: 40px; padding: 0 11px; border-radius: 999px; border: 1px solid #6B5520; background: #2A2110; color: #F7D48B; font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+  .edit-done-btn { background: #F4F4F5; border-color: #F4F4F5; color: #0A0A0B; }
+  .edit-hidden-btn:disabled { opacity: .45; cursor: default; }
+  .panel.editing .edit-banner { display: flex; }
+
+  /* ---------- Room controller device (phone-optimized) ---------- */
+  .device { margin-top: 8px; background: linear-gradient(160deg, #151517 0%, #0F0F11 55%, #121214 100%); border-radius: 26px; padding: 8px; box-shadow: 0 24px 38px -24px rgba(0, 0, 0, .9), 0 2px 8px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .06); }
+  .lcd { position: relative; border-radius: 18px; padding: 8px 8px 8px; background: linear-gradient(180deg, #0B0B0D 0%, #0D0D0F 55%, #0A0A0C 100%); border: 1px solid var(--line); box-shadow: inset 0 2px 16px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(255, 255, 255, .02); overflow: hidden; color: #E4E4E7; }
+  .lcd::before { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(118deg, rgba(255, 255, 255, .04) 0%, rgba(255, 255, 255, .008) 18%, rgba(255, 255, 255, 0) 34%); }
+
+  .lcd-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 6px; }
+  .lcd-gauge { min-width: 0; display: flex; justify-content: center; }
+
+  /* mode icons — one uniform 4 x 3 grid (12 modes), inactive ghost, lit LED accent */
+  .icon-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 4px; margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--line); }
+  .ico { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; min-width: 0; padding: 0; border: 0; background: none; font-family: inherit; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .ico-round { width: 100%; height: clamp(40px, 10.8vw, 46px); border-radius: 10px; border: 1px solid #242429; background: rgba(255, 255, 255, .015); color: var(--ghost); display: flex; align-items: center; justify-content: center; transition: color .2s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease, transform .08s ease; }
+  .ico-round svg { width: clamp(19px, 5.6vw, 22px); height: clamp(19px, 5.6vw, 22px); display: block; }
+  .ico-txt { font-size: clamp(10px, 2.9vw, 11.5px); font-weight: 900; letter-spacing: 0; line-height: 1; }
+  .ico-lbl { max-width: 100%; font-size: clamp(12px, 3.3vw, 13.5px); font-weight: 800; color: var(--ghost); letter-spacing: -0.01em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .2s ease; }
+  .ico.on .ico-round { color: #FFFFFF; border-color: rgba(255, 255, 255, .65); background: rgba(255, 255, 255, .06); box-shadow: 0 0 9px rgba(255, 255, 255, .18); }
+  .ico.on .ico-lbl { color: #F4F4F5; }
+  .ico:active .ico-round { transform: scale(.93); }
+  .ico.cursor .ico-round { outline: 1.5px dashed rgba(255, 255, 255, .65); outline-offset: 2px; }
+  .ico.gone { visibility: hidden; pointer-events: none; }
+
+  /* status badges — 2 x 3 LED indicator bank beside the gauge */
+  .lcd-badges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: 5px; width: clamp(138px, 42vw, 172px); }
+  .badge-row { display: contents; }
+  .bdg { display: inline-flex; align-items: center; justify-content: center; gap: 2px; width: 100%; min-height: 40px; padding: 0 2px; border-radius: 10px; border: 1px solid #242429; background: rgba(255, 255, 255, .015); color: var(--ghost); font-family: inherit; font-size: clamp(11.5px, 3.1vw, 13px); font-weight: 800; line-height: 1; white-space: nowrap; cursor: pointer; overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: color .2s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease; }
+  .bdg svg { width: 13px; height: 13px; flex-shrink: 0; }
+  .bdg[data-id="link"] { cursor: default; }
+  .bdg .bdg-lbl { overflow: hidden; text-overflow: ellipsis; }
+  .bdg .bdg-val { flex-shrink: 0; font-weight: 800; }
+  .bdg.has-val .bdg-lbl { display: none; }
+  .bdg.on { color: #FFFFFF; border-color: rgba(255, 255, 255, .6); background: rgba(255, 255, 255, .06); box-shadow: 0 0 9px rgba(255, 255, 255, .18); }
+  .bdg.gone { visibility: hidden; pointer-events: none; }
+  /* icon-only pair (블루투스 + 잠금) in the top-right badge cell */
+  .bdg-pair { display: flex; align-items: stretch; gap: 4px; min-width: 0; }
+  .bdg-pair .bdg { flex: 1 1 0; min-width: 0; padding: 0; }
+  .bdg-ico svg { width: 17px; height: 17px; }
+
+  /* center gauge */
+  .gauge { position: relative; width: 100%; max-width: clamp(148px, 42vw, 186px); aspect-ratio: 1 / 1; margin: 0 auto; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .gauge .ring { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .ring .arc { fill: none; stroke: rgba(255, 255, 255, .09); stroke-width: 3.4; stroke-linecap: round; transition: stroke .25s ease, opacity .25s ease; }
+  .ring .arc.on { stroke: var(--led-blue); filter: drop-shadow(0 0 2px rgba(var(--led-blue-rgb), .65)); }
+  .g-core { position: absolute; inset: 9%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; text-align: center; color: var(--text); }
+  .g-label { max-width: 100%; font-size: clamp(11.5px, 3.2vw, 13px); font-weight: 800; letter-spacing: .05em; color: #A1A1AA; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .g-value { display: flex; align-items: baseline; justify-content: center; gap: 2px; line-height: 1; margin: 3px 0 3px; max-width: 100%; }
+  .g-value b { font-family: "DSEG7 Classic", "Barlow Condensed", Pretendard, sans-serif; font-weight: 700; font-size: clamp(26px, 7.0vw, 32px); color: #FFFFFF; text-shadow: 0 0 10px rgba(var(--led-blue-rgb), .28); letter-spacing: .02em; line-height: .95; }
+  .g-value em { font-style: normal; font-size: clamp(9px, 2.5vw, 10.5px); font-weight: 700; letter-spacing: .05em; color: #A1A1AA; line-height: 1; }
+  .qual { display: flex; gap: 2px; justify-content: center; max-width: 100%; overflow: hidden; }
+  .qual span { font-size: clamp(8.5px, 2.4vw, 10px); font-weight: 800; padding: 1.5px 3px; border-radius: 4px; color: #4A4A50; background: rgba(255, 255, 255, .04); line-height: 1.2; white-space: nowrap; }
+  .qual span.on { color: #0A0A0B; background: #F4F4F5; }
+  .g-sub { max-width: 100%; font-size: clamp(11px, 3vw, 12px); font-weight: 700; color: #8E8E97; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fanblade { width: clamp(22px, 6.2vw, 26px); height: clamp(22px, 6.2vw, 26px); margin-top: 2px; filter: brightness(0) invert(1) drop-shadow(0 0 4px rgba(var(--led-blue-rgb), .45)); }
+  .fanblade img { width: 100%; height: 100%; display: block; object-fit: contain; transform-origin: center center; animation: fanSpin var(--fan-spd, 1.8s) linear infinite; will-change: transform; }
+  @keyframes fanSpin { to { transform: rotate(-360deg); } }
+  .lcd.off .g-core { opacity: .32; }
+  .lcd.off .g-value b { text-shadow: none; }
+  .lcd.off .fanblade { filter: brightness(0) invert(1); }
+  .lcd.off .fanblade img { animation-play-state: paused; }
+
+  /* 예약 배지: 꺼짐예약 amber, 켜짐예약 cyan */
+  .bdg[data-id="toff"].on { color: #F59E0B; border-color: rgba(245, 158, 11, .8); background: rgba(245, 158, 11, .10); box-shadow: 0 0 10px rgba(245, 158, 11, .30); }
+  .bdg[data-id="ton"].on { color: #38BDF8; border-color: rgba(56, 189, 248, .8); background: rgba(56, 189, 248, .10); box-shadow: 0 0 10px rgba(56, 189, 248, .30); }
+
+  /* edit mode outlines */
+  .panel.editing .ico.gone, .panel.editing .bdg.gone { visibility: visible; pointer-events: auto; opacity: .45; }
+  .panel.editing .ico .ico-round { outline: 1.5px dashed rgba(255, 255, 255, .6); outline-offset: 3px; }
+  .panel.editing .ico .ico-lbl { color: #FFFFFF; }
+  .panel.editing .bdg { outline: 1.5px dashed rgba(255, 255, 255, .6); outline-offset: 3px; }
+  .panel.editing .g-label { outline: 1.5px dashed rgba(255, 255, 255, .6); outline-offset: 3px; border-radius: 4px; }
+
+  /* ===== UNIFIED MODE LED ACCENT COLORS (Tab1 tiles + Tab2/3/4 mode chips) ===== */
+  /* 자동(AUTO): 초록 */
+  .ico[data-id="auto"].on .ico-round,
+  .mchip[data-id="auto"].on { color: var(--led-green); border-color: rgba(var(--led-green-rgb), .85); background: rgba(var(--led-green-rgb), .10); box-shadow: 0 0 12px rgba(var(--led-green-rgb), .38), inset 0 0 8px rgba(var(--led-green-rgb), .10); }
+  .ico[data-id="auto"].on .ico-lbl { color: var(--led-green); text-shadow: 0 0 8px rgba(var(--led-green-rgb), .35); }
+
+  /* 전열: 주황 (#FB923C / glow rgba(251,146,60,.28)) */
+  .ico[data-id="preheat"].on .ico-round,
+  .mchip[data-id="preheat"].on { color: var(--led-orange); border-color: rgba(var(--led-orange-rgb), .85); background: rgba(var(--led-orange-rgb), .10); box-shadow: 0 0 12px rgba(var(--led-orange-rgb), .28), inset 0 0 8px rgba(var(--led-orange-rgb), .10); }
+  .ico[data-id="preheat"].on .ico-lbl { color: var(--led-orange); text-shadow: 0 0 8px rgba(var(--led-orange-rgb), .28); }
+
+  /* 바이패스: 기존 파랑 유지 */
+  .ico[data-id="bypass"].on .ico-round,
+  .mchip[data-id="bypass"].on { color: var(--led-blue); border-color: rgba(var(--led-blue-rgb), .85); background: rgba(var(--led-blue-rgb), .10); box-shadow: 0 0 12px rgba(var(--led-blue-rgb), .38), inset 0 0 8px rgba(var(--led-blue-rgb), .10); }
+  .ico[data-id="bypass"].on .ico-lbl { color: var(--led-blue); text-shadow: 0 0 8px rgba(var(--led-blue-rgb), .35); }
+
+  /* AI모드: 형광 노랑 (#FACC15 / glow rgba(250,204,21,.30)) */
+  .ico[data-id="ai"].on .ico-round,
+  .mchip[data-id="ai"].on { color: var(--led-yellow); border-color: rgba(var(--led-yellow-rgb), .85); background: rgba(var(--led-yellow-rgb), .10); box-shadow: 0 0 12px rgba(var(--led-yellow-rgb), .30), inset 0 0 8px rgba(var(--led-yellow-rgb), .10); }
+  .ico[data-id="ai"].on .ico-lbl { color: var(--led-yellow); text-shadow: 0 0 8px rgba(var(--led-yellow-rgb), .30); }
+
+  /* 청정: 보라 (#A78BFA / glow rgba(167,139,250,.28)) */
+  .ico[data-id="clean"].on .ico-round,
+  .mchip[data-id="clean"].on { color: var(--led-purple); border-color: rgba(var(--led-purple-rgb), .85); background: rgba(var(--led-purple-rgb), .10); box-shadow: 0 0 12px rgba(var(--led-purple-rgb), .28), inset 0 0 8px rgba(var(--led-purple-rgb), .10); }
+  .ico[data-id="clean"].on .ico-lbl { color: var(--led-purple); text-shadow: 0 0 8px rgba(var(--led-purple-rgb), .28); }
+
+  /* 결로: 파랑 (#38BDF8 / glow rgba(56,189,248,.28)) */
+  .ico[data-id="condense"].on .ico-round,
+  .mchip[data-id="condense"].on { color: var(--led-blue); border-color: rgba(var(--led-blue-rgb), .85); background: rgba(var(--led-blue-rgb), .10); box-shadow: 0 0 12px rgba(var(--led-blue-rgb), .28), inset 0 0 8px rgba(var(--led-blue-rgb), .10); }
+  .ico[data-id="condense"].on .ico-lbl { color: var(--led-blue); text-shadow: 0 0 8px rgba(var(--led-blue-rgb), .28); }
+
+  /* 건조 / 히터: 붉은색 (#FF4D5A / glow rgba(255,77,90,.28)) */
+  .ico[data-id="dry"].on .ico-round,
+  .ico[data-id="heater"].on .ico-round,
+  .mchip[data-id="dry"].on { color: var(--led-red); border-color: rgba(var(--led-red-rgb), .85); background: rgba(var(--led-red-rgb), .10); box-shadow: 0 0 12px rgba(var(--led-red-rgb), .28), inset 0 0 8px rgba(var(--led-red-rgb), .10); }
+  .ico[data-id="dry"].on .ico-lbl,
+  .ico[data-id="heater"].on .ico-lbl { color: var(--led-red); text-shadow: 0 0 8px rgba(var(--led-red-rgb), .28); }
+
+  /* 취침 / 살균: 밝은 흰 LED (generic .ico.on / .mchip.on, 위 모드 색과 겹치지 않음) */
+
+  /* 점검 / 필터 알람: 붉은색 */
+  .ico[data-id="check"].on .ico-round,
+  .ico[data-id="filter"].on .ico-round { color: var(--led-red); border-color: rgba(var(--led-red-rgb), .85); background: rgba(var(--led-red-rgb), .10); box-shadow: 0 0 12px rgba(var(--led-red-rgb), .38), inset 0 0 8px rgba(var(--led-red-rgb), .10); }
+  .ico[data-id="check"].on .ico-lbl,
+  .ico[data-id="filter"].on .ico-lbl { color: var(--led-red); text-shadow: 0 0 8px rgba(var(--led-red-rgb), .35); }
+
+  /* 배지: 급기, 배기, 블루투스 (파랑) / 잠금 (빨강) */
+  .bdg[data-id="supply"].on, .bdg[data-id="exhaust"].on, .bdg[data-id="link"].on { color: var(--led-blue); border-color: rgba(var(--led-blue-rgb), .7); background: rgba(var(--led-blue-rgb), .10); box-shadow: 0 0 10px rgba(var(--led-blue-rgb), .30); }
+  .bdg[data-id="lock"].on { color: var(--led-red); border-color: rgba(var(--led-red-rgb), .8); background: rgba(var(--led-red-rgb), .10); box-shadow: 0 0 10px rgba(var(--led-red-rgb), .32); }
+
+  /* filter alarm blink — GPU opacity pulse (red LED) */
+  .ico[data-id="filter"].on.blink .ico-round,
+  .ico[data-id="filter"].on.blink .ico-lbl { animation: filterAlarmBlink 2.2s ease-in-out infinite; will-change: opacity; }
+  @keyframes filterAlarmBlink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+
+  /* keypad — graphite membrane keys on matte black */
+  .keypad { position: relative; margin-top: 6px; padding: 25px 8px 6px; border-radius: 18px; background: linear-gradient(180deg, #1B1B1E 0%, #131315 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), inset 0 -1px 0 rgba(0, 0, 0, .5); }
+  .keypad-head { position: absolute; left: 0; right: 0; top: 6px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 11.5px; font-weight: 800; color: #8E8E97; letter-spacing: .14em; line-height: 1; pointer-events: none; }
+  .pwr-led { width: 8px; height: 8px; border-radius: 50%; background: #38383E; transition: background .2s ease, box-shadow .2s ease; }
+  .keypad.on .pwr-led { background: var(--led-green); box-shadow: 0 0 8px rgba(var(--led-green-rgb), .85); }
+  .keypad.on #pwrTxt { color: var(--led-green); text-shadow: 0 0 8px rgba(var(--led-green-rgb), .35); }
+  .keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .key { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 68px; padding: 8px 2px; border-radius: 13px; border: 1px solid #2F2F35; background: linear-gradient(180deg, #232327 0%, #1B1B1F 100%); color: #F4F4F5; font-family: inherit; cursor: pointer; box-shadow: 0 2px 0 #0D0D0F, 0 3px 6px -4px rgba(0, 0, 0, .8); transition: transform .06s ease, box-shadow .06s ease, background .12s ease; }
+  .key:active, .key.press { transform: translateY(1.5px); box-shadow: 0 0 0 #0D0D0F, inset 0 2px 5px rgba(0, 0, 0, .7); background: #151518; }
+  .key svg { width: 25px; height: 25px; display: block; }
+  .key .k-lbl { font-size: clamp(13px, 3.4vw, 14px); font-weight: 800; color: #C7C7CE; letter-spacing: -0.02em; line-height: 1; pointer-events: none; }
+  .key#kPower.on svg { color: var(--led-green); filter: drop-shadow(0 0 5px rgba(var(--led-green-rgb), .55)); }
+  .key#kPower.on .k-lbl { color: var(--led-green); }
+
+  /* ---------- Cards (VSP / DC / Settings) ---------- */
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 14px; margin-bottom: 12px; box-shadow: 0 10px 24px -20px rgba(0, 0, 0, .9); }
+  .card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 12px; min-width: 0; }
+  .card-title { font-size: 15.5px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; white-space: nowrap; }
+  .card-sub { margin-left: auto; font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; text-align: right; font-family: "JetBrains Mono", Pretendard, monospace; }
+
+  .pills { display: flex; gap: 6px; margin-bottom: 12px; }
+  .pill { min-height: 46px; padding: 0 10px; border-radius: 999px; border: 1.5px solid var(--line-2); background: var(--card-2); color: #D4D4D8; font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; white-space: nowrap; transition: background .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .08s ease; }
+  .pills.eq .pill { flex: 1 1 0; min-width: 0; padding: 0 4px; }
+  .pill { display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+  .pill svg { width: 16px; height: 16px; flex-shrink: 0; display: block; }
+  .pill.active { background: #F4F4F5; border-color: #F4F4F5; color: #0A0A0B; }
+  .pill[data-id="ai"].active { background: var(--led-yellow); border-color: var(--led-yellow); color: #1C1603; box-shadow: 0 0 14px rgba(var(--led-yellow-rgb), .32); }
+  .pill[data-id="dry"].active { background: var(--led-red); border-color: var(--led-red); color: #1C0507; box-shadow: 0 0 14px rgba(var(--led-red-rgb), .32); }
+  .pill[data-id="condense"].active { background: var(--led-blue); border-color: var(--led-blue); color: #03131C; box-shadow: 0 0 14px rgba(var(--led-blue-rgb), .32); }
+  .pill:active { transform: scale(.97); }
+  .pills + .pills { margin-top: -6px; }
+
+  /* ---------- Unified mode selector chips (same icons & LED colors as 룸컨트롤러) ---------- */
+  .mode-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+  .mchip { display: flex; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 46px; padding: 0 2px; border-radius: 12px; border: 1.5px solid var(--line-2); background: var(--card-2); color: #8E8E97; font-family: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: -0.02em; cursor: pointer; white-space: nowrap; transition: background .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .08s ease; }
+  .mchip svg { width: 16px; height: 16px; flex-shrink: 0; display: block; }
+  .mchip .mc-lbl { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .mchip .mc-txt { display: inline-flex; align-items: center; font-size: 12px; font-weight: 900; letter-spacing: 0.02em; line-height: 1; }
+  .mchip:active { transform: scale(.97); }
+  .mchip.on { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .65); color: #FFFFFF; box-shadow: 0 0 9px rgba(255, 255, 255, .18); }
+  /* mode colors for .mchip live in the unified mode LED block above */
+  #recipeModePills { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  .vsp-ctrl { margin: 0 0 12px; padding: 10px; border-radius: 14px; border: 1px solid var(--line); background: #0E0E10; transition: border-color .2s ease, background .2s ease; }
+  .vsp-ctrl.manual { border-color: #FF4D5A; background: rgba(255, 77, 90, 0.14); }
+  .ctrl-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; border-radius: 12px; background: #08080A; border: 1px solid var(--line); }
+  .ctrl-seg button { min-height: 44px; padding: 0 4px; border: 0; border-radius: 9px; background: transparent; font-family: inherit; font-size: 13px; font-weight: 800; color: #8E8E97; cursor: pointer; white-space: nowrap; transition: background .15s ease, color .15s ease, box-shadow .15s ease; }
+  .ctrl-seg button.active[data-ctrl="auto"] { background: var(--led-blue); color: #03131C; box-shadow: 0 0 12px rgba(var(--led-blue-rgb), .3); }
+  .ctrl-seg button.active[data-ctrl="manual"] { background: #FF4D5A; color: #1C0507; box-shadow: 0 0 12px rgba(255, 77, 90, .32); }
+  .vsp-sliders { border-radius: 14px; padding: 8px; margin: 0 -8px; transition: background .2s ease, box-shadow .2s ease, opacity .2s ease; }
+  .vsp-sliders.locked { opacity: .55; }
+  .vsp-sliders.locked input[type=range] { cursor: default; }
+  .vsp-sliders.override { background: rgba(255, 77, 90, 0.05); box-shadow: inset 0 0 0 1px rgba(255, 77, 90, .28); }
+
+  /* ---------- 급기 배기 FAN (전 탭 연동) ---------- */
+  .vsp-off { display: none; margin-left: 6px; padding: 1px 7px; border-radius: 999px; border: 1px solid #3F3F46; background: #1A1A1E; color: #D4D4D8; font-family: Pretendard, sans-serif; font-size: 11px; font-weight: 800; letter-spacing: 0; line-height: 1.5; vertical-align: middle; }
+  .vsp.fan-off .vsp-off { display: inline-block; }
+  .vsp.fan-off .vsp-name { color: #A1A1AA; }
+  .vsp.fan-off .vsp-name small { color: #71717A; }
+  .vsp.fan-off .vsp-read { color: #71717A; text-shadow: none; }
+  .vsp.fan-off input[type=range] { opacity: .3; }
+  .dm-fan-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 2px 0 8px; }
+  .dm-fan-pill { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; min-height: 44px; padding: 0 8px 0 10px; border-radius: 12px; border: 1.5px solid var(--line-2); background: #0E0E10; font-family: inherit; font-size: 12px; font-weight: 800; color: #8E8E97; cursor: pointer; white-space: nowrap; transition: border-color .15s ease, background .15s ease, color .15s ease, box-shadow .15s ease, transform .08s ease; }
+  .dm-fan-pill:active { transform: scale(.97); }
+  .dm-fan-pill .dfp-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .dm-fan-pill .dfp-state { flex-shrink: 0; padding: 1px 6px; border-radius: 999px; border: 1px solid #2E2E33; background: #1F1F23; color: #8E8E97; font-family: "JetBrains Mono", Pretendard, monospace; font-size: 10.5px; font-weight: 800; line-height: 1.5; }
+  .dm-fan-pill.sa.on { border-color: rgba(var(--led-green-rgb), .7); background: rgba(var(--led-green-rgb), .10); color: var(--led-green); box-shadow: 0 0 10px rgba(var(--led-green-rgb), .2); }
+  .dm-fan-pill.sa.on .dfp-state { border-color: rgba(var(--led-green-rgb), .55); background: rgba(var(--led-green-rgb), .16); color: var(--led-green); }
+  .dm-fan-pill.ea.on { border-color: rgba(var(--led-blue-rgb), .7); background: rgba(var(--led-blue-rgb), .10); color: var(--led-blue); box-shadow: 0 0 10px rgba(var(--led-blue-rgb), .2); }
+  .dm-fan-pill.ea.on .dfp-state { border-color: rgba(var(--led-blue-rgb), .55); background: rgba(var(--led-blue-rgb), .16); color: var(--led-blue); }
+  .fan-ctl { display: flex; flex-direction: column; gap: 6px; margin: 0 0 10px; padding: 8px 10px; border-radius: 14px; border: 1px solid var(--line); background: #0E0E10; }
+  .fc-head { display: flex; align-items: center; gap: 6px; }
+  .fc-mode { display: inline-flex; align-items: center; min-height: 24px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--line-2); background: #17171A; font-size: 11.5px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+  .fc-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .fc-name { flex: 1 1 auto; min-width: 0; font-size: 13px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fc-row .rp-fanbtns { margin-left: 0; }
+  .fan-ctl.sa-off .fc-row[data-side="sa"] .fc-name { color: var(--dim); }
+  .fan-ctl.ea-off .fc-row[data-side="ea"] .fc-name { color: var(--dim); }
+
+  .vsp { margin-bottom: 6px; --led: var(--led-blue-rgb); }
+  .vsp.sa { --led: var(--led-green-rgb); }
+  .vsp-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .vsp-name { font-size: 15px; font-weight: 800; color: var(--text); }
+  .vsp-name small { margin-left: 5px; font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 800; color: rgb(var(--led)); }
+  .vsp-read { font-family: "JetBrains Mono", monospace; font-size: 15px; font-weight: 800; color: rgb(var(--led)); white-space: nowrap; text-shadow: 0 0 8px rgba(var(--led), .28); }
+  .vsp input[type=range] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 48px; margin: 0; background: transparent; cursor: pointer; }
+  .vsp input[type=range]::-webkit-slider-runnable-track { height: 10px; border-radius: 999px; background: linear-gradient(90deg, rgb(var(--led)) 0%, rgb(var(--led)) var(--fill, 50%), #27272A var(--fill, 50%), #27272A 100%); }
+  .vsp input[type=range]::-moz-range-track { height: 10px; border-radius: 999px; background: #27272A; }
+  .vsp input[type=range]::-moz-range-progress { height: 10px; border-radius: 999px; background: rgb(var(--led)); }
+  .vsp input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 30px; height: 30px; margin-top: -10px; border-radius: 50%; background: rgb(var(--led)); border: 3px solid #0A0A0B; box-shadow: 0 0 12px rgba(var(--led), .55), 0 2px 6px rgba(0, 0, 0, .6); }
+  .vsp input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: rgb(var(--led)); border: 3px solid #0A0A0B; box-shadow: 0 0 12px rgba(var(--led), .55); }
+  .preset-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; padding-top: 12px; border-top: 1px dashed var(--line); }
+  .preset-row > span { margin-right: 2px; font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .preset { flex: 1 1 0; min-width: 0; min-height: 46px; border-radius: 12px; border: 1.5px solid var(--line-2); background: #1C1C20; font-family: inherit; font-size: 13.5px; font-weight: 800; color: var(--text); cursor: pointer; transition: background .12s ease, transform .08s ease; }
+  .preset:active { background: #27272A; transform: scale(.97); }
+
+  .dc-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .dc { display: flex; flex-direction: column; gap: 6px; min-width: 0; border: 1px solid var(--line); border-radius: 14px; padding: 8px; background: #17171A; }
+  .dc-top { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .dc-name { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 4px; height: 44px; padding: 0 6px; margin: -2px; border: 0; border-radius: 10px; background: transparent; font-family: inherit; font-size: 13.5px; font-weight: 800; color: var(--text); letter-spacing: -0.01em; text-align: left; cursor: pointer; }
+  .dc-name .dc-name-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dc-name svg { width: 12px; height: 12px; flex-shrink: 0; color: var(--dim); }
+  .dc-name:active { background: rgba(255, 255, 255, .06); }
+  .dc-name-inp { flex: 1 1 auto; min-width: 0; height: 44px; padding: 0 7px; border-radius: 10px; border: 1.5px solid #F4F4F5; background: #0E0E10; font-family: inherit; font-size: 13.5px; font-weight: 800; color: var(--text); outline: none; }
+  .dc-step-btn { flex-shrink: 0; min-height: 44px; padding: 0 8px; border-radius: 10px; border: 1.5px solid var(--line-2); background: #0E0E10; font-family: inherit; font-size: 11px; font-weight: 800; color: #C7C7CE; white-space: nowrap; cursor: pointer; }
+  .dc-step-btn:active { transform: scale(.96); }
+  .dc .pos { margin-top: 0; gap: 4px; }
+  .dc .pos button { min-height: 44px; padding: 0 2px; font-size: 12px; letter-spacing: -0.02em; }
+  .dc .pos.three { grid-template-columns: 1fr 1fr 1fr; }
+  .dc .pos.three button { font-size: 11.5px; letter-spacing: -0.02em; padding: 2px; line-height: 1.08; }
+  .pos button.wrap2 { white-space: normal; word-break: keep-all; }
+  .ac-head { margin: 12px 2px 6px; font-size: 12px; font-weight: 800; color: var(--muted); letter-spacing: .02em; }
+  .ac-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .ac { display: flex; flex-direction: column; gap: 6px; min-width: 0; border: 1px solid var(--line); border-radius: 14px; padding: 8px; background: #17171A; }
+  .ac .pos { margin-top: 0; gap: 4px; }
+  .ac .pos button { min-height: 44px; padding: 0 2px; font-size: 12px; }
+  .pos { display: grid; gap: 6px; margin-top: 8px; }
+  .pos.two { grid-template-columns: 1fr 1fr; }
+  .pos.three { grid-template-columns: 1fr 1fr 1fr; }
+  .pos button { min-height: 46px; border-radius: 12px; border: 1.5px solid #303036; background: #141417; color: #A1A1AA; font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; transition: background .12s ease, color .12s ease, border-color .12s ease, box-shadow .12s ease, transform .08s ease; }
+  .pos button:active { transform: scale(.97); }
+  /* 닫힘: muted dark when idle, crisp LED red when selected */
+  .pos button.sel.closed { background: rgba(var(--led-red-rgb), .18); border-color: rgba(var(--led-red-rgb), .7); color: #FF7A85; box-shadow: 0 0 10px rgba(var(--led-red-rgb), .18); }
+  .pos button.sel.open { background: var(--led-green); border-color: var(--led-green); color: #04140B; box-shadow: 0 0 12px rgba(var(--led-green-rgb), .32); }
+  .pos button.sel.bypass { background: var(--led-blue); border-color: var(--led-blue); color: #03131C; box-shadow: 0 0 12px rgba(var(--led-blue-rgb), .32); }
+
+  /* phone status LED strip text inside DC chips */
+  .card-sub-led { font-family: "JetBrains Mono", Pretendard, monospace; }
+
+  /* settings rows */
+  .set-list { display: flex; flex-direction: column; gap: 8px; }
+  .set-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 8px 14px; border-radius: 14px; border: 1.5px solid var(--line-2); background: #17171A; color: var(--text); font-family: inherit; text-align: left; cursor: pointer; transition: background .12s ease, border-color .12s ease, box-shadow .12s ease, transform .08s ease; }
+  .set-row:active { transform: scale(.985); }
+  .set-row:disabled { opacity: .45; cursor: default; }
+  .set-row .sr-main { display: flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 800; white-space: nowrap; }
+  .set-row .sr-main svg { width: 17px; height: 17px; flex-shrink: 0; }
+  .set-row .sr-sub { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .set-row[aria-pressed="true"] { background: rgba(var(--led-green-rgb), .12); border-color: rgba(var(--led-green-rgb), .6); box-shadow: 0 0 12px rgba(var(--led-green-rgb), .2); }
+  .set-row[aria-pressed="true"] .sr-main { color: var(--led-green); }
+
+  /* ===== 알람 상태 / 해제 (데이터설정 빠른 제어) ===== */
+  .alarm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .alarm-btn { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 56px; min-width: 0; padding: 8px 10px 8px 12px; border-radius: 14px; border: 1.5px solid var(--line-2); background: #17171A; font-family: inherit; color: var(--text); text-align: left; cursor: pointer; transition: transform .08s ease, border-color .15s ease, background .15s ease, box-shadow .15s ease; }
+  .alarm-btn:active { transform: scale(.985); }
+  .alarm-btn .ab-t { min-width: 0; font-size: 13px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .alarm-btn .ab-s { flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 0 8px; border-radius: 999px; border: 1px solid #2E2E33; background: #1F1F23; color: #8E8E97; font-size: 11.5px; font-weight: 800; line-height: 1; white-space: nowrap; }
+  .alarm-btn .ab-s::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .alarm-btn.on { border-color: rgba(var(--led-red-rgb), .7); background: rgba(var(--led-red-rgb), .10); box-shadow: 0 0 12px rgba(var(--led-red-rgb), .18); }
+  .alarm-btn.on .ab-s { border-color: rgba(var(--led-red-rgb), .6); background: rgba(var(--led-red-rgb), .16); color: var(--led-red); }
+  .flt-row { display: flex; align-items: center; gap: 8px; margin-top: 7px; padding: 4px 6px 4px 12px; border-radius: 13px; border: 1px solid var(--line); background: #0E0E10; }
+  .flt-lbl { flex: 1 1 auto; min-width: 0; font-size: 12.5px; font-weight: 800; color: #E4E4E7; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .flt-ctl { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .flt-btn { width: 40px; height: 44px; padding: 0; border-radius: 11px; border: 1.5px solid var(--line-2); background: #1B1B1F; color: var(--text); font-family: inherit; font-size: 19px; font-weight: 800; line-height: 1; cursor: pointer; }
+  .flt-btn:active { transform: scale(.94); background: #26262B; }
+  .flt-btn:disabled { opacity: .32; cursor: default; }
+  .flt-val { min-width: 58px; text-align: center; font-family: "JetBrains Mono", Pretendard, monospace; font-size: 14.5px; font-weight: 800; color: var(--led-blue); white-space: nowrap; text-shadow: 0 0 8px rgba(var(--led-blue-rgb), .22); }
+  .alarm-grid + .flt-row { margin-top: 8px; }
+
+  /* ===== 비주얼 로직 편집기 (설정 데이터) ===== */
+  .rp-times { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+  .st-card { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 5px 6px 5px 8px; border-radius: 12px; border: 1px solid var(--line); background: #0E0E10; }
+  .st-lbl { font-size: clamp(10px, 2.9vw, 11px); font-weight: 800; color: #C7C7CE; letter-spacing: -0.01em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .st-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) 36px; align-items: center; gap: 2px; }
+  .st-btn { height: 38px; padding: 0; border-radius: 10px; border: 1.5px solid var(--line-2); background: #1B1B1F; color: var(--text); font-family: inherit; font-size: 18px; font-weight: 800; line-height: 1; cursor: pointer; transition: transform .08s ease, background .12s ease; }
+  .st-btn:active { transform: scale(.94); background: #26262B; }
+  .st-val { text-align: center; font-family: "JetBrains Mono", Pretendard, monospace; font-size: 14px; font-weight: 800; color: rgb(var(--rec-led, var(--led-blue-rgb))); white-space: nowrap; text-shadow: 0 0 8px rgba(var(--rec-led, var(--led-blue-rgb)), .25); }
+  .st-val.th { color: rgb(var(--rec-led, var(--led-blue-rgb))); text-shadow: 0 0 8px rgba(var(--rec-led, var(--led-blue-rgb)), .25); }
+  /* 레시피 모드별 강조색: 건조(붉은색) / 결로(파란색) / AI모드(형광 노랑) */
+  #recipeBody[data-rmode="dry"] { --rec-led: var(--led-red-rgb); --rec-hex: var(--led-red); }
+  #recipeBody[data-rmode="cond"] { --rec-led: var(--led-blue-rgb); --rec-hex: var(--led-blue); }
+  #recipeBody[data-rmode="ai"] { --rec-led: var(--led-yellow-rgb); --rec-hex: var(--led-yellow); }
+  .rp-mode { display: flex; align-items: center; gap: 8px; margin: 0 2px 6px; min-width: 0; }
+  .rp-mode-t { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; color: var(--rec-hex, var(--text)); letter-spacing: -0.02em; line-height: 1.2; white-space: nowrap; text-shadow: 0 0 8px rgba(var(--rec-led, var(--led-blue-rgb)), .28); }
+  .rp-mode-t::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+  .rp-mode-s { min-width: 0; font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #recipeBody .rp-grp .rp-times:last-child { margin-bottom: 0; }
+  .rp-grp { margin-top: 8px; }
+  .rp-grp:first-child { margin-top: 0; }
+  .rp-grp-head { display: flex; align-items: center; gap: 6px; margin: 0 2px 4px; }
+  .rp-grp-t { font-size: 12.5px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+  .rp-grp-s { font-size: 11px; font-weight: 700; color: var(--muted); }
+  .rp-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .rp-step { position: relative; border: 1px solid var(--line); border-radius: 12px; background: #17171A; padding: 3px 5px 3px 1px; transition: border-color .15s ease, background .15s ease, box-shadow .15s ease; }
+  .rp-step.dragging { border-color: rgba(var(--led-blue-rgb), .8); background: #1B1D21; box-shadow: 0 14px 26px -10px rgba(0, 0, 0, .95), 0 0 0 1px rgba(var(--led-blue-rgb), .35); transform: translateY(-2px) scale(1.012); z-index: 5; }
+  .rp-top { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .rp-handle { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 30px; height: 42px; border-radius: 8px; color: #8E8E97; font-size: 17px; font-weight: 800; letter-spacing: -1px; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
+  .rp-handle:active { color: var(--text); background: rgba(255, 255, 255, .06); cursor: grabbing; }
+  .rp-num { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 6px; background: #F4F4F5; color: #0A0A0B; font-family: "JetBrains Mono", Pretendard, monospace; font-size: 11px; font-weight: 800; line-height: 1; }
+  .rp-title { flex: 1 1 auto; min-width: 0; font-size: 13px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rp-title-inp { flex: 1 1 80px; min-width: 0; height: 36px; padding: 0 8px; border-radius: 9px; border: 1px dashed #3A3A40; background: #0E0E10; font-family: inherit; font-size: 13px; font-weight: 800; color: var(--text); outline: none; }
+  .rp-title-inp:focus { border-style: solid; border-color: #F4F4F5; }
+  .rp-del { flex-shrink: 0; width: 30px; height: 36px; border: 0; border-radius: 9px; background: transparent; color: #8E8E97; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .rp-del svg { width: 15px; height: 15px; }
+  .rp-del:active { background: rgba(var(--led-red-rgb), .14); color: var(--led-red); }
+  .rp-bot { display: flex; align-items: center; gap: 4px; margin-top: 4px; padding-left: 30px; }
+  .rp-fanbtns { display: flex; gap: 4px; margin-left: auto; flex-shrink: 0; }
+  .rp-fanbtn { min-height: 40px; min-width: 50px; padding: 0 9px; border-radius: 10px; border: 1.5px solid var(--line-2); background: #0E0E10; font-family: inherit; font-size: 12.5px; font-weight: 800; color: #8E8E97; cursor: pointer; white-space: nowrap; transition: transform .08s ease, border-color .15s ease, background .15s ease, color .15s ease; }
+  .rp-fanbtn:active { transform: scale(.96); }
+  .rp-fanbtn:disabled { opacity: .4; cursor: default; }
+  .rp-fanbtns.three .rp-fanbtn { min-width: 0; padding: 0 4px; font-size: 11.5px; line-height: 1.05; white-space: normal; word-break: keep-all; }
+  .rp-fanbtns.four { width: 100%; }
+  .rp-fanbtns.four .rp-fanbtn { flex: 1 1 0; min-width: 0; padding: 0 2px; font-size: 11.5px; }
+  .rp-fanbtn.on-run, .rp-fanbtn.on-open { border-color: rgba(var(--led-green-rgb), .75); background: rgba(var(--led-green-rgb), .14); color: var(--led-green); box-shadow: 0 0 9px rgba(var(--led-green-rgb), .18); }
+  .rp-fanbtn.on-stop, .rp-fanbtn.on-closed { border-color: rgba(var(--led-red-rgb), .7); background: rgba(var(--led-red-rgb), .14); color: var(--led-red); box-shadow: 0 0 9px rgba(var(--led-red-rgb), .18); }
+  .rp-fanbtn.on-bypass { border-color: rgba(var(--led-blue-rgb), .75); background: rgba(var(--led-blue-rgb), .14); color: var(--led-blue); box-shadow: 0 0 9px rgba(var(--led-blue-rgb), .18); }
+  .rp-fanbtn.on-hold { border-color: rgba(255, 255, 255, .55); background: rgba(255, 255, 255, .08); color: #FFFFFF; }
+  .rp-add { display: block; width: 100%; min-height: 38px; margin-top: 6px; border-radius: 11px; border: 1.5px dashed #3A3A40; background: transparent; color: #A1A1AA; font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+  .rp-add:active { background: #17171A; color: var(--text); }
+  .rp-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+  .rp-btn { width: 100%; height: 46px; min-height: 46px; padding: 0 8px; border-radius: 12px; border: 1.5px solid var(--line-2); background: #1B1B1F; font-family: inherit; font-size: 12.5px; font-weight: 800; color: var(--text); cursor: pointer; white-space: nowrap; transition: transform .08s ease, background .12s ease; }
+  .rp-btn:active { transform: scale(.97); background: #26262B; }
+  .rp-btn.primary { background: var(--led-blue); border-color: var(--led-blue); color: #03131C; box-shadow: 0 0 14px rgba(var(--led-blue-rgb), .28); }
+  .rp-btn.bt-on { border-color: rgba(var(--led-blue-rgb), .65); color: var(--led-blue); background: rgba(var(--led-blue-rgb), .10); box-shadow: 0 0 10px rgba(var(--led-blue-rgb), .18); }
+
+  /* ===== 고급 보기 ===== */
+  .adv { margin: 0; }
+  .adv-sum { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 0 2px; list-style: none; font-size: 13.5px; font-weight: 800; color: #C7C7CE; cursor: pointer; -webkit-user-select: none; user-select: none; }
+  .adv-sum::-webkit-details-marker { display: none; }
+  .adv-sum svg { width: 16px; height: 16px; flex-shrink: 0; color: #8E8E97; transition: transform .2s ease; }
+  .adv[open] .adv-sum { color: var(--text); }
+  .adv[open] .adv-sum svg { transform: rotate(180deg); }
+  .adv-body { margin-top: 4px; }
+  .json-wrap { margin-top: 8px; }
+  .json-box { display: block; width: 100%; min-height: 200px; resize: vertical; border-radius: 14px; border: 1px solid var(--line); background: #0B0B0D; color: #E4E4E7; padding: 12px; font-family: "JetBrains Mono", monospace; font-size: 11.5px; line-height: 1.55; white-space: pre; overflow: auto; outline: none; }
+  .json-box.dirty { border-color: rgba(251, 191, 36, .55); }
+  .json-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .json-act-btn.span2 { grid-column: 1 / -1; }
+  .dev-sec { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .dev-sec:first-child { margin-top: 4px; padding-top: 0; border-top: 0; }
+  .dev-sec-t { margin-bottom: 4px; font-size: 12.5px; font-weight: 800; color: #C7C7CE; letter-spacing: -0.01em; }
+  .dev-row { display: flex; align-items: center; gap: 8px; min-height: 46px; }
+  .dev-row + .dev-row { border-top: 1px dashed #222226; }
+  .dev-lbl { flex: 1 1 auto; min-width: 0; font-size: 12.5px; font-weight: 700; color: #D4D4D8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dev-val { flex-shrink: 0; min-width: 52px; text-align: center; font-family: "JetBrains Mono", Pretendard, monospace; font-size: 13px; font-weight: 800; color: var(--led-blue); white-space: nowrap; }
+  .dev-step { width: 40px; height: 44px; padding: 0; border-radius: 11px; border: 1.5px solid var(--line-2); background: #1B1B1F; color: var(--text); font-family: inherit; font-size: 19px; font-weight: 800; line-height: 1; cursor: pointer; }
+  .dev-step:active { transform: scale(.94); background: #26262B; }
+  .dev-step:disabled { opacity: .32; cursor: default; }
+  .seg2 { flex-shrink: 0; display: inline-flex; gap: 2px; padding: 2px; border-radius: 11px; background: #0E0E10; border: 1px solid var(--line); }
+  .seg2 button { min-height: 40px; padding: 0 9px; border: 0; border-radius: 8px; background: transparent; font-family: inherit; font-size: 11.5px; font-weight: 800; color: #8E8E97; cursor: pointer; white-space: nowrap; }
+  .seg2 button.on { background: #F4F4F5; color: #0A0A0B; }
+  .dev-btn { flex-shrink: 0; min-height: 44px; padding: 0 12px; border-radius: 11px; border: 1.5px solid var(--line-2); background: #1B1B1F; color: var(--text); font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+  .dev-btn:active { transform: scale(.96); background: #26262B; }
+  .dev-btn:disabled { opacity: .65; cursor: default; }
+  .dev-btn.on { border-color: rgba(var(--led-green-rgb), .75); background: rgba(var(--led-green-rgb), .14); color: var(--led-green); box-shadow: 0 0 9px rgba(var(--led-green-rgb), .18); }
+  .dev-note { margin: 0 2px 4px; font-size: 11px; font-weight: 600; color: var(--dim); line-height: 1.4; }
+  #devFl3Val { min-width: 0; font-family: Pretendard, sans-serif; }
+
+  /* ===== 데이터설정 슬림 카드 / 아코디언 ===== */
+  #panel-set > .card:first-child { margin-top: 10px; }
+  .card.slim { padding: 10px 10px 8px; margin-bottom: 8px; }
+  .card.slim .card-head { margin-bottom: 8px; }
+  .card.acc { padding: 0 12px; margin-bottom: 8px; }
+  .card.acc .adv-sum { min-height: 44px; }
+  .card.acc .adv-body { margin-top: 0; padding-bottom: 8px; }
+  .dev-sec .flt-row:first-of-type { margin-top: 6px; }
+
+  .json-act-btn { min-height: 46px; padding: 0 6px; border-radius: 13px; border: 1.5px solid var(--line-2); background: #17171A; font-family: inherit; font-size: 12.5px; font-weight: 800; color: var(--text); cursor: pointer; white-space: nowrap; transition: transform .08s ease, background .12s ease, border-color .12s ease, color .12s ease; }
+  .json-act-btn:active { transform: scale(.97); background: #232327; }
+  .json-act-btn.primary { background: #F4F4F5; border-color: #F4F4F5; color: #0A0A0B; }
+  .json-act-btn.primary:active { background: #D4D4D8; }
+  .json-act-btn.bt-on { border-color: rgba(var(--led-blue-rgb), .65); color: var(--led-blue); background: rgba(var(--led-blue-rgb), .10); box-shadow: 0 0 10px rgba(var(--led-blue-rgb), .18); }
+  .json-msg { margin-top: 7px; font-size: 12px; font-weight: 700; line-height: 1.45; text-align: center; color: var(--muted); }
+  .json-msg:empty { display: none; }
+  .json-msg.err { color: #FF7A85; }
+  .json-msg.ok { color: var(--led-green); }
+  .json-msg.warn { color: #FBBF24; }
+  .btn { min-height: 46px; border-radius: 13px; border: 1.5px solid var(--line-2); background: #17171A; font-family: inherit; font-size: 13.5px; font-weight: 800; color: var(--text); cursor: pointer; transition: transform .08s ease, background .12s ease; }
+  .btn:active { transform: scale(.97); background: #232327; }
+  .btn.primary { background: #F4F4F5; border-color: #F4F4F5; color: #0A0A0B; }
+  .btn.primary:active { background: #D4D4D8; }
+  .btn.blue { border-color: rgba(var(--led-blue-rgb), .55); color: var(--led-blue); background: rgba(var(--led-blue-rgb), .08); }
+  .btn.blue:active { background: rgba(var(--led-blue-rgb), .16); }
+  .btn:disabled { opacity: .5; cursor: default; }
+
+  /* bluetooth connection card */
+  .bt-row { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 12px; border-radius: 13px; border: 1px solid var(--line); background: #0E0E10; }
+  .bt-dot { width: 8px; height: 8px; border-radius: 50%; background: #38383E; flex-shrink: 0; transition: background .2s ease, box-shadow .2s ease; }
+  .bt-row.on .bt-dot { background: var(--led-blue); box-shadow: 0 0 8px rgba(var(--led-blue-rgb), .85); }
+  .bt-name { flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bt-row:not(.on) .bt-name { color: var(--muted); }
+  .bt-row.on .bt-mode { color: var(--led-blue); }
+  .bt-actions { margin-top: 8px; }
+  .bt-actions .btn { width: 100%; }
+
+
+  /* ---------- Bottom 4-tab bar ---------- */
+  .tabbar { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 60; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; width: 100%; max-width: 520px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: #0B0B0D; border-top: 1px solid var(--line); border-radius: 20px 20px 0 0; box-shadow: 0 -10px 24px -20px rgba(0, 0, 0, .9); }
+  .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px; padding: 4px 2px; border: 0; border-radius: 14px; background: transparent; color: #8E8E97; font-family: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; text-align: center; cursor: pointer; white-space: nowrap; transition: background .15s ease, color .15s ease; }
+  .tab svg { width: 20px; height: 20px; flex-shrink: 0; }
+  .tab.active { background: #F4F4F5; color: #0A0A0B; }
+
+  /* ---------- Label edit sheet ---------- */
+  .sheet-back { position: fixed; inset: 0; z-index: 200; display: none; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, .6); }
+  .sheet-back.show { display: flex; }
+  .sheet { width: 100%; max-width: 520px; background: #161618; border-top: 1px solid var(--line); border-radius: 24px 24px 0 0; padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); animation: sheetUp .22s ease; }
+  @keyframes sheetUp { from { transform: translateY(26px); opacity: .4; } to { transform: none; opacity: 1; } }
+  .sheet-grip { width: 40px; height: 4px; border-radius: 999px; background: #3F3F46; margin: 0 auto 12px; }
+  .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .sheet-title { font-size: 16.5px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+  .sheet-sub { margin-top: 3px; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .sheet-close { width: 44px; height: 44px; flex-shrink: 0; margin: -6px -8px 0 0; border: 0; border-radius: 12px; background: transparent; color: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .sheet-close svg { width: 18px; height: 18px; }
+  .sheet-input { width: 100%; min-height: 50px; margin-top: 12px; padding: 0 14px; border-radius: 14px; border: 1.5px solid var(--line-2); background: #0E0E10; font-family: inherit; font-size: 17px; font-weight: 700; color: var(--text); outline: none; }
+  .sheet-input:focus { border-color: #F4F4F5; background: #0E0E10; }
+  .sheet-hide { display: flex; align-items: center; gap: 10px; min-height: 48px; margin-top: 6px; font-size: 13.5px; font-weight: 700; color: var(--text); cursor: pointer; }
+  .sheet-hide input { width: 22px; height: 22px; margin: 0; accent-color: #F4F4F5; }
+  .sheet-note { margin-top: 2px; font-size: 11.5px; line-height: 1.5; color: var(--muted); }
+  .sheet-btns { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; margin-top: 14px; }
+  .sheet-list { display: none; margin-top: 12px; max-height: 46vh; overflow: auto; }
+  .sheet-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 48px; padding: 0 12px; margin-bottom: 6px; border-radius: 12px; border: 1.5px solid var(--line-2); background: #0E0E10; font-family: inherit; color: var(--text); cursor: pointer; }
+  .sheet-row .sr-name { font-size: 14px; font-weight: 800; }
+  .sheet-row .sr-group { font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+
+  #panel-vsp > .card:first-child, #panel-dc > .card:first-child { margin-top: 12px; }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(10px);
+    max-width: 86vw;
+    padding: 10px 16px;
+    border-radius: 14px;
+    background: rgba(24, 24, 28, .96);
+    border: 1px solid rgba(255, 255, 255, .14);
+    color: #F4F4F5;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+    box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .9);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .18s ease, transform .18s ease;
+    z-index: 70;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- ===== INLINE ICON SPRITE (self-contained, no network) ===== -->
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2.8v8.4"/><path d="M7.1 5.9a8 8 0 1 0 9.8 0"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><circle cx="10.5" cy="11.5" r="6.2"/><path d="M15.3 16.3 20.5 21.5"/><path d="M18.4 3.2v2.8M17 4.6h2.8"/><path d="M20.8 8.4v1.4"/></symbol>
+  <symbol id="i-auto" viewBox="0 0 24 24"><text x="12" y="10" text-anchor="middle" font-size="7.6" font-weight="800" fill="currentColor" stroke="none">AUTO</text><path d="M5.5 15.3h12.5m-3.2-2.4 3.2 2.4-3.2 2.4"/><path d="M18.5 20.4H6m3.2 2.4L6 20.4l3.2-2.4"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M5 17.5 12 6l7 11.5z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M5 6.5 12 18l7-11.5z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.8 3.6v3.6h-3.6"/><path d="M12 8.4v4l2.7 1.6"/></symbol>
+  <symbol id="i-toff" viewBox="0 0 24 24"><circle cx="10.3" cy="10.3" r="7"/><path d="M10.3 6.6v3.9l2.6 1.6"/><path d="M18.8 17.4v4.4m0 0-2.3-2.3M18.8 21.8l2.3-2.3"/></symbol>
+  <symbol id="i-ton" viewBox="0 0 24 24"><circle cx="10.3" cy="10.3" r="7"/><path d="M10.3 6.6v3.9l2.6 1.6"/><path d="M18.8 21.8v-4.4m0 0-2.3 2.3M18.8 17.4l2.3 2.3"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4.5 19.5h4L19 9l-4-4L4.5 15.5v4z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="i-bt" viewBox="0 0 24 24"><path stroke-width="2.2" d="M7 7l10 10-5 5V2l5 5L7 17"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3.1 1.9"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.2 10.5V7.9a3.8 3.8 0 0 1 7.6 0v2.6"/></symbol>
+  <symbol id="i-fan" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><path d="M12 11.3C11.2 8.7 12.4 5.5 15.6 4.3c1.4 2.6.9 6.2-3.1 7.4z"/><path d="M12.7 12c2.6-.8 5.8.4 7 3.6-2.6 1.4-6.2.9-7.4-3.1z"/><path d="M12 12.7c.8 2.6-.4 5.8-3.6 7-1.4-2.6-.9-6.2 3.1-7.4z"/><path d="M11.3 12c-2.6.8-5.8-.4-7-3.6 2.6-1.4 6.2-.9 7.4 3.1z"/><circle cx="12" cy="12" r="1.6"/></g></symbol>
+  <symbol id="i-rc" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3.5"/><circle cx="12" cy="12" r="3.1"/><path d="M5.8 9.4h1.6M5.8 12h1.6M5.8 14.6h1.6"/></symbol>
+  <symbol id="i-damper" viewBox="0 0 24 24"><rect x="3.2" y="4.6" width="17.6" height="14.8" rx="2.4"/><path d="M6.4 7.8 17.6 5"/><path d="M6.4 11.6 17.6 8.8"/><path d="M6.4 15.4 17.6 12.6"/></symbol>
+  <symbol id="i-vsp" viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.6v2.2M12 18.2v2.2M3.6 12h2.2M18.2 12h2.2M6.1 6.1l1.6 1.6M16.3 16.3l1.6 1.6M17.9 6.1l-1.6 1.6M7.7 16.3l-1.6 1.6"/></symbol>
+  <symbol id="g-bypass" viewBox="0 0 24 24"><path d="M2.8 6.2h16.7"/><path d="M16.2 3.1 19.6 6.2l-3.4 3.1"/><rect x="8.3" y="11.4" width="7.4" height="7.8" rx="1.5"/><path d="M10.3 13.5l3.4 3.9M13.7 13.5l-3.4 3.9"/></symbol>
+  <symbol id="g-exchange" viewBox="0 0 24 24"><path d="M4 8.5h14.5l-3.4-3.4"/><path d="M20 15.5H5.5l3.4 3.4"/></symbol>
+  <symbol id="g-clean" viewBox="0 0 24 24"><path d="M5 19c0-8.3 6.2-14 14.5-14 0 8.3-6.2 14-14.5 14z"/><path d="M5 19c3.4-5.4 6.8-8 11.5-10"/></symbol>
+  <symbol id="g-sleep" viewBox="0 0 24 24"><path d="M20 14.2A8.4 8.4 0 1 1 9.8 4 6.6 6.6 0 0 0 20 14.2z"/></symbol>
+  <symbol id="g-sterilize" viewBox="0 0 24 24"><path d="M11 3.4c.9 4.2 2.3 5.6 6.5 6.5-4.2.9-5.6 2.3-6.5 6.5-.9-4.2-2.3-5.6-6.5-6.5 4.2-.9 5.6-2.3 6.5-6.5z"/><path d="M18.4 15c.4 1.8 1 2.4 2.8 2.8-1.8.4-2.4 1-2.8 2.8-.4-1.8-1-2.4-2.8-2.8 1.8-.4 2.4-1 2.8-2.8z"/></symbol>
+  <symbol id="g-warn" viewBox="0 0 24 24"><path d="M12 3.9 20.9 19.4H3.1z"/><path d="M12 9.5v4.3"/><circle cx="12" cy="16.7" r="0.9" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="g-heater" viewBox="0 0 24 24"><path d="M6.5 20c-1.8-1.4 1.8-2.6 0-4s1.8-2.6 0-4 1.8-2.6 0-4 1.8-2.6 0-4"/><path d="M12 20c-1.8-1.4 1.8-2.6 0-4s1.8-2.6 0-4 1.8-2.6 0-4 1.8-2.6 0-4"/><path d="M17.5 20c-1.8-1.4 1.8-2.6 0-4s1.8-2.6 0-4 1.8-2.6 0-4 1.8-2.6 0-4"/></symbol>
+  <symbol id="g-filter" viewBox="0 0 24 24"><rect x="3.4" y="4.8" width="17.2" height="14.4" rx="2.6"/><path d="M3.4 9.6h17.2M3.4 14.4h17.2M9.1 4.8v14.4M14.9 4.8v14.4"/></symbol>
+  <symbol id="l-ai" viewBox="0 0 24 24"><circle cx="5" cy="17" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="19" cy="17" r="2"/><path d="M6 15.5 11 8M13 8l5 7.5M7 17h10"/></symbol>
+  <symbol id="l-drop" viewBox="0 0 24 24"><path d="M12 3.6c3.2 4 5.2 6.6 5.2 9.3a5.2 5.2 0 0 1-10.4 0c0-2.7 2-5.3 5.2-9.3z"/></symbol>
+  <symbol id="l-dry" viewBox="0 0 24 24"><path d="M4 9h10.5a3 3 0 1 0-2.9-3.7"/><path d="M4 13h14.5a3.2 3.2 0 1 1-3.1 4"/><path d="M4 17h6.5"/></symbol>
+</svg>
+
+<!-- ===== SEOBUN HX SPLASH SCREEN (black) ===== -->
+<div id="splash" aria-label="공기순환기 시험 컨트롤러 로딩 화면">
+  <div class="splash-brand">
+    <div class="splash-logo-wrap">
+      <img src="seobun-bg.png" alt="Change Air, Change Life SEOBUN" class="splash-logo-img">
+      <div class="splash-vortex" aria-hidden="true">
+        <img src="seobun-blade-1.png" alt="" class="splash-blade b1">
+        <img src="seobun-blade-2.png" alt="" class="splash-blade b2">
+      </div>
+    </div>
+  </div>
+  <div class="splash-title">공기순환기 시험 컨트롤러</div>
+  <div class="splash-dept">연구개발부</div>
+  <div class="splash-track"><div class="splash-bar" id="splashBar"></div></div>
+  <div class="splash-credit" aria-label="제작 정보">
+    <div class="sc-row"><span class="sc-k">제작자</span><span class="sc-v han">추인엽</span></div>
+    <div class="sc-row"><span class="sc-k">제작일자</span><span class="sc-v">26.12.23</span></div>
+    <div class="sc-row"><span class="sc-k">버전</span><span class="sc-v">v1.0.0</span></div>
+  </div>
+</div>
+
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand">
+      <img src="seobun-o-spin.png" alt="">
+      <div class="brand-title">공기순환기 시험 컨트롤러</div>
+    </div>
+  </header>
+
+  <main id="stage">
+    <!-- ================= TAB 1 : 룸 컨트롤러 ================= -->
+    <section class="panel" id="panel-rc" data-panel="rc">
+      <div class="edit-banner">
+        <span>수정할 아이콘, 표시 이름을 탭하세요</span>
+        <div class="edit-banner-btns">
+          <button class="edit-hidden-btn" id="hiddenMgrBtn" type="button">숨긴 항목 없음</button>
+          <button class="edit-done-btn" id="editDoneBtn" type="button">완료</button>
+        </div>
+      </div>
+
+      <div class="device" id="device">
+        <div class="lcd" id="lcd">
+          <div class="lcd-top">
+            <div class="lcd-gauge">
+              <div class="gauge" id="gauge" role="button" tabindex="0" aria-label="계기 표시. 탭하면 표시 항목이 바뀝니다.">
+              <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="arc" data-i="0" cx="60" cy="60" r="53" pathLength="100" stroke-dasharray="20 80" transform="rotate(-81 60 60)"/>
+                <circle class="arc" data-i="1" cx="60" cy="60" r="53" pathLength="100" stroke-dasharray="20 80" transform="rotate(9 60 60)"/>
+                <circle class="arc" data-i="2" cx="60" cy="60" r="53" pathLength="100" stroke-dasharray="20 80" transform="rotate(99 60 60)"/>
+                <circle class="arc" data-i="3" cx="60" cy="60" r="53" pathLength="100" stroke-dasharray="20 80" transform="rotate(189 60 60)"/>
+                <circle cx="60" cy="60" r="43" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="1"/>
+              </svg>
+              <div class="g-core">
+                <div class="g-label" id="gLabel">CO2</div>
+                <div class="g-value"><b id="gVal">690</b><em id="gUnit">ppm</em></div>
+                <div class="qual" id="gQual">
+                  <span data-i="0">좋음</span><span data-i="1">보통</span><span data-i="2">나쁨</span><span data-i="3">매우나쁨</span>
+                </div>
+                <div class="g-sub" id="gSub">습도 46%</div>
+                <div class="fanblade" id="fanBlade"><img src="seobun-o-spin.png" alt="" aria-hidden="true" draggable="false"></div>
+              </div>
+              </div>
+            </div>
+
+            <div class="lcd-badges">
+              <div class="badge-row" id="badgeLeft"></div>
+              <div class="badge-row" id="badgeRight"></div>
+            </div>
+          </div>
+
+          <div class="icon-grid" id="icoGrid"></div>
+        </div>
+
+        <div class="keypad" id="keypad">
+          <div class="keypad-head"><span class="pwr-led" id="pwrLed" aria-hidden="true"></span><span id="pwrTxt">정지</span></div>
+          <div class="keys">
+            <button class="key" id="kPower" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-power"></use></svg><span class="k-lbl">운전/정지</span></button>
+            <button class="key" id="kUp" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-up"></use></svg><span class="k-lbl">올림</span></button>
+            <button class="key" id="kDown" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-down"></use></svg><span class="k-lbl">내림</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2 : 풍량 설정 ================= -->
+    <section class="panel" id="panel-vsp" data-panel="vsp" hidden>
+      <div class="card" data-noswipe>
+        <div class="card-head">
+          <span class="card-title">풍량 설정</span>
+        </div>
+        <div class="mode-grid" id="vspModePills"></div>
+        <div class="mode-grid" id="vspLogicPills"></div>
+
+        <div class="vsp-ctrl" id="vspCtrl" hidden>
+          <div class="ctrl-seg" id="vspCtrlSeg" role="group" aria-label="풍량 제어 방식">
+            <button type="button" data-ctrl="auto">자동모드</button>
+            <button type="button" data-ctrl="manual">수동모드</button>
+          </div>
+        </div>
+
+        <div class="vsp-sliders" id="vspSliders">
+          <div class="vsp sa">
+            <div class="vsp-top"><span class="vsp-name">급기<small>SA</small><span class="vsp-off" id="vspOffSA">정지</span></span><span class="vsp-read" id="vspReadSA">60%</span></div>
+            <input type="range" id="vspSA" min="1" max="99" step="1" value="60" aria-label="급기 VSP 풍량 전압">
+          </div>
+          <div class="vsp ea">
+            <div class="vsp-top"><span class="vsp-name">배기<small>EA</small><span class="vsp-off" id="vspOffEA">정지</span></span><span class="vsp-read" id="vspReadEA">60%</span></div>
+            <input type="range" id="vspEA" min="1" max="99" step="1" value="60" aria-label="배기 VSP 풍량 전압">
+          </div>
+        </div>
+
+        <div class="preset-row">
+          <span>빠른 설정</span>
+          <button class="preset" type="button" data-pct="30">약</button>
+          <button class="preset" type="button" data-pct="55">중</button>
+          <button class="preset" type="button" data-pct="80">강</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3 : 댐퍼 설정 ================= -->
+    <section class="panel" id="panel-dc" data-panel="dc" hidden>
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">댐퍼 설정</span>
+        </div>
+        <div class="mode-grid" id="dmodePills"></div>
+        <div class="mode-grid" id="dmodePills2"></div>
+        <div class="dm-fan-row" id="dmFanRow" role="group" aria-label="급기 배기 FAN">
+          <button class="dm-fan-pill sa" id="dmFanSA" type="button" data-side="sa" aria-pressed="true"><span class="dfp-name">급기 FAN</span><span class="dfp-state">ON</span></button>
+          <button class="dm-fan-pill ea" id="dmFanEA" type="button" data-side="ea" aria-pressed="true"><span class="dfp-name">배기 FAN</span><span class="dfp-state">ON</span></button>
+        </div>
+        <div class="dc-list" id="dcList"></div>
+        <div class="ac-head">AC 댐퍼</div>
+        <div class="ac-list" id="acList"></div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 4 : 데이터 설정 ================= -->
+    <section class="panel" id="panel-set" data-panel="set" hidden>
+      <div class="card slim">
+        <div class="card-head">
+          <span class="card-title">데이터 설정</span>
+        </div>
+        <div class="fan-ctl" id="setFanCtl" role="group" aria-label="현재 모드 급기 배기 FAN">
+          <div class="fc-head"><span class="fc-mode" id="setFanMode">전열 모드</span></div>
+          <div class="fc-row" data-side="sa">
+            <span class="fc-name">급기 FAN</span>
+            <div class="rp-fanbtns" role="group" aria-label="급기 FAN 설정">
+              <button class="rp-fanbtn" id="setFanSAOn" type="button" data-fan="운전">운전</button>
+              <button class="rp-fanbtn" id="setFanSAOff" type="button" data-fan="정지">정지</button>
+            </div>
+          </div>
+          <div class="fc-row" data-side="ea">
+            <span class="fc-name">배기 FAN</span>
+            <div class="rp-fanbtns" role="group" aria-label="배기 FAN 설정">
+              <button class="rp-fanbtn" id="setFanEAOn" type="button" data-fan="운전">운전</button>
+              <button class="rp-fanbtn" id="setFanEAOff" type="button" data-fan="정지">정지</button>
+            </div>
+          </div>
+        </div>
+        <div class="mode-grid" id="recipeModePills">
+          <button class="mchip" type="button" data-rmode="dry" data-mode="건조모드" data-id="dry"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#l-dry"></use></svg><span class="mc-lbl">건조</span></button>
+          <button class="mchip" type="button" data-rmode="cond" data-mode="결로모드" data-id="condense"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#l-drop"></use></svg><span class="mc-lbl">결로</span></button>
+          <button class="mchip" type="button" data-rmode="ai" data-mode="AI모드" data-id="ai"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#l-ai"></use></svg><span class="mc-lbl">AI모드</span></button>
+        </div>
+        <div id="recipeBody"></div>
+        <div class="rp-actions">
+          <button class="rp-btn primary" id="recipeSend" type="button">전송</button>
+          <button class="rp-btn" id="recipeReset" type="button">복원</button>
+        </div>
+      </div>
+
+      <div class="card acc" data-noswipe>
+        <details class="adv" id="devDetails">
+          <summary class="adv-sum">
+            <span>장비 상세 설정</span>
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"></use></svg>
+          </summary>
+          <div class="adv-body">
+            <div id="devBody"></div>
+
+            <div class="dev-sec">
+              <div class="dev-sec-t">알람설정</div>
+              <div class="alarm-grid">
+                <button class="alarm-btn" id="alarmCheckBtn" type="button" aria-pressed="false">
+                  <span class="ab-t">점검 알람</span>
+                  <span class="ab-s" id="alarmCheckTxt">해제</span>
+                </button>
+                <button class="alarm-btn" id="alarmFilterBtn" type="button" aria-pressed="false">
+                  <span class="ab-t">필터 알람</span>
+                  <span class="ab-s" id="alarmFilterTxt">해제</span>
+                </button>
+              </div>
+              <div class="flt-row">
+                <span class="flt-lbl">필터 부하 기준</span>
+                <div class="flt-ctl">
+                  <button class="flt-btn" id="fltLoadMinus" type="button" aria-label="필터 부하 기준 줄이기">−</button>
+                  <span class="flt-val" id="fltLoadVal">90%</span>
+                  <button class="flt-btn" id="fltLoadPlus" type="button" aria-label="필터 부하 기준 늘리기">+</button>
+                </div>
+              </div>
+              <div class="flt-row">
+                <span class="flt-lbl">필터 시간 주기</span>
+                <div class="flt-ctl">
+                  <button class="flt-btn" id="fltHoursMinus" type="button" aria-label="필터 시간 주기 줄이기">−</button>
+                  <span class="flt-val" id="fltHoursVal">3000h</span>
+                  <button class="flt-btn" id="fltHoursPlus" type="button" aria-label="필터 시간 주기 늘리기">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="dev-sec">
+              <div class="dev-sec-t">화면설정</div>
+              <div class="set-list">
+                <button class="set-row" id="labelEditBtn" type="button" aria-pressed="false">
+                  <span class="sr-main"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pen"></use></svg><span id="labelEditTxt">라벨 편집</span></span>
+                  <span class="sr-sub">룸 컨트롤러 표시 이름</span>
+                </button>
+                <button class="set-row" id="hiddenMgrBtn2" type="button">
+                  <span class="sr-main">숨긴 항목 되살리기</span>
+                  <span class="sr-sub" id="hiddenCount">없음</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="dev-sec">
+              <div class="dev-sec-t">블루투스 연결</div>
+              <div class="bt-row" id="btRow">
+                <span class="bt-dot" aria-hidden="true"></span>
+                <span class="bt-name" id="btName">연결안됨</span>
+              </div>
+              <div class="bt-actions">
+                <button class="btn" id="btBtn" type="button">블루투스 기기 연결</button>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="card acc" data-noswipe>
+        <details class="adv" id="jsonDetails">
+          <summary class="adv-sum">
+            <span>제어 데이터</span>
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"></use></svg>
+          </summary>
+          <div class="adv-body">
+            <div class="json-wrap" id="jsonWrap">
+              <textarea class="json-box" id="jsonBox" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="제어 설정 데이터"></textarea>
+              <div class="json-actions">
+                <button class="json-act-btn primary" id="jsonApply" type="button">적용</button>
+                <button class="json-act-btn" id="jsonSend" type="button">전송</button>
+                <button class="json-act-btn" id="jsonCopy" type="button">복사</button>
+                <button class="json-act-btn" id="jsonUndo" type="button">되돌리기</button>
+                <button class="json-act-btn span2" id="jsonRevert" type="button">원래대로</button>
+              </div>
+              <div class="json-msg" id="jsonMsg"></div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" role="tablist" aria-label="화면 전환 (왼쪽, 오른쪽으로 밀어도 바뀌어요)">
+    <button class="tab active" id="tabRc" data-tab="rc" type="button" role="tab" aria-selected="true">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-rc"></use></svg><span>룸 컨트롤러</span>
+    </button>
+    <button class="tab" id="tabVsp" data-tab="vsp" type="button" role="tab" aria-selected="false">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-vsp"></use></svg><span>풍량 설정</span>
+    </button>
+    <button class="tab" id="tabDc" data-tab="dc" type="button" role="tab" aria-selected="false">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-damper"></use></svg><span>댐퍼 설정</span>
+    </button>
+    <button class="tab" id="tabSet" data-tab="set" type="button" role="tab" aria-selected="false">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gear"></use></svg><span>데이터 설정</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ===== LABEL EDIT SHEET ===== -->
+<div class="sheet-back" id="sheetBack" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-grip"></div>
+    <div class="sheet-head">
+      <div>
+        <div class="sheet-title" id="sheetTitle">라벨 편집</div>
+        <div class="sheet-sub" id="sheetSub"></div>
+      </div>
+      <button class="sheet-close" id="sheetClose" type="button" aria-label="닫기">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"></use></svg>
+      </button>
+    </div>
+    <div id="sheetForm">
+      <input class="sheet-input" id="sheetInput" type="text" maxlength="10" autocomplete="off" placeholder="표시 이름">
+      <label class="sheet-hide"><input type="checkbox" id="sheetHide"><span>숨김 (미사용으로 처리)</span></label>
+      <div class="sheet-note">비워 두면 기본 이름으로 돌아가요. 이름을 바꿔도 원래 기능은 그대로예요.</div>
+      <div class="sheet-btns">
+        <button class="btn" id="sheetReset" type="button">기본값</button>
+        <button class="btn primary" id="sheetSave" type="button">저장</button>
+      </div>
+    </div>
+    <div class="sheet-list" id="sheetList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+//__SCRIPT__
+</script>
+
+<script>
+(function() {
+  "use strict";
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.prototype.slice.call((root || document).querySelectorAll(sel));
+
+  function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+  function lsDel(k) { try { window.localStorage.removeItem(k); } catch (e) {} }
+  function ssGet(k) { try { return window.sessionStorage.getItem(k); } catch (e) { return null; } }
+  function ssSet(k, v) { try { window.sessionStorage.setItem(k, v); } catch (e) {} }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    if (!t) return;
+    clearTimeout(showToast._tm);
+    clearTimeout(showToast._tm2);
+    t.textContent = msg;
+    t.classList.add("show");
+    showToast._tm = setTimeout(() => {
+      t.classList.remove("show");
+      showToast._tm2 = setTimeout(() => { if (!t.classList.contains("show")) t.textContent = ""; }, 220);
+    }, 1700);
+  }
+
+  function clearToast() {
+    const t = document.getElementById("toast");
+    if (!t) return;
+    clearTimeout(showToast._tm);
+    clearTimeout(showToast._tm2);
+    t.classList.remove("show");
+    t.textContent = "";
+  }
+
+  function svgUse(id) {
+    const sv = document.createElementNS(SVG_NS, "svg");
+    sv.setAttribute("class", "ic");
+    sv.setAttribute("viewBox", "0 0 24 24");
+    sv.setAttribute("aria-hidden", "true");
+    const use = document.createElementNS(SVG_NS, "use");
+    use.setAttribute("href", "#" + id);
+    sv.appendChild(use);
+    return sv;
+  }
+
+  /* ============================================================
+     DEFINITIONS
+     ============================================================ */
+  const ICON_ITEMS = [
+    { id: "auto",      def: "자동",     txt: "AUTO" },
+    { id: "preheat",   def: "전열",     glyph: "i-fan" },
+    { id: "bypass",    def: "바이패스", glyph: "g-bypass" },
+    { id: "ai",        def: "AI모드",   glyph: "l-ai",   logic: true },
+    { id: "clean",     def: "청정",     glyph: "g-clean" },
+    { id: "sleep",     def: "취침",     glyph: "g-sleep" },
+    { id: "condense",  def: "결로",     glyph: "l-drop", logic: true },
+    { id: "dry",       def: "건조",     glyph: "l-dry",  logic: true },
+    { id: "sterilize", def: "살균",     glyph: "g-sterilize" },
+    { id: "heater",    def: "히터",     glyph: "g-heater" },
+    { id: "filter",    def: "필터",     glyph: "g-filter" },
+    { id: "check",     def: "점검",     glyph: "g-warn" }
+  ];
+  /* ESP32 k-NN AI / 결로 / 건조 logic modes live in the same 4 x 3 tile grid */
+  const LOGIC_ITEMS = ICON_ITEMS.filter(it => it.logic);
+
+  const BADGE_ITEMS = [
+    { id: "aux",     side: "L", def: "부가기능" },
+    { id: "toff",    side: "L", def: "꺼짐예약" },
+    { id: "exhaust", side: "L", def: "배기" },
+    { id: "link",    side: "R", def: "블루투스", ic: "i-bt",   icoOnly: true },
+    { id: "lock",    side: "R", def: "잠금",    ic: "i-lock", icoOnly: true },
+    { id: "ton",     side: "R", def: "켜짐예약" },
+    { id: "supply",  side: "R", def: "급기" }
+  ];
+
+  const METRICS = [
+    { id: "co2",  def: "CO2",     unit: "ppm",   qual: 0 },
+    { id: "humi", def: "습도",     unit: "%",     qual: null },
+    { id: "pm25", def: "PM2.5",   unit: "µg/m³", qual: 0 },
+    { id: "pm10", def: "PM10",    unit: "µg/m³", qual: 0 },
+    { id: "tin",  def: "실내온도", unit: "°C",   qual: null },
+    { id: "tout", def: "실외온도", unit: "°C",   qual: null },
+    { id: "fan",  def: "풍량",    unit: "단계",  qual: null }
+  ];
+  const METRIC_ORDER = METRICS.map(m => m.id);
+  const METRIC_BY_ID = {};
+  METRICS.forEach(m => { METRIC_BY_ID[m.id] = m; });
+
+  const ICON_BY_ID = {};
+  ICON_ITEMS.forEach(it => { ICON_BY_ID[it.id] = it; });
+  const LOGIC_BY_ID = {};
+  LOGIC_ITEMS.forEach(it => { LOGIC_BY_ID[it.id] = it; });
+
+  const DEF = {};
+  ICON_ITEMS.forEach(it => { DEF[it.id] = it.def; });
+  BADGE_ITEMS.forEach(it => { DEF[it.id] = it.def; });
+  LOGIC_ITEMS.forEach(it => { DEF[it.id] = it.def; });
+  METRICS.forEach(m => { DEF[m.id] = m.def; });
+
+  /* simulated indoor air data (prototype values) */
+  const VAL = { co2: 690, humi: 46, pm25: 18, pm10: 32, tin: 23.4, tout: 2.1 };
+  const FAN_NAMES = ["약", "중", "강", "터보"];
+  const FAN_SPEED = ["2.6s", "1.8s", "1.2s", "0.7s"];
+  const TIMER_STEPS = [0, 1, 2, 4, 8];
+  function normTimer(v) { return TIMER_STEPS.indexOf(v) >= 0 ? v : 0; }
+
+  /* per-item custom label + hidden flag (NEVER written on load) */
+  function lbl(id) {
+    const v = lsGet("sb_lbl_" + id);
+    return (v && v.trim()) ? v.trim() : DEF[id];
+  }
+  function isHidden(id) { return lsGet("sb_hid_" + id) === "1"; }
+
+  /* ============================================================
+     ROOM CONTROLLER STATE (per-item localStorage keys)
+     ============================================================ */
+  const FN_IDS = ["preheat", "bypass", "clean", "sleep", "sterilize", "check", "heater", "filter", "ai", "condense", "dry"];
+  const FN_DEFAULT_ON = { clean: true, ai: true };
+
+  /* one-time migration v1: 예전 수동 점검 토글에서 남은 sb_rc_fn_check="1" 해제 (이후 사용자가 다시 켜면 유지) */
+  if (lsGet("sb_mig_check_alarm_v1") !== "1") {
+    if (lsGet("sb_rc_fn_check") === "1") lsSet("sb_rc_fn_check", "0");
+    lsSet("sb_mig_check_alarm_v1", "1");
+  }
+
+  const S = {
+    power: lsGet("sb_rc_power") !== "0",
+    auto: lsGet("sb_rc_auto") !== "0",
+    fan: Math.min(4, Math.max(1, parseInt(lsGet("sb_rc_fan") || "2", 10) || 2)),
+    lock: lsGet("sb_rc_lock") === "1",
+    tOff: normTimer(parseInt(lsGet("sb_rc_toff") || "0", 10) || 0),
+    tOn: normTimer(parseInt(lsGet("sb_rc_ton") || "0", 10) || 0),
+    fn: {}
+  };
+  FN_IDS.forEach(id => {
+    const v = lsGet("sb_rc_fn_" + id);
+    S.fn[id] = v === null ? !!FN_DEFAULT_ON[id] : v === "1";
+  });
+
+  /* operating modes are mutually exclusive: only one of these may be on.
+     sterilize / heater are add-ons and filter / check are alarms: all stay independent. */
+  const MODE_GROUP = ["auto", "preheat", "bypass", "clean", "sleep", "ai", "condense", "dry"];
+  const OLD_LOGIC_DEF = { condense: "결로모드", dry: "건조모드" };   /* 이전 JSON 로직 키 호환 */
+  (function normalizeExclusiveModes() {
+    let kept = false;
+    MODE_GROUP.forEach(id => {
+      const on = id === "auto" ? S.auto : !!S.fn[id];
+      if (!on) return;
+      if (!kept) { kept = true; return; }
+      if (id === "auto") S.auto = false; else S.fn[id] = false;
+    });
+  })();
+
+  /* currently lit operating mode → per-mode fan state name (fallback 자동) */
+  const MODE_FAN_NAME = { auto: "자동", preheat: "전열", bypass: "바이패스", clean: "청정", sleep: "취침", ai: "AI모드", condense: "결로모드", dry: "건조모드" };
+  function rcFanMode() {
+    if (S.auto) return "자동";
+    for (let i = 1; i < MODE_GROUP.length; i++) {
+      const id = MODE_GROUP[i];
+      if (S.fn[id]) return MODE_FAN_NAME[id];
+    }
+    return "자동";
+  }
+
+  /* ============================================================
+     BLUETOOTH — LCD 배지 상태는 오직 기기 연결에만 따라 바뀜
+     ============================================================ */
+  const BT_SERVICES = [
+    "6e400001-b5a3-f393-e0a9-e50e24dcca9e",   /* Nordic UART */
+    "49535343-fe7d-4ae5-8fa9-9fafd205e455",   /* Microchip transparent UART */
+    "4fafc201-1fb5-459e-8fcc-c5c9c331914b",   /* ESP32 BLE 예제 */
+    "0000ffe0-0000-1000-8000-00805f9b34fb",   /* HM-10 / FFE0 */
+    "0000fff0-0000-1000-8000-00805f9b34fb",
+    "0000ffe5-0000-1000-8000-00805f9b34fb"
+  ];
+  const BT = {
+    supported: !!(navigator && navigator.bluetooth),
+    busy: false,
+    connected: false,
+    name: "",
+    device: null,
+    server: null,
+    characteristic: null
+  };
+
+  let editMode = false;
+
+  /* ============================================================
+     VSP + DC DAMPERS STATE
+     ============================================================ */
+  const VSP_MODES = ["자동", "전열", "바이패스", "청정", "취침", "AI모드", "결로모드", "건조모드"];
+  const VSP_SENSOR_MODES = ["AI모드", "결로모드", "건조모드"];
+  const DMODES = ["자동", "전열", "바이패스", "청정", "취침", "AI모드", "결로모드", "건조모드"];
+  const DMODE_ALIAS = { "건조모드": "건조" };   /* 이전 버전 저장 키 sb_dpos_건조_* 호환 */
+  const VSP_DEF = { "자동": [60, 60], "전열": [60, 60], "바이패스": [40, 40], "청정": [70, 70], "취침": [30, 30], "AI모드": [50, 50], "결로모드": [55, 55], "건조모드": [65, 65] };
+  const MODE_META = {
+    "자동": { id: "auto", txt: "AUTO" },
+    "전열": { id: "preheat", glyph: "i-fan" },
+    "바이패스": { id: "bypass", glyph: "g-bypass" },
+    "청정": { id: "clean", glyph: "g-clean" },
+    "취침": { id: "sleep", glyph: "g-sleep" },
+    "AI모드": { id: "ai", glyph: "l-ai" },
+    "결로모드": { id: "condense", glyph: "l-drop" },
+    "건조모드": { id: "dry", glyph: "l-dry" }
+  };
+  const AC_DEF = {
+    "자동": [0, 0],
+    "전열": [1, 1],
+    "바이패스": [1, 1],
+    "청정": [0, 0],
+    "취침": [1, 1],
+    "AI모드": [1, 1],
+    "결로모드": [1, 0],
+    "건조모드": [0, 1]
+  };
+  const DMAP_DEF = {
+    "자동": [0, 0, 0, 0, 0, 0],
+    "전열": [1, 1, 0, 0, 0, 0],
+    "바이패스": [0, 0, 2, 2, 0, 0],
+    "청정": [0, 0, 0, 0, 0, 0],
+    "취침": [1, 1, 0, 0, 0, 0],
+    "AI모드": [1, 1, 0, 0, 0, 0],
+    "결로모드": [1, 0, 0, 0, 0, 0],
+    "건조모드": [0, 1, 0, 0, 0, 0]
+  };
+  const STEP_DEF = [2, 2, 3, 3, 2, 2];     /* DC 3, DC 4 = 3스텝 기본 */
+  const POS_NAMES = ["닫힘", "열림", "바이패스"];
+
+  let vspMode = lsGet("sb_cur_vsp_mode");
+  if (VSP_MODES.indexOf(vspMode) < 0) vspMode = "전열";
+  let dmode = lsGet("sb_cur_dmode");
+  if (DMODES.indexOf(dmode) < 0) dmode = "청정";
+
+  function clampPct(v) {
+    const n = parseInt(v, 10);
+    if (isNaN(n)) return null;
+    return Math.min(99, Math.max(1, n));
+  }
+  function getVsp(mode, side) {
+    const v = clampPct(lsGet("sb_vsp_" + mode + "_" + side));
+    if (v !== null) return v;
+    const d = VSP_DEF[mode] || [50, 50];
+    return side === "sa" ? d[0] : d[1];
+  }
+
+  /* per-mode 급기/배기 FAN 상태 (sb_fan_{모드}_sa / sb_fan_{모드}_ea: "1" 운전, "0" 정지, 기본 운전) */
+  function getFan(mode, side) {
+    return lsGet("sb_fan_" + mode + "_" + side) !== "0";
+  }
+  function setFan(mode, side, on) {
+    lsSet("sb_fan_" + mode + "_" + side, on ? "1" : "0");
+  }
+
+  /* sensor modes: 'auto' = 센서 자동 로직(기본), 'manual' = 수동 조작 모드 */
+  function isSensorMode(mode) { return VSP_SENSOR_MODES.indexOf(mode) >= 0; }
+  function getVspCtrl(mode) {
+    if (!isSensorMode(mode)) return "manual";
+    return lsGet("sb_vspctrl_" + mode) === "manual" ? "manual" : "auto";
+  }
+  function setVspCtrl(mode, v) { lsSet("sb_vspctrl_" + mode, v); }
+
+  function getStep(i) {
+    const v = lsGet("sb_step_" + i);
+    if (v === "2" || v === "3") return parseInt(v, 10);
+    return STEP_DEF[i];
+  }
+  function getPosRaw(mode, i) {
+    let v = lsGet("sb_dpos_" + mode + "_" + i);
+    if (v !== "0" && v !== "1" && v !== "2") {
+      const legacy = DMODE_ALIAS[mode];
+      if (legacy) {
+        const old = lsGet("sb_dpos_" + legacy + "_" + i);
+        if (old === "0" || old === "1" || old === "2") v = old;
+      }
+    }
+    if (v === "0" || v === "1" || v === "2") return parseInt(v, 10);
+    return DMAP_DEF[mode][i];
+  }
+  function getPos(mode, i) {
+    const p = getPosRaw(mode, i);
+    return (getStep(i) === 2 && p === 2) ? 1 : p;
+  }
+
+  /* DC / AC damper names (sb_dc_name_{i}, sb_ac_name_{i}) */
+  function getDcName(i) {
+    const v = lsGet("sb_dc_name_" + i);
+    return (v && v.trim()) ? v.trim().slice(0, 10) : ("DC " + (i + 1));
+  }
+  function setDcName(i, v) {
+    const t = String(v == null ? "" : v).trim().slice(0, 10);
+    if (!t || t === ("DC " + (i + 1))) lsDel("sb_dc_name_" + i);
+    else lsSet("sb_dc_name_" + i, t);
+  }
+  function getAcName(i) {
+    const v = lsGet("sb_ac_name_" + i);
+    return (v && v.trim()) ? v.trim().slice(0, 10) : ("AC " + (i + 1));
+  }
+  function setAcName(i, v) {
+    const t = String(v == null ? "" : v).trim().slice(0, 10);
+    if (!t || t === ("AC " + (i + 1))) lsDel("sb_ac_name_" + i);
+    else lsSet("sb_ac_name_" + i, t);
+  }
+  function getAcPos(mode, i) {
+    const v = lsGet("sb_acpos_" + mode + "_" + i);
+    if (v === "0" || v === "1") return parseInt(v, 10);
+    return AC_DEF[mode][i];
+  }
+
+  /* filter alarm thresholds */
+  function getFilterLoadPct() {
+    const n = parseInt(lsGet("sb_filter_load_pct"), 10);
+    if (isNaN(n)) return 90;
+    return Math.min(100, Math.max(50, n));
+  }
+  function getFilterHours() {
+    const n = parseInt(lsGet("sb_filter_hours"), 10);
+    if (isNaN(n)) return 3000;
+    return Math.min(9000, Math.max(1000, n));
+  }
+
+  /* unified mode selector chips (same icons & LED colors as room controller) */
+  function modeLabel(mode) {
+    return lbl(MODE_META[mode].id);
+  }
+  function buildModeSelectors() {
+    const rows = [
+      ["vspModePills", ["자동", "전열", "바이패스", "청정"]],
+      ["vspLogicPills", ["취침", "AI모드", "결로모드", "건조모드"]],
+      ["dmodePills", ["자동", "전열", "바이패스", "청정"]],
+      ["dmodePills2", ["취침", "AI모드", "결로모드", "건조모드"]]
+    ];
+    rows.forEach(pair => {
+      const box = document.getElementById(pair[0]);
+      if (!box) return;
+      box.innerHTML = "";
+      pair[1].forEach(mode => {
+        const meta = MODE_META[mode];
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "mchip";
+        b.dataset.mode = mode;
+        b.dataset.id = meta.id;
+        if (meta.txt) {
+          const tx = document.createElement("span");
+          tx.className = "mc-txt";
+          tx.textContent = meta.txt;
+          b.appendChild(tx);
+        } else {
+          b.appendChild(svgUse(meta.glyph));
+          const s = document.createElement("span");
+          s.className = "mc-lbl";
+          s.textContent = modeLabel(mode);
+          b.appendChild(s);
+        }
+        box.appendChild(b);
+      });
+    });
+  }
+  function refreshModeSelectorLabels() {
+    $$(".mchip").forEach(b => {
+      const s = b.querySelector(".mc-lbl");
+      if (s && MODE_META[b.dataset.mode]) s.textContent = modeLabel(b.dataset.mode);
+    });
+  }
+  buildModeSelectors();
+
+  /* ============================================================
+     PRESS HELPER (short tap / long press)
+     ============================================================ */
+  function bindPress(el, opts) {
+    let timer = null;
+    let longFired = false;
+    el.addEventListener("pointerdown", () => {
+      longFired = false;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        longFired = true;
+        if (opts.long) opts.long();
+      }, 520);
+    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(ev => {
+      el.addEventListener(ev, () => { clearTimeout(timer); });
+    });
+    el.addEventListener("click", (e) => {
+      if (longFired) { longFired = false; return; }
+      if (opts.click) opts.click(e);
+    });
+    el.addEventListener("contextmenu", (e) => { e.preventDefault(); });
+  }
+
+  /* ============================================================
+     ROOM CONTROLLER — BUILD DOM
+     ============================================================ */
+  const icoEls = {};
+  const bdgEls = {};
+
+  function buildIcons() {
+    const grid = document.getElementById("icoGrid");
+    ICON_ITEMS.forEach(it => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "ico";
+      b.dataset.id = it.id;
+      const r = document.createElement("span");
+      r.className = "ico-round";
+      if (it.txt) {
+        const tx = document.createElement("span");
+        tx.className = "ico-txt";
+        tx.textContent = it.txt;
+        r.appendChild(tx);
+      } else {
+        r.appendChild(svgUse(it.glyph));
+      }
+      const l = document.createElement("span");
+      l.className = "ico-lbl";
+      l.textContent = it.def;
+      b.appendChild(r);
+      b.appendChild(l);
+      grid.appendChild(b);
+      icoEls[it.id] = b;
+      bindPress(b, {
+        click: () => {
+          if (editMode) { openEdit(it.id); return; }
+          if (it.id === "check") showToast("점검 알람 전용");
+          else if (it.id === "filter") filterTileTap();
+          else if (MODE_GROUP.indexOf(it.id) >= 0) toggleMode(it.id);
+          else toggleFn(it.id);
+        },
+        long: () => openEdit(it.id)
+      });
+    });
+  }
+
+  function buildBadges() {
+    const left = document.getElementById("badgeLeft");
+    const right = document.getElementById("badgeRight");
+    let pairBox = null;
+    BADGE_ITEMS.forEach(it => {
+      if (it.icoOnly) {
+        /* icon-only pair cell (블루투스 + 잠금) in the first right-column slot */
+        if (!pairBox) {
+          pairBox = document.createElement("div");
+          pairBox.className = "bdg-pair";
+          right.appendChild(pairBox);
+        }
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "bdg bdg-ico";
+        b.dataset.id = it.id;
+        b.setAttribute("aria-label", it.def);
+        b.appendChild(svgUse(it.ic));
+        pairBox.appendChild(b);
+        bdgEls[it.id] = b;
+        bindPress(b, {
+          click: () => {
+            if (editMode) { openEdit(it.id); return; }
+            badgeClick(it.id);
+          },
+          long: () => openEdit(it.id)
+        });
+        return;
+      }
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "bdg" + ((it.id === "toff" || it.id === "ton") ? " bdg-tm" : "");
+      b.dataset.id = it.id;
+      if (it.ic) b.appendChild(svgUse(it.ic));
+      if (it.id !== "toff" && it.id !== "ton") {
+        const t = document.createElement("span");
+        t.className = "bdg-lbl";
+        t.textContent = it.def;
+        b.appendChild(t);
+      }
+      (it.side === "L" ? left : right).appendChild(b);
+      bdgEls[it.id] = b;
+      bindPress(b, {
+        click: () => {
+          if (editMode) { openEdit(it.id); return; }
+          badgeClick(it.id);
+        },
+        long: () => openEdit(it.id)
+      });
+    });
+  }
+
+  /* ============================================================
+     ROOM CONTROLLER — RENDER
+     ============================================================ */
+  function renderIcons() {
+    ICON_ITEMS.forEach(it => {
+      const el = icoEls[it.id];
+      const alarm = (it.id === "check" || it.id === "filter");
+      const on = it.id === "auto" ? S.auto : !!S.fn[it.id];
+      el.classList.toggle("on", alarm ? on : (on && S.power));
+      el.classList.toggle("blink", it.id === "filter" && on);
+      el.classList.toggle("gone", isHidden(it.id));
+      el.querySelector(".ico-lbl").textContent = lbl(it.id);
+    });
+  }
+
+  function badgeOn(id) {
+    if (id === "lock") return S.lock;
+    if (id === "link") return BT.connected;
+    if (id === "toff") return S.tOff > 0;
+    if (id === "ton") return S.tOn > 0;
+    if (!S.power) return false;
+    if (id === "aux") return !!(S.fn.sterilize || S.fn.heater);
+    if (id === "exhaust") return getFan(rcFanMode(), "ea");
+    if (id === "supply") return getFan(rcFanMode(), "sa");
+    return false;
+  }
+
+  function renderBadges() {
+    BADGE_ITEMS.forEach(it => {
+      const el = bdgEls[it.id];
+      if (!el) return;
+      el.classList.toggle("gone", isHidden(it.id));
+      if (it.id === "toff") {
+        const on = S.tOff > 0;
+        el.classList.toggle("on", on);
+        el.textContent = on ? (S.tOff + "H") : "꺼짐";
+        el.setAttribute("aria-label", "꺼짐 예약 " + (on ? S.tOff + "시간" : "해제"));
+        return;
+      }
+      if (it.id === "ton") {
+        const on = S.tOn > 0;
+        el.classList.toggle("on", on);
+        el.textContent = on ? (S.tOn + "H") : "켜짐";
+        el.setAttribute("aria-label", "켜짐 예약 " + (on ? S.tOn + "시간" : "해제"));
+        return;
+      }
+      el.classList.toggle("on", badgeOn(it.id));
+      if (it.icoOnly) { el.setAttribute("aria-label", lbl(it.id)); return; }
+      if (it.id === "exhaust" || it.id === "supply") {
+        const on = badgeOn(it.id);
+        el.setAttribute("aria-label", lbl(it.id) + " FAN " + (on ? "운전" : "정지"));
+        el.setAttribute("aria-pressed", on ? "true" : "false");
+      }
+      const l = el.querySelector(".bdg-lbl");
+      if (l) l.textContent = lbl(it.id);
+    });
+  }
+
+  function renderPowerUI() {
+    const kp = document.getElementById("keypad");
+    if (kp) kp.classList.toggle("on", S.power);
+    const pt = document.getElementById("pwrTxt");
+    if (pt) pt.textContent = S.power ? "운전중" : "정지";
+    const kpBtn = document.getElementById("kPower");
+    if (kpBtn) kpBtn.classList.toggle("on", S.power);
+  }
+
+  let curMetric = ssGet("sb_metric") || "co2";
+  if (!METRIC_BY_ID[curMetric]) curMetric = "co2";
+
+  function visibleMetrics() {
+    const list = METRIC_ORDER.filter(id => !isHidden(id));
+    return list.length ? list : METRIC_ORDER.slice();
+  }
+  function ensureMetric() {
+    const vis = visibleMetrics();
+    if (vis.indexOf(curMetric) < 0) curMetric = vis[0];
+  }
+
+  function subText(id) {
+    if (id === "co2") return lbl("humi") + " " + VAL.humi + "%";
+    if (id === "humi") return lbl("co2") + " " + VAL.co2 + " ppm";
+    if (id === "pm25") return lbl("pm10") + " " + VAL.pm10 + " µg/m³";
+    if (id === "pm10") return lbl("pm25") + " " + VAL.pm25 + " µg/m³";
+    if (id === "tin") return lbl("tout") + " " + VAL.tout + "°C";
+    if (id === "tout") return lbl("tin") + " " + VAL.tin + "°C";
+    if (id === "fan") return S.auto ? "자동 운전" : "수동 운전";
+    return "";
+  }
+
+  function renderGauge() {
+    ensureMetric();
+    const m = METRIC_BY_ID[curMetric];
+    const gauge = document.getElementById("gauge");
+    const valEl = document.getElementById("gVal");
+    const unitEl = document.getElementById("gUnit");
+    const qualEl = document.getElementById("gQual");
+    const subEl = document.getElementById("gSub");
+    const fanEl = document.getElementById("fanBlade");
+    const lcd = document.getElementById("lcd");
+
+    document.getElementById("gLabel").textContent = lbl(curMetric);
+
+    if (curMetric === "fan") {
+      valEl.textContent = FAN_NAMES[S.fan - 1];
+      unitEl.textContent = "단계";
+    } else {
+      valEl.textContent = String(VAL[curMetric]);
+      unitEl.textContent = m.unit;
+    }
+
+    if (m.qual === null) {
+      qualEl.style.display = "none";
+    } else {
+      qualEl.style.display = "flex";
+      $$("span", qualEl).forEach((sp, i) => sp.classList.toggle("on", i === m.qual));
+    }
+
+    subEl.textContent = subText(curMetric);
+
+    $$(".arc", gauge).forEach((a, i) => a.classList.toggle("on", S.power && S.fan > i));
+
+    fanEl.style.setProperty("--fan-spd", FAN_SPEED[S.fan - 1]);
+    lcd.classList.toggle("off", !S.power);
+  }
+
+  function renderAll() {
+    renderIcons();
+    renderBadges();
+    renderGauge();
+    renderPowerUI();
+    updateHiddenBtn();
+    renderAlarmQuick();
+    renderFilterThresholds();
+    refreshModeSelectorLabels();
+    renderFanControls();
+  }
+
+  function nextMetric() {
+    const vis = visibleMetrics();
+    const i = vis.indexOf(curMetric);
+    curMetric = vis[(i + 1) % vis.length];
+    ssSet("sb_metric", curMetric);
+    renderGauge();
+  }
+
+  /* ============================================================
+     ROOM CONTROLLER — ACTIONS
+     ============================================================ */
+  function lockToast() { showToast("잠금 중이에요"); }
+
+  function syncMode(mode) {
+    let changed = false;
+    if (DMODES.indexOf(mode) >= 0 && dmode !== mode) {
+      dmode = mode;
+      lsSet("sb_cur_dmode", dmode);
+      changed = true;
+    }
+    if (VSP_MODES.indexOf(mode) >= 0 && vspMode !== mode) {
+      vspMode = mode;
+      lsSet("sb_cur_vsp_mode", vspMode);
+      changed = true;
+    }
+    if (changed) renderAdmin();
+  }
+
+  /* operating mode state (auto lives in S.auto / sb_rc_auto) */
+  function modeIsOn(id) { return id === "auto" ? S.auto : !!S.fn[id]; }
+  function modeSet(id, on) {
+    on = !!on;
+    if (id === "auto") { S.auto = on; lsSet("sb_rc_auto", on ? "1" : "0"); return; }
+    S.fn[id] = on;
+    lsSet("sb_rc_fn_" + id, on ? "1" : "0");
+  }
+  const MODE_SYNC_NAME = { auto: "자동", preheat: "전열", bypass: "바이패스", clean: "청정", sleep: "취침", ai: "AI모드", condense: "결로모드", dry: "건조모드" };
+  function toggleMode(id) {
+    if (MODE_GROUP.indexOf(id) < 0) return;
+    if (S.lock) return lockToast();
+    if (!S.power) return showToast("운전 중일 때 선택할 수 있어요");
+    pushUndo();
+    if (modeIsOn(id)) {
+      modeSet(id, false);
+    } else {
+      MODE_GROUP.forEach(m => { if (m !== id) modeSet(m, false); });
+      modeSet(id, true);
+      if (MODE_SYNC_NAME[id]) syncMode(MODE_SYNC_NAME[id]);
+    }
+    renderAll();
+    updateJson();
+  }
+
+  /* add-on functions (살균 / 히터): independent from the operating modes */
+  function toggleFn(id) {
+    if (id === "check" || id === "filter") return;  /* 알람 전용: 데이터설정에서 제어 */
+    if (MODE_GROUP.indexOf(id) >= 0) return toggleMode(id);
+    if (S.lock) return lockToast();
+    if (!S.power) return showToast("운전 중일 때 선택할 수 있어요");
+    pushUndo();
+    S.fn[id] = !S.fn[id];
+    lsSet("sb_rc_fn_" + id, S.fn[id] ? "1" : "0");
+    if (S.fn[id] && id === "heater") syncMode("전열");
+    renderAll();
+    updateJson();
+  }
+
+  /* 스마트 필터 타일: 알람이 꺼져 있으면 읽기 전용, 깜빡임(알람) 중이면 교체 완료로 해제 */
+  function filterTileTap() {
+    if (!S.fn.filter) {
+      showToast("필터 알람 전용");
+      return;
+    }
+    if (S.lock) return lockToast();
+    pushUndo();
+    S.fn.filter = false;
+    lsSet("sb_rc_fn_filter", "0");
+    showToast("필터 교체 완료");
+    renderAll();
+    updateJson();
+  }
+
+  function togglePower() {
+    if (S.lock) return lockToast();
+    S.power = !S.power;
+    lsSet("sb_rc_power", S.power ? "1" : "0");
+    /* 필터 막힘 정도는 운전 정지 시 자동 초기화 */
+    const sat = lsGet("sb_dev_cfilter_sat");
+    if (!S.power && sat !== null && sat !== "0") lsSet("sb_dev_cfilter_sat", "0");
+    showToast(S.power ? "운전 시작" : "정지");
+    renderAll();
+    renderDeviceDetail();
+  }
+
+  function stepFan(dir) {
+    if (S.lock) return lockToast();
+    if (!S.power) return showToast("운전 중일 때 조절할 수 있어요");
+    const before = S.fan;
+    S.fan = Math.min(4, Math.max(1, S.fan + dir));
+    if (S.fan === before) {
+      showToast(dir > 0 ? "이미 최대 풍량이에요" : "이미 최소 풍량이에요");
+      return;
+    }
+    lsSet("sb_rc_fan", String(S.fan));
+    if (S.auto) {
+      S.auto = false;
+      lsSet("sb_rc_auto", "0");
+      showToast("수동모드로 전환, 풍량 " + FAN_NAMES[S.fan - 1]);
+    } else {
+      showToast("풍량 " + FAN_NAMES[S.fan - 1]);
+    }
+    renderAll();
+    updateJson();
+  }
+
+  function cycleTimer(which) {
+    if (S.lock) return lockToast();
+    const cur = which === "off" ? S.tOff : S.tOn;
+    let i = TIMER_STEPS.indexOf(cur);
+    if (i < 0) i = 0;
+    const nv = TIMER_STEPS[(i + 1) % TIMER_STEPS.length];
+    if (which === "off") { S.tOff = nv; lsSet("sb_rc_toff", String(nv)); }
+    else { S.tOn = nv; lsSet("sb_rc_ton", String(nv)); }
+    const nm = which === "off" ? "꺼짐 예약" : "켜짐 예약";
+    showToast(nv === 0 ? nm + " 해제" : nm + " " + nv + "H 설정");
+    renderAll();
+  }
+
+  function toggleFilterAlarm() {
+    if (S.lock) return lockToast();
+    pushUndo();
+    S.fn.filter = !S.fn.filter;
+    lsSet("sb_rc_fn_filter", S.fn.filter ? "1" : "0");
+    showToast(S.fn.filter ? "필터 알람 점등" : "필터 알람 해제");
+    renderAll();
+    updateJson();
+  }
+
+  function toggleLock() {
+    S.lock = !S.lock;
+    lsSet("sb_rc_lock", S.lock ? "1" : "0");
+    showToast(S.lock ? "잠금 설정, 버튼이 잠겨요" : "잠금 해제");
+    renderAll();
+  }
+
+  function badgeClick(id) {
+    if (id === "lock") return toggleLock();
+    if (id === "toff") return cycleTimer("off");
+    if (id === "ton") return cycleTimer("on");
+    if (id === "link") return;
+    if (id === "aux") return showToast("살균, 히터가 켜지면 점등해요");
+    if (id === "exhaust" || id === "supply") {
+      if (S.lock) return lockToast();
+      if (!S.power) return showToast("운전 중일 때 선택할 수 있어요");
+      const side = id === "supply" ? "sa" : "ea";
+      const mode = rcFanMode();
+      pushUndo();
+      const on = !getFan(mode, side);
+      setFan(mode, side, on);
+      showToast(lbl(id) + " FAN " + (on ? "운전" : "정지"));
+      renderAll();
+      updateJson();
+    }
+  }
+
+  /* ============================================================
+     LABEL EDIT SHEET
+     ============================================================ */
+  const sheetBack = document.getElementById("sheetBack");
+  const sheetInput = document.getElementById("sheetInput");
+  const sheetHide = document.getElementById("sheetHide");
+  const sheetSub = document.getElementById("sheetSub");
+  const sheetTitle = document.getElementById("sheetTitle");
+  const sheetForm = document.getElementById("sheetForm");
+  const sheetList = document.getElementById("sheetList");
+  const hiddenMgrBtn = document.getElementById("hiddenMgrBtn");
+  const hiddenMgrBtn2 = document.getElementById("hiddenMgrBtn2");
+  const hiddenCount = document.getElementById("hiddenCount");
+  const rcPanel = document.getElementById("panel-rc");
+  let editTarget = null;
+  let sheetOpenedAt = 0;
+
+  function groupOf(id) {
+    if (METRIC_BY_ID[id]) return "계기 표시";
+    if (LOGIC_BY_ID[id]) return "로직 표시";
+    if (ICON_BY_ID[id]) return "모드 표시";
+    return "상태 표시";
+  }
+  function hiddenIds() { return Object.keys(DEF).filter(isHidden); }
+  function updateHiddenBtn() {
+    const n = hiddenIds().length;
+    hiddenMgrBtn.textContent = n > 0 ? ("숨긴 항목 (" + n + ")") : "숨긴 항목 없음";
+    hiddenMgrBtn.disabled = (n === 0);
+    if (hiddenMgrBtn2) hiddenMgrBtn2.disabled = (n === 0);
+    if (hiddenCount) hiddenCount.textContent = n > 0 ? (n + "개") : "없음";
+  }
+
+  function openEdit(id) {
+    if (!DEF[id]) return;
+    editTarget = id;
+    sheetTitle.textContent = "라벨 편집";
+    sheetSub.textContent = groupOf(id) + ", 기본 이름 " + DEF[id];
+    sheetForm.style.display = "";
+    sheetList.style.display = "none";
+    sheetList.innerHTML = "";
+    sheetInput.value = lbl(id);
+    sheetHide.checked = isHidden(id);
+    sheetOpenedAt = Date.now();
+    sheetBack.classList.add("show");
+    sheetBack.setAttribute("aria-hidden", "false");
+  }
+
+  function openHiddenList() {
+    const ids = hiddenIds();
+    editTarget = null;
+    sheetTitle.textContent = "숨긴 항목";
+    sheetSub.textContent = ids.length ? (ids.length + "개, 탭하면 원래 자리로 되살아나요") : "숨긴 항목이 없어요";
+    sheetForm.style.display = "none";
+    sheetList.style.display = "block";
+    sheetList.innerHTML = "";
+    ids.forEach(id => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "sheet-row";
+      const nm = document.createElement("span");
+      nm.className = "sr-name";
+      nm.textContent = lbl(id);
+      const gr = document.createElement("span");
+      gr.className = "sr-group";
+      gr.textContent = groupOf(id) + ", 되살리기";
+      b.appendChild(nm);
+      b.appendChild(gr);
+      b.addEventListener("click", () => {
+        const back = lbl(id);
+        lsDel("sb_hid_" + id);
+        renderAll();
+        updateJson();
+        showToast("'" + back + "' 되살렸어요");
+        if (hiddenIds().length) openHiddenList(); else closeSheet();
+      });
+      sheetList.appendChild(b);
+    });
+    sheetOpenedAt = Date.now();
+    sheetBack.classList.add("show");
+    sheetBack.setAttribute("aria-hidden", "false");
+  }
+  hiddenMgrBtn.addEventListener("click", openHiddenList);
+  hiddenMgrBtn2.addEventListener("click", openHiddenList);
+
+  function closeSheet() {
+    sheetBack.classList.remove("show");
+    sheetBack.setAttribute("aria-hidden", "true");
+    sheetTitle.textContent = "라벨 편집";
+    sheetForm.style.display = "";
+    sheetList.style.display = "none";
+    editTarget = null;
+  }
+
+  function saveEdit() {
+    if (!editTarget) return;
+    const id = editTarget;
+    const v = sheetInput.value.trim().slice(0, 10);
+    const hid = sheetHide.checked;
+    pushUndo();
+    if (!v || v === DEF[id]) lsDel("sb_lbl_" + id);
+    else lsSet("sb_lbl_" + id, v);
+    if (hid) lsSet("sb_hid_" + id, "1");
+    else lsDel("sb_hid_" + id);
+    closeSheet();
+    renderAll();
+    updateJson();
+    showToast(hid ? "숨김 처리했어요" : "라벨을 저장했어요");
+  }
+
+  function resetEdit() {
+    if (!editTarget) return;
+    lsDel("sb_lbl_" + editTarget);
+    lsDel("sb_hid_" + editTarget);
+    closeSheet();
+    renderAll();
+    updateJson();
+    showToast("기본 이름으로 돌렸어요");
+  }
+
+  document.getElementById("sheetSave").addEventListener("click", saveEdit);
+  document.getElementById("sheetReset").addEventListener("click", resetEdit);
+  document.getElementById("sheetClose").addEventListener("click", closeSheet);
+  sheetInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); saveEdit(); } });
+  sheetBack.addEventListener("click", (e) => {
+    if (e.target === sheetBack && Date.now() - sheetOpenedAt > 380) closeSheet();
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+
+  const editBtn = document.getElementById("labelEditBtn");
+  function setEditMode(on) {
+    editMode = !!on;
+    rcPanel.classList.toggle("editing", editMode);
+    editBtn.setAttribute("aria-pressed", editMode ? "true" : "false");
+    document.getElementById("labelEditTxt").textContent = editMode ? "편집 중" : "라벨 편집";
+    renderAll();
+  }
+  editBtn.addEventListener("click", () => {
+    if (editMode) {
+      setEditMode(false);
+      showToast("편집을 끝냈어요");
+      return;
+    }
+    setEditMode(true);
+    setTab("rc");
+    showToast("수정할 이름을 탭하세요");
+  });
+  document.getElementById("editDoneBtn").addEventListener("click", () => {
+    setEditMode(false);
+    showToast("편집을 끝냈어요");
+  });
+
+  /* ============================================================
+     VSP
+     ============================================================ */
+  const vspSA = document.getElementById("vspSA");
+  const vspEA = document.getElementById("vspEA");
+
+  function paintRange(el, v) {
+    el.style.setProperty("--fill", (((v - 1) / 98) * 100).toFixed(1) + "%");
+  }
+
+  function renderVsp() {
+    $$("#vspModePills .mchip, #vspLogicPills .mchip").forEach(b => b.classList.toggle("on", b.dataset.mode === vspMode));
+    const sensor = isSensorMode(vspMode);
+    const ctrl = getVspCtrl(vspMode);
+    const locked = sensor && ctrl === "auto";
+    const ctrlWrap = document.getElementById("vspCtrl");
+    ctrlWrap.hidden = !sensor;
+    ctrlWrap.classList.toggle("manual", sensor && ctrl === "manual");
+    $$("#vspCtrlSeg button").forEach(b => b.classList.toggle("active", b.dataset.ctrl === ctrl));
+    const sliders = document.getElementById("vspSliders");
+    sliders.classList.toggle("locked", locked);
+    sliders.classList.toggle("override", sensor && ctrl === "manual");
+    vspSA.disabled = locked;
+    vspEA.disabled = locked;
+    const sa = getVsp(vspMode, "sa");
+    const ea = getVsp(vspMode, "ea");
+    vspSA.value = String(sa);
+    vspEA.value = String(ea);
+    paintRange(vspSA, sa);
+    paintRange(vspEA, ea);
+    document.getElementById("vspReadSA").textContent = sa + "%";
+    document.getElementById("vspReadEA").textContent = ea + "%";
+    paintVspFan();
+  }
+
+  function onVspInput(side, el) {
+    const p = clampPct(el.value) || 1;
+    lsSet("sb_vsp_" + vspMode + "_" + side, String(p));
+    paintRange(el, p);
+    paintVspFan();
+    updateJson();
+  }
+  vspSA.addEventListener("input", () => onVspInput("sa", vspSA));
+  vspEA.addEventListener("input", () => onVspInput("ea", vspEA));
+
+  $$("#vspModePills .mchip, #vspLogicPills .mchip").forEach(b => {
+    b.addEventListener("click", () => {
+      vspMode = b.dataset.mode;
+      lsSet("sb_cur_vsp_mode", vspMode);
+      renderVsp();
+    });
+  });
+
+  $$("#vspCtrlSeg button").forEach(b => {
+    b.addEventListener("click", () => {
+      if (!isSensorMode(vspMode)) return;
+      const next = b.dataset.ctrl === "manual" ? "manual" : "auto";
+      if (getVspCtrl(vspMode) === next) return;
+      pushUndo();
+      setVspCtrl(vspMode, next);
+      renderVsp();
+      updateJson();
+    });
+  });
+
+  $$(".preset").forEach(b => {
+    b.addEventListener("click", () => {
+      if (isSensorMode(vspMode) && getVspCtrl(vspMode) === "auto") return;
+      const p = parseInt(b.dataset.pct, 10);
+      pushUndo();
+      lsSet("sb_vsp_" + vspMode + "_sa", String(p));
+      lsSet("sb_vsp_" + vspMode + "_ea", String(p));
+      renderVsp();
+      updateJson();
+    });
+  });
+
+  /* ============================================================
+     DC / AC DAMPERS
+     ============================================================ */
+  const dcList = document.getElementById("dcList");
+  const acList = document.getElementById("acList");
+  let inlineEditOpen = false;
+
+  function startChannelRename(btn, kind, idx) {
+    if (inlineEditOpen) return;
+    inlineEditOpen = true;
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.className = "dc-name-inp";
+    inp.maxLength = 10;
+    inp.value = (kind === "dc" ? lsGet("sb_dc_name_" + idx) : lsGet("sb_ac_name_" + idx)) || "";
+    inp.placeholder = (kind === "dc" ? "DC " : "AC ") + (idx + 1);
+    inp.setAttribute("aria-label", "채널 이름");
+    const parent = btn.parentNode;
+    if (parent && parent.replaceChild) parent.replaceChild(inp, btn);
+    else if (parent) { parent.removeChild(btn); parent.appendChild(inp); }
+    try { inp.focus(); if (inp.select) inp.select(); } catch (e) {}
+    let done = false;
+    function finish(save) {
+      if (done) return;
+      done = true;
+      inlineEditOpen = false;
+      if (save) {
+        const v = inp.value.trim().slice(0, 10);
+        const before = kind === "dc" ? getDcName(idx) : getAcName(idx);
+        const after = (kind === "dc" ? (v || ("DC " + (idx + 1))) : (v || ("AC " + (idx + 1))));
+        if (after !== before) {
+          pushUndo();
+          if (kind === "dc") setDcName(idx, v); else setAcName(idx, v);
+          showToast((kind === "dc" ? getDcName(idx) : getAcName(idx)) + " 이름 저장");
+        }
+      }
+      renderDm();
+      updateJson();
+      refreshBoundRecipeTitles();
+    }
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); finish(true); }
+      else if (e.key === "Escape") { e.preventDefault(); finish(false); }
+    });
+    inp.addEventListener("blur", () => finish(true));
+    inp.addEventListener("click", (e) => { e.stopPropagation(); });
+  }
+
+  function makeNameButton(kind, idx) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "dc-name";
+    b.dataset.channel = String(idx);
+    b.dataset.kind = kind;
+    b.setAttribute("aria-label", "이름 변경");
+    const t = document.createElement("span");
+    t.className = "dc-name-t";
+    t.textContent = kind === "dc" ? getDcName(idx) : getAcName(idx);
+    b.appendChild(t);
+    b.appendChild(svgUse("i-pen"));
+    b.addEventListener("click", () => startChannelRename(b, kind, idx));
+    return b;
+  }
+
+  function renderDm() {
+    $$("#dmodePills .mchip, #dmodePills2 .mchip").forEach(b => b.classList.toggle("on", b.dataset.mode === dmode));
+    renderFanControls();
+    dcList.innerHTML = "";
+
+    for (let i = 0; i < 6; i++) {
+      const steps = getStep(i);
+      const pos = getPos(dmode, i);
+
+      const card = document.createElement("div");
+      card.className = "dc";
+      card.dataset.channel = String(i);
+
+      const top = document.createElement("div");
+      top.className = "dc-top";
+      top.appendChild(makeNameButton("dc", i));
+
+      const stepBtn = document.createElement("button");
+      stepBtn.type = "button";
+      stepBtn.className = "dc-step-btn";
+      stepBtn.textContent = steps + "스텝";
+      stepBtn.setAttribute("aria-label", "스텝 전환");
+      stepBtn.addEventListener("click", () => {
+        const next = getStep(i) === 2 ? 3 : 2;
+        pushUndo();
+        lsSet("sb_step_" + i, String(next));
+        renderDm();
+        renderRecipe();
+        updateJson();
+        showToast(getDcName(i) + " " + next + "스텝");
+      });
+      top.appendChild(stepBtn);
+      card.appendChild(top);
+
+      const prow = document.createElement("div");
+      prow.className = "pos dc-pos " + (steps === 3 ? "three" : "two");
+      const opts = steps === 3 ? [0, 1, 2] : [0, 1];
+      opts.forEach(p => {
+        const pb = document.createElement("button");
+        pb.type = "button";
+        if (p === 2) {
+          pb.innerHTML = "바이<br>패스";
+          pb.setAttribute("aria-label", "바이패스");
+        } else {
+          pb.textContent = POS_NAMES[p];
+        }
+        const selCls = p === 0 ? "closed" : (p === 1 ? "open" : "bypass");
+        pb.className = (pos === p ? ("sel " + selCls) : "") + (p === 2 ? " wrap2" : "");
+        pb.dataset.pos = String(p);
+        pb.addEventListener("click", () => {
+          pushUndo();
+          lsSet("sb_dpos_" + dmode + "_" + i, String(p));
+          renderDm();
+          renderRecipe();
+          updateJson();
+        });
+        prow.appendChild(pb);
+      });
+      card.appendChild(prow);
+      dcList.appendChild(card);
+    }
+
+    acList.innerHTML = "";
+    for (let j = 0; j < 2; j++) {
+      const pos = getAcPos(dmode, j);
+      const card = document.createElement("div");
+      card.className = "ac";
+      card.dataset.ac = String(j);
+      const top = document.createElement("div");
+      top.className = "dc-top";
+      top.appendChild(makeNameButton("ac", j));
+      card.appendChild(top);
+      const prow = document.createElement("div");
+      prow.className = "pos ac-pos two";
+      [0, 1].forEach(p => {
+        const pb = document.createElement("button");
+        pb.type = "button";
+        pb.textContent = POS_NAMES[p];
+        pb.className = pos === p ? ("sel " + (p === 0 ? "closed" : "open")) : "";
+        pb.dataset.pos = String(p);
+        pb.addEventListener("click", () => {
+          pushUndo();
+          lsSet("sb_acpos_" + dmode + "_" + j, String(p));
+          renderDm();
+          renderRecipe();
+          updateJson();
+        });
+        prow.appendChild(pb);
+      });
+      card.appendChild(prow);
+      acList.appendChild(card);
+    }
+  }
+
+  $$("#dmodePills .mchip, #dmodePills2 .mchip").forEach(b => {
+    b.addEventListener("click", () => {
+      dmode = b.dataset.mode;
+      lsSet("sb_cur_dmode", dmode);
+      renderDm();
+      updateJson();
+    });
+  });
+
+  /* ============================================================
+     급기 배기 FAN (전 탭 연동)
+     ============================================================ */
+  const dmFanSA = document.getElementById("dmFanSA");
+  const dmFanEA = document.getElementById("dmFanEA");
+  const SET_FAN_BTNS = [
+    ["setFanSAOn", "setFanSAOff", "sa"],
+    ["setFanEAOn", "setFanEAOff", "ea"]
+  ];
+
+  /* Tab 2: 풍량설정 — 해당 모드 FAN 정지 시 슬라이더와 수치를 흐리게 + 정지 표시 */
+  function paintVspFan() {
+    const saOn = getFan(vspMode, "sa");
+    const eaOn = getFan(vspMode, "ea");
+    [[vspSA, saOn], [vspEA, eaOn]].forEach(pair => {
+      const w = pair[0] && pair[0].parentNode;
+      if (w && w.classList) w.classList.toggle("fan-off", !pair[1]);
+    });
+    const rSA = document.getElementById("vspReadSA");
+    if (rSA) rSA.textContent = getVsp(vspMode, "sa") + "%";
+    const rEA = document.getElementById("vspReadEA");
+    if (rEA) rEA.textContent = getVsp(vspMode, "ea") + "%";
+  }
+
+  /* Tab 3 댐퍼 설정(dmode) + Tab 4 데이터설정(현재 운전 모드) FAN 표시를 한 번에 그림 */
+  function renderFanControls() {
+    [[dmFanSA, getFan(dmode, "sa")], [dmFanEA, getFan(dmode, "ea")]].forEach(pair => {
+      const el = pair[0];
+      if (!el) return;
+      const on = pair[1];
+      el.classList.toggle("on", on);
+      el.setAttribute("aria-pressed", on ? "true" : "false");
+      const st = el.querySelector(".dfp-state");
+      if (st) st.textContent = on ? "ON" : "OFF";
+    });
+    const fm = rcFanMode();
+    const fmEl = document.getElementById("setFanMode");
+    if (fmEl) fmEl.textContent = fm + " 모드";
+    SET_FAN_BTNS.forEach(def => {
+      const on = getFan(fm, def[2]);
+      const bOn = document.getElementById(def[0]);
+      const bOff = document.getElementById(def[1]);
+      if (bOn) { bOn.classList.toggle("on-run", on); bOn.setAttribute("aria-pressed", on ? "true" : "false"); }
+      if (bOff) { bOff.classList.toggle("on-stop", !on); bOff.setAttribute("aria-pressed", on ? "false" : "true"); }
+    });
+    const ctl = document.getElementById("setFanCtl");
+    if (ctl) {
+      ctl.classList.toggle("sa-off", !getFan(fm, "sa"));
+      ctl.classList.toggle("ea-off", !getFan(fm, "ea"));
+    }
+    paintVspFan();
+  }
+
+  function flipFan(mode, side, want) {
+    const next = typeof want === "boolean" ? want : !getFan(mode, side);
+    if (getFan(mode, side) === next) return null;
+    pushUndo();
+    setFan(mode, side, next);
+    return next;
+  }
+
+  if (dmFanSA) dmFanSA.addEventListener("click", () => {
+    const on = flipFan(dmode, "sa");
+    if (on === null) return;
+    renderAll();
+    updateJson();
+    showToast("급기 FAN " + (on ? "운전" : "정지"));
+  });
+  if (dmFanEA) dmFanEA.addEventListener("click", () => {
+    const on = flipFan(dmode, "ea");
+    if (on === null) return;
+    renderAll();
+    updateJson();
+    showToast("배기 FAN " + (on ? "운전" : "정지"));
+  });
+  SET_FAN_BTNS.forEach(def => {
+    [[def[0], true], [def[1], false]].forEach(pair => {
+      const el = document.getElementById(pair[0]);
+      if (!el) return;
+      el.addEventListener("click", () => {
+        const on = flipFan(rcFanMode(), def[2], pair[1]);
+        if (on === null) return;
+        renderAll();
+        updateJson();
+        showToast((def[2] === "sa" ? "급기" : "배기") + " FAN " + (on ? "운전" : "정지"));
+      });
+    });
+  });
+
+  /* ============================================================
+     블루투스 연결 (Web Bluetooth)
+     ============================================================ */
+  const btRow = document.getElementById("btRow");
+  const btName = document.getElementById("btName");
+  const btBtn = document.getElementById("btBtn");
+
+  function renderBt() {
+    btRow.classList.toggle("on", BT.connected);
+    btName.textContent = BT.connected ? (BT.name || "블루투스 기기") : "연결안됨";
+    btBtn.textContent = BT.busy ? "연결하는 중…" : (BT.connected ? "블루투스 연결 해제" : "블루투스 기기 연결");
+    btBtn.classList.toggle("blue", BT.connected);
+    btBtn.disabled = BT.busy;
+    const sendBtn = document.getElementById("jsonSend");
+    if (sendBtn) sendBtn.classList.toggle("bt-on", BT.connected && !!BT.characteristic);
+    const recipeSendBtnEl = document.getElementById("recipeSend");
+    if (recipeSendBtnEl) recipeSendBtnEl.classList.toggle("bt-on", BT.connected && !!BT.characteristic);
+  }
+
+  function btDisconnected() {
+    const had = BT.connected;
+    BT.connected = false;
+    BT.server = null;
+    BT.characteristic = null;
+    renderAll();
+    renderBt();
+    if (had) showToast("블루투스 연결이 끊어졌어요, 블루투스 표시가 꺼졌어요");
+  }
+
+  function findWritableCharacteristic(server) {
+    return server.getPrimaryServices().then(services => {
+      let chain = Promise.resolve(null);
+      services.forEach(svc => {
+        chain = chain.then(found => {
+          if (found) return found;
+          return svc.getCharacteristics().then(chars => {
+            for (let i = 0; i < chars.length; i++) {
+              const p = chars[i].properties || {};
+              if (p.write || p.writeWithoutResponse) return chars[i];
+            }
+            return null;
+          }).catch(() => null);
+        });
+      });
+      return chain;
+    }).catch(() => null);
+  }
+
+  function btConnectFlow() {
+    BT.busy = true;
+    renderBt();
+    navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: BT_SERVICES })
+      .then(device => {
+        BT.device = device;
+        BT.name = device.name || "블루투스 기기";
+        device.addEventListener("gattserverdisconnected", btDisconnected);
+        return device.gatt.connect();
+      })
+      .then(server => {
+        BT.server = server;
+        return findWritableCharacteristic(server);
+      })
+      .then(ch => {
+        BT.characteristic = ch || null;
+        BT.connected = true;
+        BT.busy = false;
+        renderAll();
+        renderBt();
+        showToast(BT.name + " 연결됨, 블루투스 표시가 켜졌어요");
+      })
+      .catch(err => {
+        BT.busy = false;
+        BT.connected = false;
+        renderAll();
+        renderBt();
+        const nm = err && err.name;
+        if (nm === "NotFoundError") showToast("고른 기기가 없어요, 다시 눌러 기기를 선택해 주세요");
+        else if (nm === "SecurityError") showToast("블루투스를 쓰려면 권한 허용이 필요해요");
+        else if (nm === "NotSupportedError") showToast("이 화면에서는 블루투스를 열 수 없어요");
+        else showToast("블루투스 연결에 실패했어요, 기기 전원과 거리를 확인해 주세요");
+      });
+  }
+
+  function btDisconnect() {
+    try {
+      if (BT.device && BT.device.gatt && BT.device.gatt.connected) BT.device.gatt.disconnect();
+    } catch (e) {}
+    btDisconnected();
+  }
+
+  btBtn.addEventListener("click", () => {
+    if (BT.busy) return;
+    if (!BT.supported) {
+      showToast("이 화면에서는 블루투스를 열 수 없어요, 안드로이드 크롬에서 연결돼요");
+      return;
+    }
+    if (BT.connected) btDisconnect();
+    else btConnectFlow();
+  });
+
+  /* UTF-8 문자열을 20바이트씩 나눠 연결된 기기로 전송 */
+  function btSendText(text) {
+    if (!BT.connected || !BT.characteristic) return Promise.reject(new Error("not connected"));
+    if (typeof TextEncoder === "undefined") return Promise.reject(new Error("no encoder"));
+    const bytes = new TextEncoder().encode(text);
+    const CHUNK = 20;
+    let i = 0;
+    function next() {
+      if (i >= bytes.length) return Promise.resolve();
+      const part = bytes.slice(i, i + CHUNK);
+      i += CHUNK;
+      const ch = BT.characteristic;
+      const p = ch.properties || {};
+      let write;
+      if (p.writeWithoutResponse && typeof ch.writeValueWithoutResponse === "function") write = ch.writeValueWithoutResponse(part);
+      else write = ch.writeValue(part);
+      return Promise.resolve(write)
+        .then(() => new Promise(r => setTimeout(r, 18)))
+        .then(next);
+    }
+    return next();
+  }
+
+  /* ============================================================
+     제어 데이터 (프로그램용)
+     ============================================================ */
+  const jsonBox = document.getElementById("jsonBox");
+  const jsonMsg = document.getElementById("jsonMsg");
+  let jsonDirty = false;
+  let jsonMsgKind = "";
+  const undoStack = [];
+  const UNDO_MAX = 20;
+
+  function buildConfig() {
+    const vsp = {};
+    VSP_MODES.forEach(m => {
+      const o = { "급기(SA)": getVsp(m, "sa"), "배기(EA)": getVsp(m, "ea") };
+      if (isSensorMode(m)) o["제어"] = getVspCtrl(m) === "manual" ? "수동 조작" : "센서 자동";
+      vsp[m] = o;
+    });
+    const fan = {};
+    VSP_MODES.forEach(m => {
+      fan[m] = { "급기": getFan(m, "sa") ? "운전" : "정지", "배기": getFan(m, "ea") ? "운전" : "정지" };
+    });
+    const dc = [];
+    for (let i = 0; i < 6; i++) {
+      const pos = {};
+      DMODES.forEach(m => { pos[m] = POS_NAMES[getPos(m, i)]; });
+      dc.push({ "채널": "DC " + (i + 1), "이름": getDcName(i), "스텝": getStep(i), "위치": pos });
+    }
+    const ac = [];
+    for (let i = 0; i < 2; i++) {
+      const pos = {};
+      DMODES.forEach(m => { pos[m] = POS_NAMES[getAcPos(m, i)]; });
+      ac.push({ "채널": "AC " + (i + 1), "이름": getAcName(i), "위치": pos });
+    }
+    const labels = {};
+    const hidden = [];
+    Object.keys(DEF).forEach(id => {
+      const v = lsGet("sb_lbl_" + id);
+      if (v && v.trim() && v.trim() !== DEF[id]) labels[id] = v.trim();
+      if (isHidden(id)) hidden.push(id);
+    });
+    const logic = {};
+    LOGIC_ITEMS.forEach(it => {
+      logic[it.def] = { "켜짐": !!S.fn[it.id], "이름": lbl(it.id) };
+    });
+    return {
+      "장치": "공기순환기 시험 컨트롤러 (ESP32)",
+      "센서": {
+        "모델": "SHT40",
+        "보드": "SHT40I-AD1B-R3 호환",
+        "수분센서": "없음"
+      },
+      "로직": logic,
+      "알람": { "점검": !!S.fn.check, "필터": !!S.fn.filter, "C필터_부하_기준": getFilterLoadPct(), "T필터_시간_주기": getFilterHours() },
+      "로직_레시피": buildRecipe(),
+      "풍량": vsp,
+      "팬": fan,
+      "댐퍼": dc,
+      "AC댐퍼": ac,
+      "라벨": labels,
+      "숨김": hidden,
+      "장비_상세": {
+        "C필터_기준_측정": getCfilterCal(),
+        "C필터_사용": getCfilterOn(),
+        "C필터_포화도": getCfilterSat(),
+        "C필터_가중치": getCfilterPa(),
+        "히터_사용_시간": getHeaterTime(),
+        "히터_동작_온도": getHeaterTemp(),
+        "히터_해제_온도": getHeaterOff(),
+        "FG_에러": getFgError(),
+        "결로_기능": parseInt(getCondFn(), 10)
+      }
+    };
+  }
+
+  function snapshotJSON() {
+    try { return JSON.stringify(buildConfig()); } catch (e) { return ""; }
+  }
+  function pushUndo() {
+    const cur = snapshotJSON();
+    if (!cur) return;
+    if (undoStack.length && undoStack[undoStack.length - 1] === cur) return;
+    undoStack.push(cur);
+    if (undoStack.length > UNDO_MAX) undoStack.shift();
+  }
+
+  /* ============================================================
+     장비 상세 설정 (관리자 모드 항목)
+     ============================================================ */
+  function devInt(key, def, min, max, step) {
+    const n = parseInt(lsGet(key), 10);
+    if (isNaN(n)) return def;
+    let v = Math.min(max, Math.max(min, n));
+    if (step && step > 1) v = Math.round(v / step) * step;
+    return Math.min(max, Math.max(min, v));
+  }
+  function getCfilterOn() { const v = lsGet("sb_dev_cfilter_on"); return v === null ? true : v !== "0"; }
+  function getCfilterCal() { return lsGet("sb_dev_cfilter_cal") === "1"; }
+  function getCfilterSat() { return devInt("sb_dev_cfilter_sat", 0, 0, 100, 1); }
+  function getCfilterPa() { return devInt("sb_dev_cfilter_pa", 0, 0, 50, 5); }
+  let cfilterMeasuring = false;
+  let cfilterCalTm = null;
+  const CFILTER_CAL_MS = 2600;
+  function startCfilterCal() {
+    if (cfilterMeasuring) return;
+    pushUndo();
+    cfilterMeasuring = true;
+    renderDeviceDetail();
+    showToast("기준값 설정 시작 (종료 시 팬 가동 후 자동 완료)");
+    clearTimeout(cfilterCalTm);
+    cfilterCalTm = setTimeout(() => {
+      cfilterMeasuring = false;
+      lsSet("sb_dev_cfilter_cal", "1");
+      renderDeviceDetail();
+      updateJson();
+      showToast("기준값 설정 완료, 필터 기준값이 저장됐어요");
+    }, CFILTER_CAL_MS);
+  }
+  function getHeaterTime() { return devInt("sb_dev_heater_time", 0, 0, 10, 1); }
+  function getHeaterTemp() { return devInt("sb_dev_heater_temp", 10, -15, 25, 1); }
+  function getHeaterOff() { return devInt("sb_dev_heater_off", 15, -15, 25, 1); }
+  function getFgError() { return lsGet("sb_dev_fg_error") === "DI" ? "DI" : "EN"; }
+  function getCondFn() { return lsGet("sb_dev_cond_fn") === "0" ? "0" : "3"; }
+  function fmtHeaterTime(v) { return v === 0 ? "0 안함" : (v === 10 ? "10 연속" : v + "시간"); }
+
+  function dvEl(tag, cls, txt) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt != null) e.textContent = txt;
+    return e;
+  }
+  function devSetToggle(key, val, msg) {
+    if ((lsGet(key) || "") === val) return;
+    pushUndo();
+    lsSet(key, val);
+    renderDeviceDetail();
+    updateJson();
+    showToast(msg);
+  }
+  function devAdjust(key, getter, min, max, step, delta, label, fmt) {
+    const cur = getter();
+    const nv = Math.min(max, Math.max(min, cur + delta * step));
+    if (nv === cur) { showToast(label + " " + fmt(cur)); return; }
+    pushUndo();
+    lsSet(key, String(nv));
+    renderDeviceDetail();
+    updateJson();
+    showToast(label + " " + fmt(nv));
+  }
+  function devStepper(row, idPrefix, onMinus, onPlus) {
+    const m = dvEl("button", "dev-step", "−");
+    m.type = "button";
+    m.id = idPrefix + "Minus";
+    m.setAttribute("aria-label", "줄이기");
+    m.addEventListener("click", onMinus);
+    const v = dvEl("span", "dev-val", "");
+    v.id = idPrefix + "Val";
+    const p = dvEl("button", "dev-step", "+");
+    p.type = "button";
+    p.id = idPrefix + "Plus";
+    p.setAttribute("aria-label", "늘리기");
+    p.addEventListener("click", onPlus);
+    row.appendChild(m);
+    row.appendChild(v);
+    row.appendChild(p);
+  }
+  function buildDeviceDetail() {
+    const body = document.getElementById("devBody");
+    if (!body) return;
+    body.innerHTML = "";
+
+    /* 필터 막힘 감지: 기준값 설정, 막힘 감지, 막힘 정도, 필터 알람 보정값 */
+    const s1 = dvEl("div", "dev-sec");
+    s1.appendChild(dvEl("div", "dev-sec-t", "필터 막힘 감지"));
+    const r1 = dvEl("div", "dev-row");
+    r1.appendChild(dvEl("span", "dev-lbl", "기준값 설정"));
+    const fl1 = dvEl("button", "dev-btn", "ON");
+    fl1.type = "button";
+    fl1.id = "devFl1Btn";
+    fl1.setAttribute("aria-pressed", "false");
+    fl1.addEventListener("click", startCfilterCal);
+    r1.appendChild(fl1);
+    s1.appendChild(r1);
+
+    const r2 = dvEl("div", "dev-row");
+    r2.appendChild(dvEl("span", "dev-lbl", "막힘 감지"));
+    const seg2 = dvEl("div", "seg2");
+    const bOn = dvEl("button", "", "켜짐");
+    bOn.type = "button";
+    bOn.id = "devFl2On";
+    bOn.addEventListener("click", () => {
+      if (!getCfilterCal()) { showToast("기준값 설정을 먼저 실행해 주세요"); return; }
+      devSetToggle("sb_dev_cfilter_on", "1", "막힘 감지 켜짐");
+    });
+    const bOff = dvEl("button", "", "꺼짐");
+    bOff.type = "button";
+    bOff.id = "devFl2Off";
+    bOff.addEventListener("click", () => devSetToggle("sb_dev_cfilter_on", "0", "막힘 감지 꺼짐"));
+    seg2.appendChild(bOn);
+    seg2.appendChild(bOff);
+    r2.appendChild(seg2);
+    s1.appendChild(r2);
+
+    const r3 = dvEl("div", "dev-row");
+    r3.appendChild(dvEl("span", "dev-lbl", "막힘 정도"));
+    const sat = dvEl("span", "dev-val", "0%");
+    sat.id = "devFl3Val";
+    r3.appendChild(sat);
+    s1.appendChild(r3);
+    s1.appendChild(dvEl("div", "dev-note", "막힘 정도는 운전 정지 시 자동으로 0%로 초기화돼요"));
+
+    const r4 = dvEl("div", "dev-row");
+    r4.appendChild(dvEl("span", "dev-lbl", "필터 알람 보정값"));
+    devStepper(r4, "devPa",
+      () => devAdjust("sb_dev_cfilter_pa", getCfilterPa, 0, 50, 5, -1, "필터 알람 보정값", v => v + "%"),
+      () => devAdjust("sb_dev_cfilter_pa", getCfilterPa, 0, 50, 5, 1, "필터 알람 보정값", v => v + "%"));
+    s1.appendChild(r4);
+    s1.appendChild(dvEl("div", "dev-note", "높을수록 빨리 알람"));
+    body.appendChild(s1);
+
+    /* 히터 설정: 히터 사용(HE) / 켜짐 온도(HT) / 꺼짐 지연(HD) */
+    const s2 = dvEl("div", "dev-sec");
+    s2.appendChild(dvEl("div", "dev-sec-t", "히터 설정"));
+    const h1 = dvEl("div", "dev-row");
+    h1.appendChild(dvEl("span", "dev-lbl", "히터 사용"));
+    devStepper(h1, "devHt",
+      () => devAdjust("sb_dev_heater_time", getHeaterTime, 0, 10, 1, -1, "히터 사용", fmtHeaterTime),
+      () => devAdjust("sb_dev_heater_time", getHeaterTime, 0, 10, 1, 1, "히터 사용", fmtHeaterTime));
+    s2.appendChild(h1);
+    const h2 = dvEl("div", "dev-row");
+    h2.appendChild(dvEl("span", "dev-lbl", "켜짐 온도"));
+    devStepper(h2, "devHe",
+      () => devAdjust("sb_dev_heater_temp", getHeaterTemp, -15, 25, 1, -1, "켜짐 온도", v => v + "°C"),
+      () => devAdjust("sb_dev_heater_temp", getHeaterTemp, -15, 25, 1, 1, "켜짐 온도", v => v + "°C"));
+    s2.appendChild(h2);
+    const h3 = dvEl("div", "dev-row");
+    h3.appendChild(dvEl("span", "dev-lbl", "꺼짐 지연"));
+    devStepper(h3, "devHd",
+      () => devAdjust("sb_dev_heater_off", getHeaterOff, -15, 25, 1, -1, "꺼짐 지연", v => v + "°C"),
+      () => devAdjust("sb_dev_heater_off", getHeaterOff, -15, 25, 1, 1, "꺼짐 지연", v => v + "°C"));
+    s2.appendChild(h3);
+    body.appendChild(s2);
+
+    /* 팬 고장 감지 */
+    const s3 = dvEl("div", "dev-sec");
+    s3.appendChild(dvEl("div", "dev-sec-t", "팬 고장 감지"));
+    const f1row = dvEl("div", "dev-row");
+    f1row.appendChild(dvEl("span", "dev-lbl", "팬 고장 감지"));
+    const fseg = dvEl("div", "seg2");
+    const fEn = dvEl("button", "", "사용");
+    fEn.type = "button";
+    fEn.id = "devFgEn";
+    fEn.addEventListener("click", () => devSetToggle("sb_dev_fg_error", "EN", "팬 고장 감지 켜짐"));
+    const fDi = dvEl("button", "", "미사용");
+    fDi.type = "button";
+    fDi.id = "devFgDi";
+    fDi.addEventListener("click", () => devSetToggle("sb_dev_fg_error", "DI", "팬 고장 감지 꺼짐"));
+    fseg.appendChild(fEn);
+    fseg.appendChild(fDi);
+    f1row.appendChild(fseg);
+    s3.appendChild(f1row);
+    body.appendChild(s3);
+
+    /* 결로 감지 (DE) */
+    const s4 = dvEl("div", "dev-sec");
+    s4.appendChild(dvEl("div", "dev-sec-t", "결로 감지"));
+    const drow = dvEl("div", "dev-row");
+    drow.appendChild(dvEl("span", "dev-lbl", "결로 감지"));
+    const dseg = dvEl("div", "seg2");
+    const dOn = dvEl("button", "", "사용");
+    dOn.type = "button";
+    dOn.id = "devCondOn";
+    dOn.addEventListener("click", () => devSetToggle("sb_dev_cond_fn", "3", "결로 감지 켜짐"));
+    const dOff = dvEl("button", "", "미사용");
+    dOff.type = "button";
+    dOff.id = "devCondOff";
+    dOff.addEventListener("click", () => devSetToggle("sb_dev_cond_fn", "0", "결로 감지 꺼짐"));
+    dseg.appendChild(dOn);
+    dseg.appendChild(dOff);
+    drow.appendChild(dseg);
+    s4.appendChild(drow);
+    body.appendChild(s4);
+
+    renderDeviceDetail();
+  }
+  function renderDeviceDetail() {
+    const setTxt = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
+    const setDis = (id, d) => { const e = document.getElementById(id); if (e) e.disabled = !!d; };
+    const setOn = (id, on) => { const e = document.getElementById(id); if (e) e.classList.toggle("on", !!on); };
+
+    const on = getCfilterOn();
+    setOn("devFl2On", on);
+    setOn("devFl2Off", !on);
+    const calDone = getCfilterCal();
+    setTxt("devFl1Btn", cfilterMeasuring ? "측정 중" : (calDone ? "측정 완료" : "ON"));
+    setOn("devFl1Btn", cfilterMeasuring || calDone);
+    setDis("devFl1Btn", cfilterMeasuring);
+    const fl1b = document.getElementById("devFl1Btn");
+    if (fl1b) fl1b.setAttribute("aria-pressed", (cfilterMeasuring || calDone) ? "true" : "false");
+    setTxt("devFl3Val", S.power ? (getCfilterSat() + "%") : "정지 중 (0%)");
+    const pa = getCfilterPa();
+    setTxt("devPaVal", pa + "%");
+    setDis("devPaMinus", pa <= 0);
+    setDis("devPaPlus", pa >= 50);
+
+    const ht = getHeaterTime();
+    setTxt("devHtVal", fmtHeaterTime(ht));
+    setDis("devHtMinus", ht <= 0);
+    setDis("devHtPlus", ht >= 10);
+    const he = getHeaterTemp();
+    setTxt("devHeVal", he + "°C");
+    setDis("devHeMinus", he <= -15);
+    setDis("devHePlus", he >= 25);
+    const hd = getHeaterOff();
+    setTxt("devHdVal", hd + "°C");
+    setDis("devHdMinus", hd <= -15);
+    setDis("devHdPlus", hd >= 25);
+
+    const fg = getFgError();
+    setOn("devFgEn", fg === "EN");
+    setOn("devFgDi", fg === "DI");
+
+    const cf = getCondFn();
+    setOn("devCondOn", cf !== "0");
+    setOn("devCondOff", cf === "0");
+  }
+  buildDeviceDetail();
+
+  function setJsonMsg(text, kind) {
+    jsonMsgKind = kind || "";
+    jsonMsg.textContent = text || "";
+    jsonMsg.className = "json-msg" + (kind ? " " + kind : "");
+  }
+
+  function setJsonDirty(on) {
+    on = !!on;
+    if (jsonDirty === on) return;
+    jsonDirty = on;
+    jsonBox.classList.toggle("dirty", jsonDirty);
+    if (jsonDirty) setJsonMsg("고친 내용이 아직 적용되지 않았어요, 적용을 누르세요", "warn");
+    else if (jsonMsgKind === "warn") setJsonMsg("", "");
+  }
+
+  function updateJson(force) {
+    if (jsonDirty && !force) return;
+    jsonBox.value = JSON.stringify(buildConfig(), null, 2);
+    if (jsonDirty) setJsonDirty(false);
+  }
+
+  function parseJsonText(text) {
+    try {
+      const v = JSON.parse(text);
+      if (!v || typeof v !== "object" || Array.isArray(v)) return { ok: false, msg: "맨 바깥이 { } 형태여야 해요" };
+      return { ok: true, value: v };
+    } catch (e) {
+      const raw = String((e && e.message) || "");
+      let where = "";
+      const mLn = /line (\d+)/.exec(raw);
+      const mPos = /position (\d+)/.exec(raw);
+      if (mLn) where = " (" + mLn[1] + "번째 줄 부근)";
+      else if (mPos) where = " (" + (text.slice(0, parseInt(mPos[1], 10)).split("\n").length) + "번째 줄 부근)";
+      return { ok: false, msg: "JSON 형식이 올바르지 않아요" + where + ", 쉼표와 따옴표를 확인해 주세요" };
+    }
+  }
+
+  function applyLabelValue(id, v) {
+    if (!(id in DEF)) return;
+    const t = String(v == null ? "" : v).trim().slice(0, 10);
+    if (!t || t === DEF[id]) lsDel("sb_lbl_" + id);
+    else lsSet("sb_lbl_" + id, t);
+  }
+
+  /* 고친 제어 데이터를 화면과 저장값(sb_*)에 반영 */
+  function applyConfig(obj) {
+    let n = 0;
+    const logic = obj["로직"];
+    if (logic && typeof logic === "object") {
+      LOGIC_ITEMS.forEach(it => {
+        let e = logic[it.def];
+        if (!e && OLD_LOGIC_DEF[it.id]) e = logic[OLD_LOGIC_DEF[it.id]];
+        if (!e || typeof e !== "object") return;
+        if (typeof e["켜짐"] === "boolean") {
+          S.fn[it.id] = e["켜짐"];
+          lsSet("sb_rc_fn_" + it.id, e["켜짐"] ? "1" : "0");
+          n++;
+        }
+        if (typeof e["이름"] === "string") { applyLabelValue(it.id, e["이름"]); n++; }
+      });
+    }
+    const alarm = obj["알람"];
+    if (alarm && typeof alarm === "object") {
+      if (typeof alarm["점검"] === "boolean") {
+        S.fn.check = alarm["점검"];
+        lsSet("sb_rc_fn_check", S.fn.check ? "1" : "0");
+        n++;
+      }
+      if (typeof alarm["필터"] === "boolean") {
+        S.fn.filter = alarm["필터"];
+        lsSet("sb_rc_fn_filter", S.fn.filter ? "1" : "0");
+        n++;
+      }
+      const fl = parseInt(alarm["C필터_부하_기준"], 10);
+      if (!isNaN(fl)) {
+        lsSet("sb_filter_load_pct", String(Math.min(100, Math.max(50, fl))));
+        n++;
+      }
+      const fh = parseInt(alarm["T필터_시간_주기"], 10);
+      if (!isNaN(fh)) {
+        lsSet("sb_filter_hours", String(Math.min(9000, Math.max(1000, fh))));
+        n++;
+      }
+    }
+    const vsp = obj["풍량"];
+    if (vsp && typeof vsp === "object") {
+      VSP_MODES.forEach(m => {
+        const e = vsp[m];
+        if (!e || typeof e !== "object") return;
+        const sa = clampPct(e["급기(SA)"]);
+        const ea = clampPct(e["배기(EA)"]);
+        if (sa !== null) { lsSet("sb_vsp_" + m + "_sa", String(sa)); n++; }
+        if (ea !== null) { lsSet("sb_vsp_" + m + "_ea", String(ea)); n++; }
+        if (isSensorMode(m) && typeof e["제어"] === "string") {
+          const ctrl = e["제어"].indexOf("수동") >= 0 ? "manual" : (e["제어"].indexOf("자동") >= 0 ? "auto" : "");
+          if (ctrl) { setVspCtrl(m, ctrl); n++; }
+        }
+      });
+    }
+    const fan = obj["팬"];
+    if (fan && typeof fan === "object" && !Array.isArray(fan)) {
+      VSP_MODES.forEach(m => {
+        const e = fan[m];
+        if (!e || typeof e !== "object") return;
+        [["급기", "sa", "급기(SA)"], ["배기", "ea", "배기(EA)"]].forEach(def => {
+          let v = e[def[0]];
+          if (v == null) v = e[def[2]];
+          if (v == null) return;
+          if (typeof v === "boolean") { setFan(m, def[1], v); n++; return; }
+          const t = String(v).trim().toUpperCase();
+          if (t === "운전" || t === "ON" || t === "1") { setFan(m, def[1], true); n++; }
+          else if (t === "정지" || t === "OFF" || t === "0") { setFan(m, def[1], false); n++; }
+        });
+      });
+    }
+    const damper = obj["댐퍼"];
+    if (Array.isArray(damper)) {
+      damper.forEach((row, i) => {
+        if (!row || typeof row !== "object" || i > 5) return;
+        let idx = i;
+        const mc = /(\d+)/.exec(String(row["채널"] || ""));
+        if (mc) { const v = parseInt(mc[1], 10) - 1; if (v >= 0 && v < 6) idx = v; }
+        const st = parseInt(row["스텝"], 10);
+        if (st === 2 || st === 3) { lsSet("sb_step_" + idx, String(st)); n++; }
+        const nmVal = (typeof row["이름"] === "string") ? row["이름"] : (typeof row["메모"] === "string" ? row["메모"] : null);
+        if (nmVal !== null) { setDcName(idx, nmVal); n++; }
+        const pos = row["위치"];
+        if (pos && typeof pos === "object") {
+          DMODES.forEach(m => {
+            let pv = pos[m];
+            if (pv == null && DMODE_ALIAS[m] && pos[DMODE_ALIAS[m]] != null) pv = pos[DMODE_ALIAS[m]];
+            const pi = POS_NAMES.indexOf(String(pv == null ? "" : pv).trim());
+            if (pi >= 0) { lsSet("sb_dpos_" + m + "_" + idx, String(pi)); n++; }
+          });
+        }
+      });
+    }
+    const acArr = obj["AC댐퍼"];
+    if (Array.isArray(acArr)) {
+      acArr.forEach((row, i) => {
+        if (!row || typeof row !== "object" || i > 1) return;
+        let idx = i;
+        const mc = /(\d+)/.exec(String(row["채널"] || ""));
+        if (mc) { const v = parseInt(mc[1], 10) - 1; if (v >= 0 && v < 2) idx = v; }
+        if (typeof row["이름"] === "string") { setAcName(idx, row["이름"]); n++; }
+        const pos = row["위치"];
+        if (pos && typeof pos === "object") {
+          DMODES.forEach(m => {
+            const pv = String(pos[m] == null ? "" : pos[m]).trim();
+            const pi = (pv === "열림") ? 1 : (pv === "닫힘" ? 0 : -1);
+            if (pi >= 0) { lsSet("sb_acpos_" + m + "_" + idx, String(pi)); n++; }
+          });
+        }
+      });
+    }
+    const labels = obj["라벨"];
+    if (labels && typeof labels === "object" && !Array.isArray(labels)) {
+      Object.keys(DEF).forEach(id => {
+        if (Object.prototype.hasOwnProperty.call(labels, id)) applyLabelValue(id, labels[id]);
+        else lsDel("sb_lbl_" + id);
+      });
+    }
+    if (Array.isArray(obj["숨김"])) {
+      const hid = obj["숨김"].map(String);
+      Object.keys(DEF).forEach(id => {
+        if (hid.indexOf(id) >= 0) lsSet("sb_hid_" + id, "1");
+        else lsDel("sb_hid_" + id);
+      });
+    }
+    const dev = obj["장비_상세"];
+    if (dev && typeof dev === "object") {
+      if (typeof dev["C필터_기준_측정"] === "boolean") {
+        lsSet("sb_dev_cfilter_cal", dev["C필터_기준_측정"] ? "1" : "0");
+        n++;
+      }
+      if (typeof dev["C필터_사용"] === "boolean") {
+        lsSet("sb_dev_cfilter_on", dev["C필터_사용"] ? "1" : "0");
+        n++;
+      }
+      let dv = parseInt(dev["C필터_포화도"], 10);
+      if (!isNaN(dv)) { lsSet("sb_dev_cfilter_sat", String(Math.min(100, Math.max(0, dv)))); n++; }
+      dv = parseInt(dev["C필터_가중치"], 10);
+      if (!isNaN(dv)) { lsSet("sb_dev_cfilter_pa", String(Math.min(50, Math.max(0, Math.round(dv / 5) * 5)))); n++; }
+      dv = parseInt(dev["히터_사용_시간"], 10);
+      if (!isNaN(dv)) { lsSet("sb_dev_heater_time", String(Math.min(10, Math.max(0, dv)))); n++; }
+      dv = parseInt(dev["히터_동작_온도"], 10);
+      if (!isNaN(dv)) { lsSet("sb_dev_heater_temp", String(Math.min(25, Math.max(-15, dv)))); n++; }
+      dv = parseInt(dev["히터_해제_온도"], 10);
+      if (!isNaN(dv)) { lsSet("sb_dev_heater_off", String(Math.min(25, Math.max(-15, dv)))); n++; }
+      if (typeof dev["FG_에러"] === "string") {
+        const fv = dev["FG_에러"].trim().toUpperCase();
+        if (fv === "EN" || fv === "DI") { lsSet("sb_dev_fg_error", fv); n++; }
+      }
+      dv = parseInt(dev["결로_기능"], 10);
+      if (dv === 0 || dv === 3) { lsSet("sb_dev_cond_fn", String(dv)); n++; }
+    }
+    const rc = obj["로직_레시피"];
+    if (rc && typeof rc === "object" && !Array.isArray(rc)) {
+      n += applyRecipeConfig(rc);
+    }
+    return n;
+  }
+
+  jsonBox.addEventListener("input", () => {
+    if (!jsonDirty) pushUndo();
+    setJsonDirty(true);
+  });
+
+  document.getElementById("jsonApply").addEventListener("click", () => {
+    const p = parseJsonText(jsonBox.value);
+    if (!p.ok) {
+      setJsonMsg(p.msg, "err");
+      showToast(p.msg);
+      return;
+    }
+    pushUndo();
+    const n = applyConfig(p.value);
+    jsonDirty = true;
+    setJsonDirty(false);
+    renderAll();
+    renderAdmin();
+    jsonBox.value = JSON.stringify(buildConfig(), null, 2);
+    if (n > 0) {
+      setJsonMsg("수정한 내용을 적용했어요, 화면과 저장값에 반영됐어요", "ok");
+      showToast("수정한 내용을 적용했어요");
+    } else {
+      setJsonMsg("적용할 항목을 찾지 못했어요, 키 이름을 확인해 주세요", "warn");
+      showToast("적용할 항목을 찾지 못했어요");
+    }
+  });
+
+  document.getElementById("jsonUndo").addEventListener("click", () => {
+    if (!undoStack.length) {
+      setJsonMsg("되돌릴 내용이 없어요", "warn");
+      showToast("되돌릴 내용이 없어요");
+      return;
+    }
+    const snap = undoStack.pop();
+    let obj = null;
+    try { obj = JSON.parse(snap); } catch (e) { obj = null; }
+    if (!obj) {
+      setJsonMsg("되돌릴 내용을 읽지 못했어요", "err");
+      showToast("되돌릴 내용을 읽지 못했어요");
+      return;
+    }
+    applyConfig(obj);
+    jsonDirty = true;
+    setJsonDirty(false);
+    renderAll();
+    renderAdmin();
+    jsonBox.value = JSON.stringify(buildConfig(), null, 2);
+    setJsonMsg("이전 상태로 되돌렸어요", "ok");
+    showToast("이전 상태로 되돌렸어요");
+  });
+
+  document.getElementById("jsonRevert").addEventListener("click", () => {
+    jsonDirty = true;
+    setJsonDirty(false);
+    jsonBox.value = JSON.stringify(buildConfig(), null, 2);
+    setJsonMsg("현재 설정으로 되돌렸어요", "ok");
+    showToast("현재 설정으로 되돌렸어요");
+  });
+
+  document.getElementById("jsonSend").addEventListener("click", () => {
+    if (!BT.connected) {
+      showToast("블루투스 기기 연결 후 전송할 수 있어요, 지금은 복사로 전달해 주세요");
+      return;
+    }
+    if (!BT.characteristic) {
+      showToast("연결된 기기에서 전송 채널을 찾지 못했어요, 지금은 복사로 전달해 주세요");
+      return;
+    }
+    if (typeof TextEncoder === "undefined") {
+      showToast("이 화면에서는 전송 문자를 만들 수 없어요");
+      return;
+    }
+    let payload;
+    if (jsonDirty) {
+      const p = parseJsonText(jsonBox.value);
+      if (!p.ok) { setJsonMsg(p.msg, "err"); showToast(p.msg); return; }
+      payload = JSON.stringify(p.value, null, 2);
+    } else {
+      payload = JSON.stringify(buildConfig(), null, 2);
+      jsonBox.value = payload;
+    }
+    showToast("블루투스로 보내는 중…");
+    btSendText(payload).then(() => {
+      setJsonMsg("블루투스로 전송했어요, " + payload.length + "자", "ok");
+      showToast("블루투스로 전송했어요");
+    }).catch(() => {
+      setJsonMsg("전송하지 못했어요, 블루투스 연결을 확인해 주세요", "err");
+      showToast("전송하지 못했어요, 블루투스 연결을 확인해 주세요");
+    });
+  });
+
+  document.getElementById("jsonCopy").addEventListener("click", () => {
+    let ok = false;
+    try {
+      jsonBox.focus();
+      jsonBox.select();
+      jsonBox.setSelectionRange(0, jsonBox.value.length);
+      ok = document.execCommand("copy");
+    } catch (e) { ok = false; }
+    if (ok) showToast(jsonDirty ? "고친 제어 데이터를 복사했어요" : "제어 데이터를 복사했어요");
+    else showToast("전체 선택했어요, 길게 눌러 복사하세요");
+  });
+
+  /* ============================================================
+     비주얼 로직 편집기 (설정 데이터)
+     ============================================================ */
+  const RECIPE_STORE = { dry: "sb_recipe_dry", cond1: "sb_recipe_cond1", cond2: "sb_recipe_cond2" };
+  const RECIPE_FAN_OPTS = ["운전", "정지"];
+  const RECIPE_DAMPER_OPTS = ["열림", "닫힘", "전열", "바이패스"];
+  const RECIPE_DEF = {
+    dry: [
+      { id: "dry_sa", title: "급기(SA)", value: "정지", kind: "fan" },
+      { id: "dry_bp", title: "바이패스 댐퍼", value: "전열", kind: "damper" },
+      { id: "dry_oa", title: "외기(OA) 댐퍼", value: "열림", kind: "damper" },
+      { id: "dry_ea3", title: "③ EA측 DC댐퍼 (구 SAD)", value: "열림", kind: "damper" },
+      { id: "dry_oa4", title: "④ OA측 DC댐퍼 (구 EAD)", value: "닫힘", kind: "damper" },
+      { id: "dry_ea", title: "배기(EA) 댐퍼", value: "닫힘", kind: "damper" },
+      { id: "dry_eaf", title: "배기(EA)", value: "운전", kind: "fan" }
+    ],
+    cond1: [
+      { id: "c1_sa", title: "급기(SA)", value: "정지", kind: "fan" },
+      { id: "c1_eaf", title: "배기(EA)", value: "운전", kind: "fan" },
+      { id: "c1_oa", title: "외기(OA) 댐퍼", value: "닫힘", kind: "damper" },
+      { id: "c1_ea3", title: "③ EA측 DC댐퍼 (구 SAD)", value: "닫힘", kind: "damper" },
+      { id: "c1_oa4", title: "④ OA측 DC댐퍼 (구 EAD)", value: "닫힘", kind: "damper" },
+      { id: "c1_ea", title: "배기(EA) 댐퍼", value: "열림", kind: "damper" },
+      { id: "c1_bp", title: "바이패스 댐퍼", value: "전열", kind: "damper" }
+    ],
+    cond2: [
+      { id: "c2_sa", title: "급기(SA)", value: "운전", kind: "fan" },
+      { id: "c2_eaf", title: "배기(EA)", value: "운전", kind: "fan" },
+      { id: "c2_oa", title: "외기(OA) 댐퍼", value: "열림", kind: "damper" },
+      { id: "c2_ea3", title: "③ EA측 DC댐퍼 (구 SAD)", value: "닫힘", kind: "damper" },
+      { id: "c2_oa4", title: "④ OA측 DC댐퍼 (구 EAD)", value: "열림", kind: "damper" },
+      { id: "c2_ea", title: "배기(EA) 댐퍼", value: "열림", kind: "damper" },
+      { id: "c2_bp", title: "바이패스 댐퍼", value: "전열", kind: "damper" }
+    ]
+  };
+  const RECIPE_TITLE_ALIAS = { "급기팬 (SA FAN)": "급기(SA)", "배기팬 (EA FAN)": "배기(EA)" };
+  function canonRecipeTitle(t) { return RECIPE_TITLE_ALIAS[t] || t; }
+  const RECIPE_STEP_KEYS = ["dry", "cond1", "cond2"];
+  /* 데이터설정 댐퍼 단계 ↔ 댐퍼 설정(sb_dpos_* / sb_acpos_*) 단일 바인딩 */
+  const RECIPE_MODE_OF = { dry: "건조모드", cond1: "결로모드", cond2: "결로모드" };
+  const RECIPE_DAMPER_REF = {
+    "바이패스 댐퍼": ["dc", 4],
+    "외기(OA) 댐퍼": ["ac", 1],
+    "③ EA측 DC댐퍼 (구 SAD)": ["dc", 2],
+    "④ OA측 DC댐퍼 (구 EAD)": ["dc", 3],
+    "배기(EA) 댐퍼": ["ac", 0]
+  };
+  const RECIPE_NUM_KEYS = ["sb_recipe_base", "sb_recipe_run", "sb_recipe_cond_humi", "sb_recipe_cond_hold", "sb_recipe_ai_humi", "sb_recipe_ai_dew", "sb_recipe_ai_min", "sb_recipe_ai_max"];
+  let recipeMode = ssGet("sb_recipe_tab") || "dry";
+  if (["dry", "cond", "ai"].indexOf(recipeMode) < 0) recipeMode = "dry";
+
+  function recipeDefaults(key) {
+    return RECIPE_DEF[key].map(s => ({ id: s.id, title: s.title, value: s.value, kind: s.kind, custom: false }));
+  }
+  function recipeDefaultTitles() {
+    const out = [];
+    RECIPE_STEP_KEYS.forEach(k => {
+      RECIPE_DEF[k].forEach(s => { if (out.indexOf(s.title) < 0) out.push(s.title); });
+    });
+    return out;
+  }
+  function recipeDisplayTitle(title) {
+    if (title === "급기(SA)") return "급기 FAN";
+    if (title === "배기(EA)") return "배기 FAN";
+    const ref = RECIPE_DAMPER_REF[title];
+    if (ref) return ref[0] === "dc" ? getDcName(ref[1]) : getAcName(ref[1]);
+    return title;
+  }
+  function refreshBoundRecipeTitles() {
+    $$("#recipeBody .rp-title").forEach(el => {
+      const t = el.dataset ? el.dataset.refTitle : null;
+      if (t) el.textContent = recipeDisplayTitle(t);
+    });
+  }
+  /* 댐퍼 단계 ↔ 댐퍼 설정 위치(단일 기준) */
+  function recipeStepRef(s) {
+    if (!s || s.kind !== "damper" || s.custom) return null;
+    return RECIPE_DAMPER_REF[s.title] || null;
+  }
+  function refPosName(ref, mode) {
+    if (ref[0] === "dc") return POS_NAMES[getPos(mode, ref[1])];
+    return POS_NAMES[getAcPos(mode, ref[1])];
+  }
+  function refOpts(ref) {
+    if (ref[0] === "dc" && getStep(ref[1]) === 3) return ["닫힘", "열림", "바이패스"];
+    return ["닫힘", "열림"];
+  }
+  function refSetPos(ref, mode, name) {
+    const pi = POS_NAMES.indexOf(name);
+    if (pi < 0) return false;
+    if (ref[0] === "dc") { lsSet("sb_dpos_" + mode + "_" + ref[1], String(pi)); return true; }
+    if (pi > 1) return false;
+    lsSet("sb_acpos_" + mode + "_" + ref[1], String(pi));
+    return true;
+  }
+  function recipeStepValue(key, s) {
+    const ref = recipeStepRef(s);
+    if (ref && RECIPE_MODE_OF[key]) return refPosName(ref, RECIPE_MODE_OF[key]);
+    if (s.kind === "fan") return fanValueOf(s.value) || RECIPE_FAN_OPTS[0];
+    return s.value;
+  }
+  function fanValueOf(v) {
+    const t = String(v == null ? "" : v).trim();
+    if (t === "운전" || t === "ON") return "운전";
+    if (t === "정지" || t === "OFF") return "정지";
+    return "";
+  }
+  function recipeLoad(key) {
+    const raw = lsGet(RECIPE_STORE[key]);
+    if (raw) {
+      try {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr) && arr.length) {
+          const out = [];
+          arr.forEach((it, i) => {
+            if (!it || typeof it !== "object") return;
+            const title = canonRecipeTitle(String(it.title == null ? "" : it.title).trim().slice(0, 24));
+            if (!title) return;
+            const kind = it.kind === "fan" ? "fan" : "damper";
+            let value = String(it.value == null ? "" : it.value).trim();
+            if (kind === "fan") {
+              const fv = fanValueOf(value);
+              value = fv || RECIPE_FAN_OPTS[0];
+            } else if (RECIPE_DAMPER_OPTS.indexOf(value) < 0) {
+              value = RECIPE_DAMPER_OPTS[0];
+            }
+            out.push({
+              id: String(it.id || ("r_" + key + "_" + i)),
+              title: title,
+              value: value,
+              kind: kind,
+              custom: !!it.custom
+            });
+          });
+          if (out.length) return out;
+        }
+      } catch (e) {}
+    }
+    return recipeDefaults(key);
+  }
+  const recipeData = { dry: recipeLoad("dry"), cond1: recipeLoad("cond1"), cond2: recipeLoad("cond2") };
+  function recipePersist(key) { lsSet(RECIPE_STORE[key], JSON.stringify(recipeData[key])); }
+  function recipeReload() {
+    recipeData.dry = recipeLoad("dry");
+    recipeData.cond1 = recipeLoad("cond1");
+    recipeData.cond2 = recipeLoad("cond2");
+  }
+  function rNum(key, def, min, max) {
+    const n = parseInt(lsGet(key), 10);
+    if (isNaN(n)) return def;
+    return Math.min(max, Math.max(min, n));
+  }
+  function rFlt(key, def, min, max) {
+    const n = parseFloat(lsGet(key));
+    if (isNaN(n)) return def;
+    return Math.round(Math.min(max, Math.max(min, n)) * 10) / 10;
+  }
+  function recipeStepsJson(key) {
+    return recipeData[key].map((s, i) => ({ "순서": i + 1, "이름": s.title, "동작": recipeStepValue(key, s) }));
+  }
+  function buildRecipe() {
+    return {
+      "건조모드": {
+        "시작_습도": rNum("sb_dry_rh", 80, 40, 95),
+        "유지_시간_분": rNum("sb_dry_hold", 10, 5, 60),
+        "기본_건조_분": rNum("sb_recipe_base", 15, 5, 60),
+        "운전중_건조_분": rNum("sb_recipe_run", 30, 10, 120),
+        "단계": recipeStepsJson("dry")
+      },
+      "결로모드": {
+        "진입_습도": rNum("sb_recipe_cond_humi", 80, 40, 95),
+        "유지_시간_분": rNum("sb_recipe_cond_hold", 10, 5, 60),
+        "1단계_외기차단": recipeStepsJson("cond1"),
+        "2단계_외기유입": recipeStepsJson("cond2")
+      },
+      "AI모드": {
+        "습도_기준": rNum("sb_recipe_ai_humi", 60, 20, 95),
+        "결로_진입_노점차": rFlt("sb_recipe_ai_dew", 3, 0, 10),
+        "건조_최소_분": rNum("sb_recipe_ai_min", 15, 5, 60),
+        "건조_최대_분": rNum("sb_recipe_ai_max", 60, 30, 120)
+      }
+    };
+  }
+  function applyRecipeSteps(key, arr) {
+    if (!Array.isArray(arr)) return false;
+    const out = [];
+    const defTitles = recipeDefaultTitles();
+    arr.forEach((it, i) => {
+      if (!it || typeof it !== "object") return;
+      const title = canonRecipeTitle(String((it["이름"] == null ? it.title : it["이름"]) || "").trim().slice(0, 24));
+      if (!title) return;
+      let value = String((it["동작"] == null ? it.value : it["동작"]) || "").trim();
+      const isFan = (value === "ON" || value === "OFF" || value === "운전" || value === "정지" || /팬|FAN/i.test(title));
+      const kind = isFan ? "fan" : "damper";
+      let finalValue;
+      if (kind === "fan") {
+        finalValue = fanValueOf(value) || RECIPE_FAN_OPTS[0];
+      } else {
+        finalValue = RECIPE_DAMPER_OPTS.indexOf(value) >= 0 ? value : RECIPE_DAMPER_OPTS[0];
+      }
+      out.push({ id: "imp_" + key + "_" + i, title: title, value: finalValue, kind: kind, custom: defTitles.indexOf(title) < 0 });
+    });
+    if (!out.length) return false;
+    recipeData[key] = out;
+    const mode = RECIPE_MODE_OF[key];
+    if (mode) {
+      out.forEach(s => {
+        const ref = recipeStepRef(s);
+        if (!ref) return;
+        const v = recipeStepValue(key, s);
+        if (POS_NAMES.indexOf(v) >= 0 && refOpts(ref).indexOf(v) >= 0) refSetPos(ref, mode, v);
+      });
+    }
+    recipePersist(key);
+    return true;
+  }
+  function applyRecipeConfig(rc) {
+    let n = 0;
+    const dry = rc["건조모드"];
+    if (dry && typeof dry === "object") {
+      let v = parseInt(dry["시작_습도"], 10);
+      if (!isNaN(v)) { lsSet("sb_dry_rh", String(Math.min(95, Math.max(40, v)))); n++; }
+      v = parseInt(dry["유지_시간_분"], 10);
+      if (!isNaN(v)) { lsSet("sb_dry_hold", String(Math.min(60, Math.max(5, v)))); n++; }
+      v = parseInt(dry["기본_건조_분"], 10);
+      if (!isNaN(v)) { lsSet("sb_recipe_base", String(Math.min(60, Math.max(5, v)))); n++; }
+      v = parseInt(dry["운전중_건조_분"], 10);
+      if (!isNaN(v)) { lsSet("sb_recipe_run", String(Math.min(120, Math.max(10, v)))); n++; }
+      if (applyRecipeSteps("dry", dry["단계"])) n++;
+    }
+    const cond = rc["결로모드"];
+    if (cond && typeof cond === "object") {
+      let v = parseInt(cond["진입_습도"], 10);
+      if (!isNaN(v)) { lsSet("sb_recipe_cond_humi", String(Math.min(95, Math.max(40, v)))); n++; }
+      v = parseInt(cond["유지_시간_분"], 10);
+      if (!isNaN(v)) { lsSet("sb_recipe_cond_hold", String(Math.min(60, Math.max(5, v)))); n++; }
+      if (applyRecipeSteps("cond1", cond["1단계_외기차단"])) n++;
+      if (applyRecipeSteps("cond2", cond["2단계_외기유입"])) n++;
+    }
+    const ai = rc["AI모드"];
+    if (ai && typeof ai === "object") {
+      let v = parseInt(ai["습도_기준"], 10);
+      if (!isNaN(v)) { lsSet("sb_recipe_ai_humi", String(Math.min(95, Math.max(20, v)))); n++; }
+      const f = parseFloat(ai["결로_진입_노점차"]);
+      if (!isNaN(f)) { lsSet("sb_recipe_ai_dew", String(Math.round(Math.min(10, Math.max(0, f)) * 10) / 10)); n++; }
+      v = parseInt(ai["건조_최소_분"], 10);
+      if (!isNaN(v)) { lsSet("sb_recipe_ai_min", String(Math.min(60, Math.max(5, v)))); n++; }
+      v = parseInt(ai["건조_최대_분"], 10);
+      if (!isNaN(v)) { lsSet("sb_recipe_ai_max", String(Math.min(120, Math.max(30, v)))); n++; }
+    }
+    return n;
+  }
+
+  function rcEl(tag, cls, txt) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt != null) e.textContent = txt;
+    return e;
+  }
+  function rcChipClass(v) {
+    if (v === "운전" || v === "ON" || v === "열림") return "on-open";
+    if (v === "정지" || v === "OFF" || v === "닫힘") return "on-closed";
+    if (v === "바이패스") return "on-bypass";
+    return "on-hold";
+  }
+  function recipeAdjust(key, def, min, max, step, delta, label, unit, isFloat) {
+    const cur = isFloat ? rFlt(key, def, min, max) : rNum(key, def, min, max);
+    let nv = cur + delta * step;
+    if (nv < min) nv = min;
+    if (nv > max) nv = max;
+    if (isFloat) nv = Math.round(nv * 10) / 10;
+    const show = v => isFloat ? v.toFixed(1) : String(v);
+    if (nv === cur) { showToast((delta > 0 ? "최대 " : "최소 ") + show(cur) + unit); return; }
+    pushUndo();
+    lsSet(key, String(nv));
+    renderRecipe();
+    updateJson(true);
+    showToast(label + " " + show(nv) + unit);
+  }
+  function stCard(label, valueText, isGreen, decFn, incFn) {
+    const box = rcEl("div", "st-card");
+    box.appendChild(rcEl("div", "st-lbl", label));
+    const row = rcEl("div", "st-row");
+    const dec = rcEl("button", "st-btn", "−");
+    dec.type = "button";
+    dec.setAttribute("aria-label", label + " 줄이기");
+    const val = rcEl("span", "st-val" + (isGreen ? " th" : ""), valueText);
+    const plus = rcEl("button", "st-btn", "+");
+    plus.type = "button";
+    plus.setAttribute("aria-label", label + " 늘리기");
+    dec.addEventListener("click", decFn);
+    plus.addEventListener("click", incFn);
+    row.appendChild(dec);
+    row.appendChild(val);
+    row.appendChild(plus);
+    box.appendChild(row);
+    return box;
+  }
+  function recipeAdd(key) {
+    const id = "c" + Date.now().toString(36) + Math.floor(Math.random() * 1000);
+    pushUndo();
+    recipeData[key].push({ id: id, title: "새 단계", value: "열림", kind: "damper", custom: true });
+    recipePersist(key);
+    renderRecipe();
+    updateJson(true);
+    showToast("단계를 추가했어요, 이름과 위치를 바꿔 보세요");
+    const inp = findRecipeInput(document.getElementById("recipeBody"), id);
+    if (inp) { try { inp.focus(); if (inp.select) inp.select(); } catch (e) {} }
+  }
+  function findRecipeInput(root, id) {
+    if (!root || !root.children) return null;
+    for (let i = 0; i < root.children.length; i++) {
+      const c = root.children[i];
+      if (c.dataset && c.dataset.stepId === id) return c.querySelector ? c.querySelector(".rp-title-inp") : null;
+      const deep = findRecipeInput(c, id);
+      if (deep) return deep;
+    }
+    return null;
+  }
+
+  let recipeDrag = null;
+  function attachRecipeDrag(handle, li, key) {
+    handle.addEventListener("pointerdown", (e) => {
+      if (e && e.button !== undefined && e.button > 0) return;
+      const listEl = li.parentNode;
+      if (!listEl) return;
+      const siblings = Array.prototype.slice.call(listEl.children);
+      recipeDrag = {
+        key: key,
+        li: li,
+        listEl: listEl,
+        startY: (e && e.clientY) || 0,
+        startIdx: siblings.indexOf(li),
+        moved: false,
+        pid: e ? e.pointerId : undefined
+      };
+      li.classList.add("dragging");
+      try {
+        if (handle.setPointerCapture && recipeDrag.pid !== undefined) handle.setPointerCapture(recipeDrag.pid);
+      } catch (err) {}
+      if (e && e.preventDefault) e.preventDefault();
+    });
+    handle.addEventListener("pointermove", (e) => {
+      if (!recipeDrag || recipeDrag.li !== li) return;
+      const list = recipeData[key];
+      const h = (li.offsetHeight || 50) + 4;
+      const dy = ((e && e.clientY) || 0) - recipeDrag.startY;
+      const want = Math.max(0, Math.min(list.length - 1, recipeDrag.startIdx + Math.round(dy / h)));
+      const cur = Array.prototype.indexOf.call(recipeDrag.listEl.children, li);
+      if (want === cur) return;
+      if (want > cur) recipeDrag.listEl.insertBefore(li, recipeDrag.listEl.children[want + 1] || null);
+      else recipeDrag.listEl.insertBefore(li, recipeDrag.listEl.children[want]);
+      Array.prototype.forEach.call(recipeDrag.listEl.children, (c, i) => {
+        const n = c.querySelector ? c.querySelector(".rp-num") : null;
+        if (n) n.textContent = String(i + 1);
+      });
+      recipeDrag.moved = true;
+    });
+    function endDrag() {
+      if (!recipeDrag || recipeDrag.li !== li) return;
+      const d = recipeDrag;
+      recipeDrag = null;
+      li.classList.remove("dragging");
+      try {
+        if (handle.releasePointerCapture && d.pid !== undefined) handle.releasePointerCapture(d.pid);
+      } catch (err) {}
+      if (!d.moved) return;
+      const order = Array.prototype.map.call(d.listEl.children, c => c.dataset.stepId);
+      const map = {};
+      recipeData[key].forEach(s => { map[s.id] = s; });
+      const next = [];
+      order.forEach(id => { if (map[id]) next.push(map[id]); });
+      if (next.length === recipeData[key].length) { pushUndo(); recipeData[key] = next; }
+      recipePersist(key);
+      updateJson(true);
+      showToast("순서를 바꿨어요");
+    }
+    handle.addEventListener("pointerup", endDrag);
+    handle.addEventListener("pointercancel", endDrag);
+    handle.addEventListener("contextmenu", (e) => { if (e && e.preventDefault) e.preventDefault(); });
+  }
+
+  function recipePosBtn(label, cls, active, onTap) {
+    const b = rcEl("button", "rp-fanbtn" + (active ? " " + cls : ""));
+    b.type = "button";
+    b.dataset.pos = label;
+    b.setAttribute("aria-pressed", active ? "true" : "false");
+    if (label === "바이패스") b.innerHTML = "바이<br>패스";
+    else b.textContent = label;
+    b.addEventListener("click", onTap);
+    return b;
+  }
+
+  function recipeStepEl(key, idx, s) {
+    const li = rcEl("li", "rp-step" + (s.custom ? " custom" : ""));
+    li.dataset.stepId = s.id;
+    li.dataset.rkey = key;
+    li.dataset.idx = String(idx);
+
+    const top = rcEl("div", "rp-top");
+    const handle = rcEl("span", "rp-handle", "≡");
+    handle.setAttribute("data-noswipe", "");
+    handle.setAttribute("aria-label", "끌어서 순서 변경");
+    top.appendChild(handle);
+    top.appendChild(rcEl("span", "rp-num", String(idx + 1)));
+
+    const titleText = recipeDisplayTitle(s.title);
+    const ref = recipeStepRef(s);
+    const rmode = RECIPE_MODE_OF[key] || "";
+    let grp = null;
+
+    if (s.kind === "fan") {
+      /* 팬: 운전 | 정지 분할 버튼 */
+      const fv = recipeStepValue(key, s);
+      grp = rcEl("div", "rp-fanbtns");
+      grp.setAttribute("role", "group");
+      grp.setAttribute("aria-label", titleText + " 설정");
+      ["운전", "정지"].forEach(label => {
+        const fb = rcEl("button", "rp-fanbtn" + (fv === label ? (label === "운전" ? " on-run" : " on-stop") : ""), label);
+        fb.type = "button";
+        fb.dataset.fan = label;
+        fb.setAttribute("aria-pressed", fv === label ? "true" : "false");
+        fb.addEventListener("click", () => {
+          if (recipeStepValue(key, s) === label) return;
+          pushUndo();
+          s.value = label;
+          recipePersist(key);
+          renderRecipe();
+          updateJson(true);
+        });
+        grp.appendChild(fb);
+      });
+    } else if (ref && rmode) {
+      /* 댐퍼 단계: 댐퍼 설정과 같은 sb_dpos_* / sb_acpos_* 값을 읽고 쓴다 (닫힘 | 열림 | 바이패스 분할 버튼) */
+      const cur = refPosName(ref, rmode);
+      const opts = refOpts(ref);
+      grp = rcEl("div", "rp-fanbtns" + (opts.length === 3 ? " three" : ""));
+      grp.setAttribute("role", "group");
+      grp.setAttribute("aria-label", titleText + " 위치");
+      opts.forEach(label => {
+        const cls = label === "닫힘" ? "on-closed" : (label === "열림" ? "on-open" : "on-bypass");
+        grp.appendChild(recipePosBtn(label, cls, cur === label, () => {
+          if (refPosName(ref, rmode) === label) return;
+          pushUndo();
+          refSetPos(ref, rmode, label);
+          renderDm();
+          renderRecipe();
+          updateJson(true);
+        }));
+      });
+    } else {
+      /* 사용자 추가 단계: 열림 | 닫힘 | 전열 | 바이패스 */
+      grp = rcEl("div", "rp-fanbtns four");
+      grp.setAttribute("role", "group");
+      grp.setAttribute("aria-label", titleText + " 위치");
+      RECIPE_DAMPER_OPTS.forEach(label => {
+        const cls = label === "닫힘" ? "on-closed" : (label === "열림" ? "on-open" : (label === "바이패스" ? "on-bypass" : "on-hold"));
+        grp.appendChild(recipePosBtn(label, cls, s.value === label, () => {
+          if (s.value === label) return;
+          pushUndo();
+          s.value = label;
+          recipePersist(key);
+          renderRecipe();
+          updateJson(true);
+        }));
+      });
+    }
+
+    if (s.custom) {
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.className = "rp-title-inp";
+      inp.maxLength = 24;
+      inp.value = s.title;
+      inp.setAttribute("aria-label", "단계 이름");
+      inp.addEventListener("input", () => {
+        s.title = String(inp.value || "").slice(0, 24);
+        recipePersist(key);
+        updateJson(true);
+      });
+      top.appendChild(inp);
+      const del = rcEl("button", "rp-del");
+      del.type = "button";
+      del.setAttribute("aria-label", "단계 삭제");
+      del.appendChild(svgUse("i-x"));
+      del.addEventListener("click", () => {
+        pushUndo();
+        recipeData[key].splice(idx, 1);
+        recipePersist(key);
+        renderRecipe();
+        updateJson(true);
+        showToast("단계를 삭제했어요");
+      });
+      top.appendChild(del);
+      li.appendChild(top);
+      const bot = rcEl("div", "rp-bot");
+      bot.appendChild(grp);
+      li.appendChild(bot);
+    } else {
+      const tt = rcEl("span", "rp-title", titleText);
+      tt.dataset.refTitle = s.title;
+      top.appendChild(tt);
+      top.appendChild(grp);
+      li.appendChild(top);
+    }
+
+    attachRecipeDrag(handle, li, key);
+    return li;
+  }
+
+  function recipeListBlock(key) {
+    const wrap = rcEl("div");
+    const ol = rcEl("ol", "rp-list");
+    recipeData[key].forEach((s, i) => ol.appendChild(recipeStepEl(key, i, s)));
+    wrap.appendChild(ol);
+    const add = rcEl("button", "rp-add", "+ 단계 추가");
+    add.type = "button";
+    add.setAttribute("data-rkey", key);
+    add.addEventListener("click", () => recipeAdd(key));
+    wrap.appendChild(add);
+    return wrap;
+  }
+
+  function recipeModeHead(title, sub) {
+    const head = rcEl("div", "rp-mode");
+    head.appendChild(rcEl("span", "rp-mode-t", title));
+    head.appendChild(rcEl("span", "rp-mode-s", sub));
+    return head;
+  }
+
+  function renderRecipe() {
+    const body = document.getElementById("recipeBody");
+    if (!body) return;
+    $$("#recipeModePills .mchip").forEach(b => b.classList.toggle("on", b.dataset.rmode === recipeMode));
+    body.innerHTML = "";
+    body.dataset.rmode = recipeMode;
+
+    if (recipeMode === "dry") {
+      body.appendChild(recipeModeHead("건조", "설정 습도 이상 시 건조 단계 실행"));
+      /* 건조 시작 조건: 건조 시작 습도 / 유지 시간 (사용자가 바꿀 때만 저장) */
+      const trig = rcEl("div", "rp-times");
+      trig.appendChild(stCard("건조 시작 습도 (%)", rNum("sb_dry_rh", 80, 40, 95) + "%", false,
+        () => recipeAdjust("sb_dry_rh", 80, 40, 95, 5, -1, "건조 시작 습도", "%", false),
+        () => recipeAdjust("sb_dry_rh", 80, 40, 95, 5, 1, "건조 시작 습도", "%", false)));
+      trig.appendChild(stCard("유지 시간(분)", rNum("sb_dry_hold", 10, 5, 60) + "분", false,
+        () => recipeAdjust("sb_dry_hold", 10, 5, 60, 5, -1, "유지 시간", "분", false),
+        () => recipeAdjust("sb_dry_hold", 10, 5, 60, 5, 1, "유지 시간", "분", false)));
+      body.appendChild(trig);
+
+      const times = rcEl("div", "rp-times");
+      times.appendChild(stCard("기본 건조", rNum("sb_recipe_base", 15, 5, 60) + "분", false,
+        () => recipeAdjust("sb_recipe_base", 15, 5, 60, 5, -1, "기본 건조", "분", false),
+        () => recipeAdjust("sb_recipe_base", 15, 5, 60, 5, 1, "기본 건조", "분", false)));
+      times.appendChild(stCard("운전 중 건조", rNum("sb_recipe_run", 30, 10, 120) + "분", false,
+        () => recipeAdjust("sb_recipe_run", 30, 10, 120, 5, -1, "운전 중 건조", "분", false),
+        () => recipeAdjust("sb_recipe_run", 30, 10, 120, 5, 1, "운전 중 건조", "분", false)));
+      body.appendChild(times);
+      body.appendChild(recipeListBlock("dry"));
+      return;
+    }
+
+    if (recipeMode === "cond") {
+      body.appendChild(recipeModeHead("결로", "노점/습도 기반 결로 방지"));
+      /* 결로 진입 조건: 결로 진입 습도 / 유지 시간 (기존 sb_recipe_cond_* 키 재사용) */
+      const times = rcEl("div", "rp-times");
+      times.appendChild(stCard("결로 진입 습도 (%)", rNum("sb_recipe_cond_humi", 80, 40, 95) + "%", false,
+        () => recipeAdjust("sb_recipe_cond_humi", 80, 40, 95, 5, -1, "결로 진입 습도", "%", false),
+        () => recipeAdjust("sb_recipe_cond_humi", 80, 40, 95, 5, 1, "결로 진입 습도", "%", false)));
+      times.appendChild(stCard("유지 시간(분)", rNum("sb_recipe_cond_hold", 10, 5, 60) + "분", false,
+        () => recipeAdjust("sb_recipe_cond_hold", 10, 5, 60, 5, -1, "유지 시간", "분", false),
+        () => recipeAdjust("sb_recipe_cond_hold", 10, 5, 60, 5, 1, "유지 시간", "분", false)));
+      body.appendChild(times);
+
+      const g1 = rcEl("div", "rp-grp");
+      const h1 = rcEl("div", "rp-grp-head");
+      h1.appendChild(rcEl("span", "rp-grp-t", "1단계"));
+      h1.appendChild(rcEl("span", "rp-grp-s", "외기차단"));
+      g1.appendChild(h1);
+      g1.appendChild(recipeListBlock("cond1"));
+      body.appendChild(g1);
+
+      const g2 = rcEl("div", "rp-grp");
+      const h2 = rcEl("div", "rp-grp-head");
+      h2.appendChild(rcEl("span", "rp-grp-t", "2단계"));
+      h2.appendChild(rcEl("span", "rp-grp-s", "외기유입"));
+      g2.appendChild(h2);
+      g2.appendChild(recipeListBlock("cond2"));
+      body.appendChild(g2);
+      return;
+    }
+
+    body.appendChild(recipeModeHead("AI모드", "누적 데이터 기반 자동 예측 운전"));
+    const aig = rcEl("div", "rp-grp");
+    const aih = rcEl("div", "rp-grp-head");
+    aih.appendChild(rcEl("span", "rp-grp-t", "예측 기준값"));
+    aig.appendChild(aih);
+    const th = rcEl("div", "rp-times");
+    th.appendChild(stCard("습도 기준 (%)", rNum("sb_recipe_ai_humi", 60, 20, 95) + "%", true,
+      () => recipeAdjust("sb_recipe_ai_humi", 60, 20, 95, 5, -1, "습도 기준", "%", false),
+      () => recipeAdjust("sb_recipe_ai_humi", 60, 20, 95, 5, 1, "습도 기준", "%", false)));
+    th.appendChild(stCard("결로 진입 노점차 (°C)", rFlt("sb_recipe_ai_dew", 3, 0, 10).toFixed(1) + "°C", true,
+      () => recipeAdjust("sb_recipe_ai_dew", 3, 0, 10, 0.5, -1, "결로 진입 노점차", "°C", true),
+      () => recipeAdjust("sb_recipe_ai_dew", 3, 0, 10, 0.5, 1, "결로 진입 노점차", "°C", true)));
+    th.appendChild(stCard("건조 최소 시간 (분)", rNum("sb_recipe_ai_min", 15, 5, 60) + "분", true,
+      () => recipeAdjust("sb_recipe_ai_min", 15, 5, 60, 5, -1, "건조 최소 시간", "분", false),
+      () => recipeAdjust("sb_recipe_ai_min", 15, 5, 60, 5, 1, "건조 최소 시간", "분", false)));
+    th.appendChild(stCard("건조 최대 시간 (분)", rNum("sb_recipe_ai_max", 60, 30, 120) + "분", true,
+      () => recipeAdjust("sb_recipe_ai_max", 60, 30, 120, 5, -1, "건조 최대 시간", "분", false),
+      () => recipeAdjust("sb_recipe_ai_max", 60, 30, 120, 5, 1, "건조 최대 시간", "분", false)));
+    aig.appendChild(th);
+    body.appendChild(aig);
+  }
+
+  function recipeSendBt() {
+    if (!BT.connected) { showToast("블루투스 기기 연결 후 전송할 수 있어요, 지금은 복사로 전달해 주세요"); return; }
+    if (!BT.characteristic) { showToast("연결된 기기에서 전송 채널을 찾지 못했어요, 지금은 복사로 전달해 주세요"); return; }
+    if (typeof TextEncoder === "undefined") { showToast("이 화면에서는 전송 문자를 만들 수 없어요"); return; }
+    const payload = JSON.stringify(buildConfig(), null, 2);
+    jsonBox.value = payload;
+    setJsonDirty(false);
+    showToast("블루투스로 보내는 중…");
+    btSendText(payload).then(() => {
+      setJsonMsg("블루투스로 전송했어요, " + payload.length + "자", "ok");
+      showToast("블루투스로 전송했어요");
+    }).catch(() => {
+      setJsonMsg("전송하지 못했어요, 블루투스 연결을 확인해 주세요", "err");
+      showToast("전송하지 못했어요, 블루투스 연결을 확인해 주세요");
+    });
+  }
+  function recipeResetAll() {
+    pushUndo();
+    RECIPE_STEP_KEYS.forEach(k => lsDel(RECIPE_STORE[k]));
+    RECIPE_NUM_KEYS.forEach(k => lsDel(k));
+    recipeReload();
+    renderRecipe();
+    updateJson(true);
+    showToast("로직 레시피를 기본값으로 돌렸어요");
+  }
+
+  /* ============================================================
+     알람 상태 / 해제 (데이터설정 빠른 제어)
+     ============================================================ */
+  function renderFilterThresholds() {
+    const lpct = getFilterLoadPct();
+    const fhr = getFilterHours();
+    const lv = document.getElementById("fltLoadVal");
+    if (lv) lv.textContent = lpct + "%";
+    const hv = document.getElementById("fltHoursVal");
+    if (hv) hv.textContent = fhr + "h";
+    const lm = document.getElementById("fltLoadMinus");
+    if (lm) lm.disabled = lpct <= 50;
+    const lp = document.getElementById("fltLoadPlus");
+    if (lp) lp.disabled = lpct >= 100;
+    const hm = document.getElementById("fltHoursMinus");
+    if (hm) hm.disabled = fhr <= 1000;
+    const hp = document.getElementById("fltHoursPlus");
+    if (hp) hp.disabled = fhr >= 9000;
+  }
+  function stepFilterLoad(d) {
+    const cur = getFilterLoadPct();
+    const nv = Math.min(100, Math.max(50, cur + d * 5));
+    if (nv === cur) { showToast("필터 부하 기준 " + cur + "%"); return; }
+    pushUndo();
+    lsSet("sb_filter_load_pct", String(nv));
+    renderFilterThresholds();
+    updateJson();
+    showToast("필터 부하 기준 " + nv + "%");
+  }
+  function stepFilterHours(d) {
+    const cur = getFilterHours();
+    const nv = Math.min(9000, Math.max(1000, cur + d * 500));
+    if (nv === cur) { showToast("필터 시간 주기 " + cur + "h"); return; }
+    pushUndo();
+    lsSet("sb_filter_hours", String(nv));
+    renderFilterThresholds();
+    updateJson();
+    showToast("필터 시간 주기 " + nv + "h");
+  }
+
+  function renderAlarmQuick() {
+    const cOn = !!S.fn.check;
+    const fOn = !!S.fn.filter;
+    const cb = document.getElementById("alarmCheckBtn");
+    if (cb) {
+      cb.classList.toggle("on", cOn);
+      cb.setAttribute("aria-pressed", cOn ? "true" : "false");
+    }
+    const ct = document.getElementById("alarmCheckTxt");
+    if (ct) ct.textContent = cOn ? "켜짐" : "해제";
+    const fb = document.getElementById("alarmFilterBtn");
+    if (fb) {
+      fb.classList.toggle("on", fOn);
+      fb.setAttribute("aria-pressed", fOn ? "true" : "false");
+    }
+    const ft = document.getElementById("alarmFilterTxt");
+    if (ft) ft.textContent = fOn ? "깜빡임" : "해제";
+    renderFilterThresholds();
+  }
+  function toggleCheckAlarm() {
+    if (S.lock) return lockToast();
+    pushUndo();
+    S.fn.check = !S.fn.check;
+    lsSet("sb_rc_fn_check", S.fn.check ? "1" : "0");
+    showToast(S.fn.check ? "점검 알람 켜짐, 점검 표시가 켜져요" : "점검 알람 해제");
+    renderAll();
+    updateJson();
+  }
+  const alarmCheckBtn = document.getElementById("alarmCheckBtn");
+  if (alarmCheckBtn) alarmCheckBtn.addEventListener("click", toggleCheckAlarm);
+  const alarmFilterBtn = document.getElementById("alarmFilterBtn");
+  if (alarmFilterBtn) alarmFilterBtn.addEventListener("click", toggleFilterAlarm);
+  [
+    ["fltLoadMinus", () => stepFilterLoad(-1)],
+    ["fltLoadPlus", () => stepFilterLoad(1)],
+    ["fltHoursMinus", () => stepFilterHours(-1)],
+    ["fltHoursPlus", () => stepFilterHours(1)]
+  ].forEach(pair => {
+    const el = document.getElementById(pair[0]);
+    if (el) el.addEventListener("click", pair[1]);
+  });
+  const recipeSendBtn = document.getElementById("recipeSend");
+  if (recipeSendBtn) recipeSendBtn.addEventListener("click", recipeSendBt);
+  const recipeResetBtn = document.getElementById("recipeReset");
+  if (recipeResetBtn) recipeResetBtn.addEventListener("click", recipeResetAll);
+  $$("#recipeModePills .mchip").forEach(b => {
+    b.addEventListener("click", () => {
+      recipeMode = b.dataset.rmode;
+      ssSet("sb_recipe_tab", recipeMode);
+      renderRecipe();
+    });
+  });
+
+  function renderAdmin() {
+    renderVsp();
+    renderDm();
+    renderRecipe();
+    renderAlarmQuick();
+    renderDeviceDetail();
+    updateJson();
+  }
+
+  /* ============================================================
+     TABS (4) + SWIPE
+     ============================================================ */
+  const TABS = ["rc", "vsp", "dc", "set"];
+  let curTab = ssGet("sb_tab") || "rc";
+  if (curTab === "adm") curTab = "vsp";
+  if (TABS.indexOf(curTab) < 0) curTab = "rc";
+
+  function setTab(t) {
+    if (TABS.indexOf(t) < 0) t = "rc";
+    curTab = t;
+    clearToast();
+    ssSet("sb_tab", curTab);
+    $$(".panel").forEach(p => { p.hidden = p.dataset.panel !== curTab; });
+    $$(".tab").forEach(b => {
+      const on = b.dataset.tab === curTab;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    if (curTab === "rc") renderAll();
+    else if (curTab === "vsp") renderVsp();
+    else if (curTab === "dc") renderDm();
+    else { updateHiddenBtn(); renderRecipe(); renderAlarmQuick(); renderDeviceDetail(); renderFanControls(); updateJson(); }
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  $$(".tab").forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.tab !== curTab) setTab(b.dataset.tab);
+  }));
+
+  let swX = 0, swY = 0, swT = 0, swOn = false;
+  const stageEl = document.getElementById("stage");
+  stageEl.addEventListener("touchstart", (e) => {
+    swOn = false;
+    if (e.touches.length !== 1) return;
+    const tgt = e.target;
+    if (tgt && tgt.closest && tgt.closest("input, textarea, [data-noswipe]")) return;
+    const t = e.touches[0];
+    swX = t.clientX; swY = t.clientY; swT = Date.now(); swOn = true;
+  }, { passive: true });
+  stageEl.addEventListener("touchend", (e) => {
+    if (!swOn) return;
+    swOn = false;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - swX;
+    const dy = t.clientY - swY;
+    if (Date.now() - swT > 800) return;
+    if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+    const i = TABS.indexOf(curTab);
+    const ni = i + (dx < 0 ? 1 : -1);
+    if (ni >= 0 && ni < TABS.length) setTab(TABS[ni]);
+  }, { passive: true });
+
+  /* ============================================================
+     INIT
+     ============================================================ */
+  buildIcons();
+  buildBadges();
+
+  bindPress(document.getElementById("gauge"), {
+    click: () => { if (editMode) openEdit(curMetric); else nextMetric(); },
+    long: () => openEdit(curMetric)
+  });
+
+  document.getElementById("kPower").addEventListener("click", togglePower);
+  document.getElementById("kUp").addEventListener("click", () => stepFan(1));
+  document.getElementById("kDown").addEventListener("click", () => stepFan(-1));
+
+  // Splash timeline: 0.0-1.2s still logo hold (blades visible from 0.0s) -> 1.2-4.0s blade rotation (2.8s, CSS delay 1.2s) -> 4.0-4.9s hold -> 4.9-5.35s fade (0.45s)
+  // Loading bar fills across 0.0-4.9s and hits 100% as the fade starts.
+  const SPLASH_DELAY_MS = 1200;
+  const SPLASH_BLADE_MS = 2800;
+  const SPLASH_HOLD_MS = 900;
+  const SPLASH_BAR_MS = SPLASH_DELAY_MS + SPLASH_BLADE_MS + SPLASH_HOLD_MS;
+  function playSplash() {
+    const splash = document.getElementById("splash");
+    clearTimeout(playSplash._tm);
+    splash.classList.remove("hide", "animating");
+    splash.style.transition = "none";
+    splash.style.setProperty("--splash-bar-dur", SPLASH_BAR_MS + "ms");
+    void splash.offsetWidth;
+    splash.style.transition = "";
+    splash.classList.add("animating");
+    playSplash._tm = setTimeout(() => splash.classList.add("hide"), SPLASH_BAR_MS);
+  }
+
+  renderAll();
+  renderAdmin();
+  renderBt();
+  setTab(curTab);
+  playSplash();
+})();
+
+</script>
+</body>
+</html>
