@@ -26,6 +26,8 @@
     --led-green-rgb: 46, 232, 122;
     --led-blue: #38BDF8;
     --led-blue-rgb: 56, 189, 248;
+    --led-teal: #2DD4BF;
+    --led-teal-rgb: 45, 212, 191;
     --led-red: #FF4D5A;
     --led-red-rgb: 255, 77, 90;
     --led-orange: #FB923C;
@@ -340,10 +342,10 @@
   .mchip[data-id="preheat"].on { color: var(--led-orange); border-color: rgba(var(--led-orange-rgb), .85); background: rgba(var(--led-orange-rgb), .10); box-shadow: 0 0 12px rgba(var(--led-orange-rgb), .28), inset 0 0 8px rgba(var(--led-orange-rgb), .10); }
   .ico[data-id="preheat"].on .ico-lbl { color: var(--led-orange); text-shadow: 0 0 8px rgba(var(--led-orange-rgb), .28); }
 
-  /* 바이패스: 기존 파랑 유지 */
+  /* 바이패스: 시안/민트 (#2DD4BF / glow rgba(45,212,191,.28)) */
   .ico[data-id="bypass"].on .ico-round,
-  .mchip[data-id="bypass"].on { color: var(--led-blue); border-color: rgba(var(--led-blue-rgb), .85); background: rgba(var(--led-blue-rgb), .10); box-shadow: 0 0 12px rgba(var(--led-blue-rgb), .38), inset 0 0 8px rgba(var(--led-blue-rgb), .10); }
-  .ico[data-id="bypass"].on .ico-lbl { color: var(--led-blue); text-shadow: 0 0 8px rgba(var(--led-blue-rgb), .35); }
+  .mchip[data-id="bypass"].on { color: var(--led-teal); border-color: rgba(var(--led-teal-rgb), .85); background: rgba(var(--led-teal-rgb), .10); box-shadow: 0 0 12px rgba(var(--led-teal-rgb), .28), inset 0 0 8px rgba(var(--led-teal-rgb), .10); }
+  .ico[data-id="bypass"].on .ico-lbl { color: var(--led-teal); text-shadow: 0 0 8px rgba(var(--led-teal-rgb), .28); }
 
   /* AI모드: 형광 노랑 (#FACC15 / glow rgba(250,204,21,.30)) */
   .ico[data-id="ai"].on .ico-round,
@@ -495,7 +497,8 @@
   .dc .pos.three { grid-template-columns: 1fr 1fr 1fr; }
   .dc .pos.three button { font-size: 11.5px; letter-spacing: -0.02em; padding: 2px; line-height: 1.08; }
   .pos button.wrap2 { white-space: normal; word-break: keep-all; }
-  .ac-head { margin: 12px 2px 6px; font-size: 12px; font-weight: 800; color: var(--muted); letter-spacing: .02em; }
+  .ac-head { display: flex; align-items: center; gap: 6px; margin: 12px 2px 6px; font-size: 12px; font-weight: 800; color: var(--muted); letter-spacing: .02em; }
+  .ac-pill { display: inline-flex; align-items: center; min-height: 24px; padding: 0 9px; border-radius: 999px; border: 1px solid #3F3F46; background: #1B1B1F; color: #E4E4E7; font-size: 11px; font-weight: 800; letter-spacing: 0; line-height: 1; white-space: nowrap; }
   .ac-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
   .ac { display: flex; flex-direction: column; gap: 6px; min-width: 0; border: 1px solid var(--line); border-radius: 14px; padding: 8px; background: #17171A; }
   .ac .pos { margin-top: 0; gap: 4px; }
@@ -508,7 +511,7 @@
   /* 닫힘: muted dark when idle, crisp LED red when selected */
   .pos button.sel.closed { background: rgba(var(--led-red-rgb), .18); border-color: rgba(var(--led-red-rgb), .7); color: #FF7A85; box-shadow: 0 0 10px rgba(var(--led-red-rgb), .18); }
   .pos button.sel.open { background: var(--led-green); border-color: var(--led-green); color: #04140B; box-shadow: 0 0 12px rgba(var(--led-green-rgb), .32); }
-  .pos button.sel.bypass { background: var(--led-blue); border-color: var(--led-blue); color: #03131C; box-shadow: 0 0 12px rgba(var(--led-blue-rgb), .32); }
+  .pos button.sel.bypass { background: var(--led-teal); border-color: var(--led-teal); color: #04211D; box-shadow: 0 0 12px rgba(var(--led-teal-rgb), .28); }
 
   /* phone status LED strip text inside DC chips */
   .card-sub-led { font-family: "JetBrains Mono", Pretendard, monospace; }
@@ -566,19 +569,26 @@
   .rp-grp-t { font-size: 12.5px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
   .rp-grp-s { font-size: 11px; font-weight: 700; color: var(--muted); }
   .rp-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-  .rp-step { position: relative; border: 1px solid var(--line); border-radius: 12px; background: #17171A; padding: 3px 5px 3px 1px; transition: border-color .15s ease, background .15s ease, box-shadow .15s ease; }
-  .rp-step.dragging { border-color: rgba(var(--led-blue-rgb), .8); background: #1B1D21; box-shadow: 0 14px 26px -10px rgba(0, 0, 0, .95), 0 0 0 1px rgba(var(--led-blue-rgb), .35); transform: translateY(-2px) scale(1.012); z-index: 5; }
+  .rp-step { position: relative; border: 1px solid var(--line); border-radius: 12px; background: #17171A; padding: 3px 5px 3px 4px; transition: border-color .15s ease, background .15s ease, box-shadow .15s ease; }
   .rp-top { display: flex; align-items: center; gap: 4px; min-width: 0; }
-  .rp-handle { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 30px; height: 42px; border-radius: 8px; color: #8E8E97; font-size: 17px; font-weight: 800; letter-spacing: -1px; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
-  .rp-handle:active { color: var(--text); background: rgba(255, 255, 255, .06); cursor: grabbing; }
-  .rp-num { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 6px; background: #F4F4F5; color: #0A0A0B; font-family: "JetBrains Mono", Pretendard, monospace; font-size: 11px; font-weight: 800; line-height: 1; }
+  .rp-stepbtn { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 44px; padding: 0; border-radius: 10px; border: 1.5px solid #E4E4E7; background: #F4F4F5; color: #0A0A0B; font-family: "JetBrains Mono", Pretendard, monospace; font-size: 13px; font-weight: 800; line-height: 1; cursor: pointer; transition: transform .08s ease, background .12s ease, border-color .12s ease, box-shadow .12s ease; }
+  .rp-stepbtn:active { transform: scale(.95); }
+  .rp-stepbtn.open { border-color: var(--led-teal); box-shadow: 0 0 0 2px rgba(var(--led-teal-rgb), .30); }
+  .rp-sgrp { border: 1px solid var(--line); border-radius: 14px; background: #101013; padding: 5px 4px; margin-top: 8px; }
+  .rp-sgrp:first-child { margin-top: 0; }
+  .rp-sgrp-head { display: flex; align-items: center; gap: 6px; margin: 1px 4px 5px; }
+  .rp-sgrp-t { font-size: 12px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; line-height: 1.2; }
+  .rp-steppick { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin: 4px 2px 4px; padding: 4px; border-radius: 12px; border: 1px solid var(--line-2); background: #0A0A0C; }
+  .rp-spick { min-height: 44px; padding: 0; border-radius: 9px; border: 1.5px solid var(--line-2); background: #17171A; color: #D4D4D8; font-family: "JetBrains Mono", Pretendard, monospace; font-size: 13px; font-weight: 800; line-height: 1; cursor: pointer; transition: transform .08s ease, background .12s ease, border-color .12s ease; }
+  .rp-spick:active { transform: scale(.95); }
+  .rp-spick.on { background: #F4F4F5; border-color: #F4F4F5; color: #0A0A0B; }
   .rp-title { flex: 1 1 auto; min-width: 0; font-size: 13px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rp-title-inp { flex: 1 1 80px; min-width: 0; height: 36px; padding: 0 8px; border-radius: 9px; border: 1px dashed #3A3A40; background: #0E0E10; font-family: inherit; font-size: 13px; font-weight: 800; color: var(--text); outline: none; }
   .rp-title-inp:focus { border-style: solid; border-color: #F4F4F5; }
   .rp-del { flex-shrink: 0; width: 30px; height: 36px; border: 0; border-radius: 9px; background: transparent; color: #8E8E97; display: flex; align-items: center; justify-content: center; cursor: pointer; }
   .rp-del svg { width: 15px; height: 15px; }
   .rp-del:active { background: rgba(var(--led-red-rgb), .14); color: var(--led-red); }
-  .rp-bot { display: flex; align-items: center; gap: 4px; margin-top: 4px; padding-left: 30px; }
+  .rp-bot { display: flex; align-items: center; gap: 4px; margin-top: 4px; padding-left: 40px; }
   .rp-fanbtns { display: flex; gap: 4px; margin-left: auto; flex-shrink: 0; }
   .rp-fanbtn { min-height: 40px; min-width: 50px; padding: 0 9px; border-radius: 10px; border: 1.5px solid var(--line-2); background: #0E0E10; font-family: inherit; font-size: 12.5px; font-weight: 800; color: #8E8E97; cursor: pointer; white-space: nowrap; transition: transform .08s ease, border-color .15s ease, background .15s ease, color .15s ease; }
   .rp-fanbtn:active { transform: scale(.96); }
@@ -588,7 +598,7 @@
   .rp-fanbtns.four .rp-fanbtn { flex: 1 1 0; min-width: 0; padding: 0 2px; font-size: 11.5px; }
   .rp-fanbtn.on-run, .rp-fanbtn.on-open { border-color: rgba(var(--led-green-rgb), .75); background: rgba(var(--led-green-rgb), .14); color: var(--led-green); box-shadow: 0 0 9px rgba(var(--led-green-rgb), .18); }
   .rp-fanbtn.on-stop, .rp-fanbtn.on-closed { border-color: rgba(var(--led-red-rgb), .7); background: rgba(var(--led-red-rgb), .14); color: var(--led-red); box-shadow: 0 0 9px rgba(var(--led-red-rgb), .18); }
-  .rp-fanbtn.on-bypass { border-color: rgba(var(--led-blue-rgb), .75); background: rgba(var(--led-blue-rgb), .14); color: var(--led-blue); box-shadow: 0 0 9px rgba(var(--led-blue-rgb), .18); }
+  .rp-fanbtn.on-bypass { border-color: rgba(var(--led-teal-rgb), .75); background: rgba(var(--led-teal-rgb), .14); color: var(--led-teal); box-shadow: 0 0 9px rgba(var(--led-teal-rgb), .18); }
   .rp-fanbtn.on-hold { border-color: rgba(255, 255, 255, .55); background: rgba(255, 255, 255, .08); color: #FFFFFF; }
   .rp-add { display: block; width: 100%; min-height: 38px; margin-top: 6px; border-radius: 11px; border: 1.5px dashed #3A3A40; background: transparent; color: #A1A1AA; font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
   .rp-add:active { background: #17171A; color: var(--text); }
@@ -726,6 +736,7 @@
   .tab.active span { text-shadow: 0 1px 3px rgba(56, 189, 248, .55), 0 2px 9px rgba(56, 189, 248, .50), 0 4px 14px -2px rgba(56, 189, 248, .38); }
   .card-title { text-shadow: 0 0 5px rgba(56, 189, 248, .24), 0 1px 8px rgba(56, 189, 248, .32), 0 3px 14px -2px rgba(56, 189, 248, .36); }
   .adv-sum > span, .dev-sec-t, .rp-grp-t { text-shadow: 0 1px 7px rgba(56, 189, 248, .26), 0 3px 12px -2px rgba(56, 189, 248, .30); }
+  .rp-sgrp-t { text-shadow: 0 1px 7px rgba(56, 189, 248, .26), 0 3px 12px -2px rgba(56, 189, 248, .30); }
 
   /* ===== 데이터 설정 댐퍼 위치 배지 (댐퍼 설정 탭 읽기 전용 표시) ===== */
   .rp-dbadge { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; margin-left: auto; min-height: 40px; min-width: 64px; padding: 0 10px; border-radius: 10px; border: 1.5px solid var(--line-2); background: #0E0E10; font-family: inherit; font-size: 12.5px; font-weight: 800; color: #8E8E97; white-space: nowrap; cursor: pointer; transition: transform .08s ease, border-color .15s ease, background .15s ease, color .15s ease, box-shadow .15s ease; }
@@ -734,7 +745,7 @@
   .rp-dbadge:active { transform: scale(.96); }
   .rp-dbadge.open { border-color: rgba(var(--led-green-rgb), .75); background: rgba(var(--led-green-rgb), .14); color: var(--led-green); box-shadow: 0 0 9px rgba(var(--led-green-rgb), .18); }
   .rp-dbadge.closed { border-color: rgba(var(--led-red-rgb), .7); background: rgba(var(--led-red-rgb), .14); color: var(--led-red); box-shadow: 0 0 9px rgba(var(--led-red-rgb), .18); }
-  .rp-dbadge.bypass { border-color: rgba(var(--led-blue-rgb), .75); background: rgba(var(--led-blue-rgb), .14); color: var(--led-blue); box-shadow: 0 0 9px rgba(var(--led-blue-rgb), .18); }
+  .rp-dbadge.bypass { border-color: rgba(var(--led-teal-rgb), .75); background: rgba(var(--led-teal-rgb), .14); color: var(--led-teal); box-shadow: 0 0 9px rgba(var(--led-teal-rgb), .18); }
   .rp-note { display: flex; align-items: center; gap: 5px; margin: 6px 2px 0; font-size: 11px; font-weight: 600; color: var(--dim); line-height: 1.4; }
   .rp-note::before { content: ""; flex-shrink: 0; width: 4px; height: 4px; border-radius: 50%; background: rgba(var(--led-blue-rgb), .9); box-shadow: 0 0 5px rgba(var(--led-blue-rgb), .85); }
 </style>
@@ -908,7 +919,7 @@
           <button class="dm-fan-pill ea" id="dmFanEA" type="button" data-side="ea" aria-pressed="true"><span class="dfp-name">배기 FAN</span><span class="dfp-state">ON</span></button>
         </div>
         <div class="dc-list" id="dcList"></div>
-        <div class="ac-head">AC 댐퍼</div>
+        <div class="ac-head"><span class="ac-pill">R/C 연동</span></div>
         <div class="ac-list" id="acList"></div>
       </div>
     </section>
@@ -1302,7 +1313,9 @@
     "취침": [1, 1],
     "AI모드": [1, 1],
     "결로모드": [1, 0],
-    "건조모드": [0, 1]
+    "건조모드": [0, 1],
+    "결로1단계": [1, 0],
+    "결로2단계": [1, 0]
   };
   const DMAP_DEF = {
     "자동": [0, 0, 0, 0, 0, 0],
@@ -1312,7 +1325,9 @@
     "취침": [1, 1, 0, 0, 0, 0],
     "AI모드": [1, 1, 0, 0, 0, 0],
     "결로모드": [1, 0, 0, 0, 0, 0],
-    "건조모드": [0, 1, 0, 0, 0, 0]
+    "건조모드": [0, 1, 0, 0, 0, 0],
+    "결로1단계": [1, 0, 0, 0, 0, 0],
+    "결로2단계": [1, 0, 0, 0, 0, 0]
   };
   const STEP_DEF = [2, 2, 3, 3, 2, 2];     /* DC 3, DC 4 = 3스텝 기본 */
   const POS_NAMES = ["닫힘", "열림", "바이패스"];
@@ -1364,8 +1379,13 @@
         if (old === "0" || old === "1" || old === "2") v = old;
       }
     }
+    /* 결로 1단계 / 2단계: 전용 키가 없으면 결로모드 키로 대체 (읽기만, 저장 안 함) */
+    if (v !== "0" && v !== "1" && v !== "2" && (mode === "결로1단계" || mode === "결로2단계")) {
+      const fb = lsGet("sb_dpos_결로모드_" + i);
+      if (fb === "0" || fb === "1" || fb === "2") v = fb;
+    }
     if (v === "0" || v === "1" || v === "2") return parseInt(v, 10);
-    return DMAP_DEF[mode][i];
+    return (DMAP_DEF[mode] || DMAP_DEF["결로모드"])[i];
   }
   function getPos(mode, i) {
     const p = getPosRaw(mode, i);
@@ -1392,9 +1412,14 @@
     else lsSet("sb_ac_name_" + i, t);
   }
   function getAcPos(mode, i) {
-    const v = lsGet("sb_acpos_" + mode + "_" + i);
+    let v = lsGet("sb_acpos_" + mode + "_" + i);
+    /* 결로 1단계 / 2단계: 전용 키가 없으면 결로모드 키로 대체 (읽기만, 저장 안 함) */
+    if (v !== "0" && v !== "1" && (mode === "결로1단계" || mode === "결로2단계")) {
+      const fb = lsGet("sb_acpos_결로모드_" + i);
+      if (fb === "0" || fb === "1") v = fb;
+    }
     if (v === "0" || v === "1") return parseInt(v, 10);
-    return AC_DEF[mode][i];
+    return (AC_DEF[mode] || AC_DEF["결로모드"])[i];
   }
 
   /* filter alarm thresholds */
@@ -2515,7 +2540,7 @@
     for (let i = 0; i < 2; i++) {
       const pos = {};
       DMODES.forEach(m => { pos[m] = POS_NAMES[getAcPos(m, i)]; });
-      ac.push({ "채널": "AC " + (i + 1), "이름": getAcName(i), "위치": pos });
+      ac.push({ "채널": "AC " + (i + 1), "이름": getAcName(i), "제어": "EVS02BM R/C 2선 명령", "위치": pos });
     }
     const labels = {};
     const hidden = [];
@@ -2531,9 +2556,29 @@
     return {
       "장치": "공기순환기 시험 컨트롤러 (ESP32)",
       "센서": {
-        "모델": "SHT40",
-        "보드": "SHT40I-AD1B-R3 호환",
-        "수분센서": "없음"
+        "모델": "SHT40I-AD1B-R3",
+        "I2C_주소": "0x44",
+        "멀티플렉서": "TCA9548A",
+        "수분센서": "미확인"
+      },
+      "하드웨어_상수": {
+        "DC댐퍼": {
+          "채널수": 6,
+          "전압": "12VDC",
+          "최대전류_개당": "320mA",
+          "드라이버": "ULN2003 x6",
+          "속도": "100pps",
+          "90도_펄스": 1020,
+          "90도_소요시간_초": 10.2,
+          "핀배열": "1 COM-, 2 신호-, 3 제어신호, 4 위치감지, 5 +12V(빨강)"
+        },
+        "VSP": {
+          "범위_퍼센트": "1~99",
+          "환산": "1% = 0.05V (0.05~4.95V)"
+        },
+        "BLDC_FG": {
+          "펄스": "12 Pulse/Rev"
+        }
       },
       "로직": logic,
       "알람": { "점검": !!S.fn.check, "필터": !!S.fn.filter, "C필터_부하_기준": getFilterLoadPct(), "T필터_시간_주기": getFilterHours() },
@@ -2654,7 +2699,7 @@
     if (!body) return;
     body.innerHTML = "";
 
-    /* 필터 막힘 감지: 기준값 설정, 막힘 감지, 막힘 정도, 필터 알람 보정값 */
+    /* 필터 막힘 감지: 기준값 설정, 막힘 감지, 막힘 정도, 필터 막힘 보정 */
     const s1 = dvEl("div", "dev-sec");
     s1.appendChild(dvEl("div", "dev-sec-t", "필터 막힘 감지"));
     const r1 = dvEl("div", "dev-row");
@@ -2695,15 +2740,15 @@
     s1.appendChild(dvEl("div", "dev-note", "막힘 정도는 운전 정지 시 자동으로 0%로 초기화돼요"));
 
     const r4 = dvEl("div", "dev-row");
-    r4.appendChild(dvEl("span", "dev-lbl", "필터 알람 보정값"));
+    r4.appendChild(dvEl("span", "dev-lbl", "필터 막힘 보정"));
     devStepper(r4, "devPa",
-      () => devAdjust("sb_dev_cfilter_pa", getCfilterPa, 0, 50, 5, -1, "필터 알람 보정값", v => v + "%"),
-      () => devAdjust("sb_dev_cfilter_pa", getCfilterPa, 0, 50, 5, 1, "필터 알람 보정값", v => v + "%"));
+      () => devAdjust("sb_dev_cfilter_pa", getCfilterPa, 0, 50, 5, -1, "필터 막힘 보정", v => v + "%"),
+      () => devAdjust("sb_dev_cfilter_pa", getCfilterPa, 0, 50, 5, 1, "필터 막힘 보정", v => v + "%"));
     s1.appendChild(r4);
-    s1.appendChild(dvEl("div", "dev-note", "높을수록 빨리 알람"));
+    s1.appendChild(dvEl("div", "dev-note", "막힐 때 설정 풍량에서 +% 증가"));
     body.appendChild(s1);
 
-    /* 히터 설정: 히터 사용(HE) / 켜짐 온도(HT) / 꺼짐 지연(HD) */
+    /* 히터 설정: 히터 사용(HE) / 켜짐 온도(HT) / 해제 온도(HD) */
     const s2 = dvEl("div", "dev-sec");
     s2.appendChild(dvEl("div", "dev-sec-t", "히터 설정"));
     const h1 = dvEl("div", "dev-row");
@@ -2719,10 +2764,10 @@
       () => devAdjust("sb_dev_heater_temp", getHeaterTemp, -15, 25, 1, 1, "켜짐 온도", v => v + "°C"));
     s2.appendChild(h2);
     const h3 = dvEl("div", "dev-row");
-    h3.appendChild(dvEl("span", "dev-lbl", "꺼짐 지연"));
+    h3.appendChild(dvEl("span", "dev-lbl", "해제 온도"));
     devStepper(h3, "devHd",
-      () => devAdjust("sb_dev_heater_off", getHeaterOff, -15, 25, 1, -1, "꺼짐 지연", v => v + "°C"),
-      () => devAdjust("sb_dev_heater_off", getHeaterOff, -15, 25, 1, 1, "꺼짐 지연", v => v + "°C"));
+      () => devAdjust("sb_dev_heater_off", getHeaterOff, -15, 25, 1, -1, "해제 온도", v => v + "°C"),
+      () => devAdjust("sb_dev_heater_off", getHeaterOff, -15, 25, 1, 1, "해제 온도", v => v + "°C"));
     s2.appendChild(h3);
     body.appendChild(s2);
 
@@ -3156,8 +3201,9 @@
   const RECIPE_TITLE_ALIAS = { "급기팬 (SA FAN)": "급기(SA)", "배기팬 (EA FAN)": "배기(EA)" };
   function canonRecipeTitle(t) { return RECIPE_TITLE_ALIAS[t] || t; }
   const RECIPE_STEP_KEYS = ["dry", "cond1", "cond2"];
-  /* 데이터설정 댐퍼 단계 ↔ 댐퍼 설정(sb_dpos_* / sb_acpos_*) 단일 바인딩 */
-  const RECIPE_MODE_OF = { dry: "건조모드", cond1: "결로모드", cond2: "결로모드" };
+  /* 데이터설정 댐퍼 단계 ↔ 댐퍼 설정(sb_dpos_* / sb_acpos_*) 단일 바인딩 (결로 1단계 / 2단계는 각자 전용 키, 없으면 결로모드 키로 대체) */
+  const RECIPE_MODE_OF = { dry: "건조모드", cond1: "결로1단계", cond2: "결로2단계" };
+  const RECIPE_JUMP_OF = { dry: "건조모드", cond1: "결로모드", cond2: "결로모드" };
   const RECIPE_DAMPER_REF = {
     "바이패스 댐퍼": ["dc", 4],
     "외기(OA) 댐퍼": ["ac", 1],
@@ -3170,7 +3216,7 @@
   if (["dry", "cond", "ai"].indexOf(recipeMode) < 0) recipeMode = "dry";
 
   function recipeDefaults(key) {
-    return RECIPE_DEF[key].map(s => ({ id: s.id, title: s.title, value: s.value, kind: s.kind, custom: false }));
+    return RECIPE_DEF[key].map((s, i) => ({ id: s.id, title: s.title, value: s.value, kind: s.kind, custom: false, step: i + 1 }));
   }
   function recipeDefaultTitles() {
     const out = [];
@@ -3249,7 +3295,8 @@
               title: title,
               value: value,
               kind: kind,
-              custom: !!it.custom
+              custom: !!it.custom,
+              step: recipeParseStep(it.step != null ? it.step : it["스텝"], out.length + 1)
             });
           });
           if (out.length) return out;
@@ -3275,8 +3322,19 @@
     if (isNaN(n)) return def;
     return Math.round(Math.min(max, Math.max(min, n)) * 10) / 10;
   }
+  function recipeParseStep(v, fallback) {
+    const n = parseInt(v, 10);
+    if (isNaN(n) || n < 1 || n > 99) return fallback;
+    return n;
+  }
+  function recipeOrdered(key) {
+    return recipeData[key].map((s, i) => ({ s: s, i: i })).sort((a, b) => (a.s.step - b.s.step) || (a.i - b.i)).map(x => x.s);
+  }
+  function recipeNormalize(key) {
+    recipeData[key] = recipeOrdered(key);
+  }
   function recipeStepsJson(key) {
-    return recipeData[key].map((s, i) => ({ "순서": i + 1, "이름": s.title, "동작": recipeStepValue(key, s) }));
+    return recipeOrdered(key).map((s, i) => ({ "순서": i + 1, "스텝": s.step, "이름": s.title, "동작": recipeStepValue(key, s) }));
   }
   function buildRecipe() {
     return {
@@ -3318,16 +3376,18 @@
       } else {
         finalValue = RECIPE_DAMPER_OPTS.indexOf(value) >= 0 ? value : RECIPE_DAMPER_OPTS[0];
       }
-      out.push({ id: "imp_" + key + "_" + i, title: title, value: finalValue, kind: kind, custom: defTitles.indexOf(title) < 0 });
+      out.push({ id: "imp_" + key + "_" + i, title: title, value: finalValue, kind: kind, custom: defTitles.indexOf(title) < 0, step: recipeParseStep(it["스텝"] != null ? it["스텝"] : it.step, out.length + 1) });
     });
     if (!out.length) return false;
     recipeData[key] = out;
+    recipeNormalize(key);
     const mode = RECIPE_MODE_OF[key];
     if (mode) {
       out.forEach(s => {
         const ref = recipeStepRef(s);
         if (!ref) return;
-        const v = recipeStepValue(key, s);
+        /* 가져온 JSON의 "동작" 값을 해당 단계 키(결로 1단계 / 2단계 포함)에 그대로 기록 */
+        const v = String(s.value == null ? "" : s.value).trim();
         if (POS_NAMES.indexOf(v) >= 0 && refOpts(ref).indexOf(v) >= 0) refSetPos(ref, mode, v);
       });
     }
@@ -3418,8 +3478,11 @@
   }
   function recipeAdd(key) {
     const id = "c" + Date.now().toString(36) + Math.floor(Math.random() * 1000);
+    let mx = 0;
+    recipeData[key].forEach(s => { if (s.step > mx) mx = s.step; });
     pushUndo();
-    recipeData[key].push({ id: id, title: "새 단계", value: "열림", kind: "damper", custom: true });
+    recipeStepPick = null;
+    recipeData[key].push({ id: id, title: "새 단계", value: "열림", kind: "damper", custom: true, step: mx + 1 });
     recipePersist(key);
     renderRecipe();
     updateJson(true);
@@ -3438,75 +3501,45 @@
     return null;
   }
 
-  let recipeDrag = null;
-  function attachRecipeDrag(handle, li, key) {
-    handle.addEventListener("pointerdown", (e) => {
-      if (e && e.button !== undefined && e.button > 0) return;
-      const listEl = li.parentNode;
-      if (!listEl) return;
-      const siblings = Array.prototype.slice.call(listEl.children);
-      recipeDrag = {
-        key: key,
-        li: li,
-        listEl: listEl,
-        startY: (e && e.clientY) || 0,
-        startIdx: siblings.indexOf(li),
-        moved: false,
-        pid: e ? e.pointerId : undefined
-      };
-      li.classList.add("dragging");
-      try {
-        if (handle.setPointerCapture && recipeDrag.pid !== undefined) handle.setPointerCapture(recipeDrag.pid);
-      } catch (err) {}
-      if (e && e.preventDefault) e.preventDefault();
-    });
-    handle.addEventListener("pointermove", (e) => {
-      if (!recipeDrag || recipeDrag.li !== li) return;
-      const list = recipeData[key];
-      const h = (li.offsetHeight || 50) + 4;
-      const dy = ((e && e.clientY) || 0) - recipeDrag.startY;
-      const want = Math.max(0, Math.min(list.length - 1, recipeDrag.startIdx + Math.round(dy / h)));
-      const cur = Array.prototype.indexOf.call(recipeDrag.listEl.children, li);
-      if (want === cur) return;
-      if (want > cur) recipeDrag.listEl.insertBefore(li, recipeDrag.listEl.children[want + 1] || null);
-      else recipeDrag.listEl.insertBefore(li, recipeDrag.listEl.children[want]);
-      Array.prototype.forEach.call(recipeDrag.listEl.children, (c, i) => {
-        const n = c.querySelector ? c.querySelector(".rp-num") : null;
-        if (n) n.textContent = String(i + 1);
+  /* [N] 배지 탭 → 1~6 스텝 번호 선택 스트립 */
+  let recipeStepPick = null;
+
+  function buildRecipeStepPicker(key, s) {
+    const pick = rcEl("div", "rp-steppick");
+    pick.setAttribute("role", "group");
+    pick.setAttribute("aria-label", "스텝 번호 선택");
+    pick.setAttribute("data-noswipe", "");
+    for (let n = 1; n <= 6; n++) {
+      const b = rcEl("button", "rp-spick" + (n === s.step ? " on" : ""), String(n));
+      b.type = "button";
+      b.dataset.stepNum = String(n);
+      b.setAttribute("aria-pressed", n === s.step ? "true" : "false");
+      b.addEventListener("click", () => {
+        recipeStepPick = null;
+        if (s.step === n) { renderRecipe(); return; }
+        pushUndo();
+        s.step = n;
+        recipeNormalize(key);
+        recipePersist(key);
+        renderRecipe();
+        updateJson(true);
+        const cnt = recipeData[key].filter(x => x.step === n).length;
+        showToast(cnt > 1 ? "스텝 " + n + "에 동시로 묶었어요" : "스텝 " + n + "로 옮겼어요");
       });
-      recipeDrag.moved = true;
-    });
-    function endDrag() {
-      if (!recipeDrag || recipeDrag.li !== li) return;
-      const d = recipeDrag;
-      recipeDrag = null;
-      li.classList.remove("dragging");
-      try {
-        if (handle.releasePointerCapture && d.pid !== undefined) handle.releasePointerCapture(d.pid);
-      } catch (err) {}
-      if (!d.moved) return;
-      const order = Array.prototype.map.call(d.listEl.children, c => c.dataset.stepId);
-      const map = {};
-      recipeData[key].forEach(s => { map[s.id] = s; });
-      const next = [];
-      order.forEach(id => { if (map[id]) next.push(map[id]); });
-      if (next.length === recipeData[key].length) { pushUndo(); recipeData[key] = next; }
-      recipePersist(key);
-      updateJson(true);
-      showToast("순서를 바꿨어요");
+      pick.appendChild(b);
     }
-    handle.addEventListener("pointerup", endDrag);
-    handle.addEventListener("pointercancel", endDrag);
-    handle.addEventListener("contextmenu", (e) => { if (e && e.preventDefault) e.preventDefault(); });
+    return pick;
   }
 
   function jumpToDamperTab(mode) {
-    if (mode && DMODES.indexOf(mode) >= 0) {
-      dmode = mode;
+    const target = RECIPE_JUMP_OF[mode] || mode;
+    if (target && DMODES.indexOf(target) >= 0) {
+      dmode = target;
       lsSet("sb_cur_dmode", dmode);
     }
     setTab("dc");
-    showToast(modeLabel(mode || dmode) + " 댐퍼 설정으로 이동했어요");
+    const named = (target && MODE_META[target]) ? target : dmode;
+    showToast(modeLabel(named) + " 댐퍼 설정으로 이동했어요");
   }
 
   function recipeDamperNote() {
@@ -3525,21 +3558,30 @@
   }
 
   function recipeStepEl(key, idx, s) {
+    const pickOpen = !!(recipeStepPick && recipeStepPick.key === key && recipeStepPick.id === s.id);
     const li = rcEl("li", "rp-step" + (s.custom ? " custom" : ""));
     li.dataset.stepId = s.id;
     li.dataset.rkey = key;
     li.dataset.idx = String(idx);
+    li.dataset.step = String(s.step);
 
     const top = rcEl("div", "rp-top");
-    const handle = rcEl("span", "rp-handle", "≡");
-    handle.setAttribute("data-noswipe", "");
-    handle.setAttribute("aria-label", "끌어서 순서 변경");
-    top.appendChild(handle);
-    top.appendChild(rcEl("span", "rp-num", String(idx + 1)));
+    const stepBtn = rcEl("button", "rp-stepbtn" + (pickOpen ? " open" : ""), String(s.step));
+    stepBtn.type = "button";
+    stepBtn.setAttribute("data-noswipe", "");
+    stepBtn.setAttribute("aria-label", "스텝 " + s.step + ", 스텝 번호 바꾸기");
+    stepBtn.setAttribute("aria-expanded", pickOpen ? "true" : "false");
+    stepBtn.addEventListener("click", () => {
+      if (pickOpen) recipeStepPick = null;
+      else recipeStepPick = { key: key, id: s.id };
+      renderRecipe();
+    });
+    top.appendChild(stepBtn);
 
     const titleText = recipeDisplayTitle(s.title);
     const ref = recipeStepRef(s);
     const rmode = RECIPE_MODE_OF[key] || "";
+    const jumpMode = RECIPE_JUMP_OF[key] || rmode;
     let grp = null;
 
     if (s.kind === "fan") {
@@ -3570,7 +3612,7 @@
       grp = rcEl("button", "rp-dbadge " + curCls);
       grp.type = "button";
       grp.dataset.dpos = String(POS_NAMES.indexOf(cur));
-      grp.dataset.jumpMode = rmode;
+      grp.dataset.jumpMode = jumpMode;
       grp.setAttribute("aria-label", titleText + " 위치 " + cur + ", 댐퍼 설정에서 변경");
       grp.title = "댐퍼 설정에서 변경";
       const dot = rcEl("span", "rp-dbadge-dot");
@@ -3580,7 +3622,7 @@
       const go = rcEl("span", "rp-dbadge-go", "›");
       go.setAttribute("aria-hidden", "true");
       grp.appendChild(go);
-      grp.addEventListener("click", () => jumpToDamperTab(rmode));
+      grp.addEventListener("click", () => jumpToDamperTab(jumpMode));
     } else {
       /* 사용자 추가 단계: 열림 | 닫힘 | 전열 | 바이패스 */
       grp = rcEl("div", "rp-fanbtns four");
@@ -3626,6 +3668,7 @@
       });
       top.appendChild(del);
       li.appendChild(top);
+      if (pickOpen) li.appendChild(buildRecipeStepPicker(key, s));
       const bot = rcEl("div", "rp-bot");
       bot.appendChild(grp);
       li.appendChild(bot);
@@ -3635,17 +3678,33 @@
       top.appendChild(tt);
       top.appendChild(grp);
       li.appendChild(top);
+      if (pickOpen) li.appendChild(buildRecipeStepPicker(key, s));
     }
 
-    attachRecipeDrag(handle, li, key);
     return li;
   }
 
   function recipeListBlock(key) {
     const wrap = rcEl("div");
-    const ol = rcEl("ol", "rp-list");
-    recipeData[key].forEach((s, i) => ol.appendChild(recipeStepEl(key, i, s)));
-    wrap.appendChild(ol);
+    const groups = {};
+    const order = [];
+    recipeOrdered(key).forEach(s => {
+      if (!groups[s.step]) { groups[s.step] = []; order.push(s.step); }
+      groups[s.step].push(s);
+    });
+    order.sort((a, b) => a - b);
+    order.forEach(st => {
+      const items = groups[st];
+      const g = rcEl("div", "rp-sgrp");
+      g.dataset.step = String(st);
+      const gh = rcEl("div", "rp-sgrp-head");
+      gh.appendChild(rcEl("span", "rp-sgrp-t", "스텝 " + st + (items.length > 1 ? " (동시)" : "")));
+      g.appendChild(gh);
+      const ol = rcEl("ol", "rp-list");
+      items.forEach(s => ol.appendChild(recipeStepEl(key, recipeData[key].indexOf(s), s)));
+      g.appendChild(ol);
+      wrap.appendChild(g);
+    });
     const add = rcEl("button", "rp-add", "+ 단계 추가");
     add.type = "button";
     add.setAttribute("data-rkey", key);
@@ -3764,6 +3823,7 @@
   }
   function recipeResetAll() {
     pushUndo();
+    recipeStepPick = null;
     RECIPE_STEP_KEYS.forEach(k => lsDel(RECIPE_STORE[k]));
     RECIPE_NUM_KEYS.forEach(k => lsDel(k));
     recipeReload();
@@ -3860,6 +3920,7 @@
   $$("#recipeModePills .mchip").forEach(b => {
     b.addEventListener("click", () => {
       recipeMode = b.dataset.rmode;
+      recipeStepPick = null;
       ssSet("sb_recipe_tab", recipeMode);
       renderRecipe();
     });
