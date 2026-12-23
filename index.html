@@ -720,6 +720,23 @@
     z-index: 70;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ===== 푸른 광원 / 빛번짐 (문자 아래 은은한 블루 LED 글로우, 모양은 그대로) ===== */
+  .brand-title { text-shadow: 0 0 6px rgba(56, 189, 248, .30), 0 1px 9px rgba(56, 189, 248, .34), 0 3px 16px -2px rgba(56, 189, 248, .46); }
+  .tab.active span { text-shadow: 0 1px 3px rgba(56, 189, 248, .55), 0 2px 9px rgba(56, 189, 248, .50), 0 4px 14px -2px rgba(56, 189, 248, .38); }
+  .card-title { text-shadow: 0 0 5px rgba(56, 189, 248, .24), 0 1px 8px rgba(56, 189, 248, .32), 0 3px 14px -2px rgba(56, 189, 248, .36); }
+  .adv-sum > span, .dev-sec-t, .rp-grp-t { text-shadow: 0 1px 7px rgba(56, 189, 248, .26), 0 3px 12px -2px rgba(56, 189, 248, .30); }
+
+  /* ===== 데이터 설정 댐퍼 위치 배지 (댐퍼 설정 탭 읽기 전용 표시) ===== */
+  .rp-dbadge { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; margin-left: auto; min-height: 40px; min-width: 64px; padding: 0 10px; border-radius: 10px; border: 1.5px solid var(--line-2); background: #0E0E10; font-family: inherit; font-size: 12.5px; font-weight: 800; color: #8E8E97; white-space: nowrap; cursor: pointer; transition: transform .08s ease, border-color .15s ease, background .15s ease, color .15s ease, box-shadow .15s ease; }
+  .rp-dbadge-dot { flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 6px currentColor; }
+  .rp-dbadge-go { margin-left: -1px; font-size: 14px; font-weight: 800; line-height: 1; opacity: .6; }
+  .rp-dbadge:active { transform: scale(.96); }
+  .rp-dbadge.open { border-color: rgba(var(--led-green-rgb), .75); background: rgba(var(--led-green-rgb), .14); color: var(--led-green); box-shadow: 0 0 9px rgba(var(--led-green-rgb), .18); }
+  .rp-dbadge.closed { border-color: rgba(var(--led-red-rgb), .7); background: rgba(var(--led-red-rgb), .14); color: var(--led-red); box-shadow: 0 0 9px rgba(var(--led-red-rgb), .18); }
+  .rp-dbadge.bypass { border-color: rgba(var(--led-blue-rgb), .75); background: rgba(var(--led-blue-rgb), .14); color: var(--led-blue); box-shadow: 0 0 9px rgba(var(--led-blue-rgb), .18); }
+  .rp-note { display: flex; align-items: center; gap: 5px; margin: 6px 2px 0; font-size: 11px; font-weight: 600; color: var(--dim); line-height: 1.4; }
+  .rp-note::before { content: ""; flex-shrink: 0; width: 4px; height: 4px; border-radius: 50%; background: rgba(var(--led-blue-rgb), .9); box-shadow: 0 0 5px rgba(var(--led-blue-rgb), .85); }
 </style>
 </head>
 <body>
@@ -3483,6 +3500,19 @@
     handle.addEventListener("contextmenu", (e) => { if (e && e.preventDefault) e.preventDefault(); });
   }
 
+  function jumpToDamperTab(mode) {
+    if (mode && DMODES.indexOf(mode) >= 0) {
+      dmode = mode;
+      lsSet("sb_cur_dmode", dmode);
+    }
+    setTab("dc");
+    showToast(modeLabel(mode || dmode) + " 댐퍼 설정으로 이동했어요");
+  }
+
+  function recipeDamperNote() {
+    return rcEl("div", "rp-note", "댐퍼 위치는 댐퍼 설정 탭에서 변경");
+  }
+
   function recipePosBtn(label, cls, active, onTap) {
     const b = rcEl("button", "rp-fanbtn" + (active ? " " + cls : ""));
     b.type = "button";
@@ -3534,23 +3564,23 @@
         grp.appendChild(fb);
       });
     } else if (ref && rmode) {
-      /* 댐퍼 단계: 댐퍼 설정과 같은 sb_dpos_* / sb_acpos_* 값을 읽고 쓴다 (닫힘 | 열림 | 바이패스 분할 버튼) */
+      /* 댐퍼 단계: 댐퍼 설정(sb_dpos_* / sb_acpos_*)의 현재 위치를 읽기 전용 배지로 표시. 탭하면 해당 모드로 댐퍼 설정 탭 이동 */
       const cur = refPosName(ref, rmode);
-      const opts = refOpts(ref);
-      grp = rcEl("div", "rp-fanbtns" + (opts.length === 3 ? " three" : ""));
-      grp.setAttribute("role", "group");
-      grp.setAttribute("aria-label", titleText + " 위치");
-      opts.forEach(label => {
-        const cls = label === "닫힘" ? "on-closed" : (label === "열림" ? "on-open" : "on-bypass");
-        grp.appendChild(recipePosBtn(label, cls, cur === label, () => {
-          if (refPosName(ref, rmode) === label) return;
-          pushUndo();
-          refSetPos(ref, rmode, label);
-          renderDm();
-          renderRecipe();
-          updateJson(true);
-        }));
-      });
+      const curCls = cur === "열림" ? "open" : (cur === "닫힘" ? "closed" : "bypass");
+      grp = rcEl("button", "rp-dbadge " + curCls);
+      grp.type = "button";
+      grp.dataset.dpos = String(POS_NAMES.indexOf(cur));
+      grp.dataset.jumpMode = rmode;
+      grp.setAttribute("aria-label", titleText + " 위치 " + cur + ", 댐퍼 설정에서 변경");
+      grp.title = "댐퍼 설정에서 변경";
+      const dot = rcEl("span", "rp-dbadge-dot");
+      dot.setAttribute("aria-hidden", "true");
+      grp.appendChild(dot);
+      grp.appendChild(rcEl("span", "rp-dbadge-t", cur));
+      const go = rcEl("span", "rp-dbadge-go", "›");
+      go.setAttribute("aria-hidden", "true");
+      grp.appendChild(go);
+      grp.addEventListener("click", () => jumpToDamperTab(rmode));
     } else {
       /* 사용자 추가 단계: 열림 | 닫힘 | 전열 | 바이패스 */
       grp = rcEl("div", "rp-fanbtns four");
@@ -3659,6 +3689,7 @@
         () => recipeAdjust("sb_recipe_run", 30, 10, 120, 5, 1, "운전 중 건조", "분", false)));
       body.appendChild(times);
       body.appendChild(recipeListBlock("dry"));
+      body.appendChild(recipeDamperNote());
       return;
     }
 
@@ -3689,6 +3720,7 @@
       g2.appendChild(h2);
       g2.appendChild(recipeListBlock("cond2"));
       body.appendChild(g2);
+      body.appendChild(recipeDamperNote());
       return;
     }
 
