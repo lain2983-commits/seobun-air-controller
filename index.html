@@ -3202,7 +3202,10 @@
       { id: "dry_ea3", title: "③ EA측 DC댐퍼 (구 SAD)", value: "열림", kind: "damper" },
       { id: "dry_oa4", title: "④ OA측 DC댐퍼 (구 EAD)", value: "닫힘", kind: "damper" },
       { id: "dry_ea", title: "배기(EA) 댐퍼", value: "닫힘", kind: "damper" },
-      { id: "dry_eaf", title: "배기(EA)", value: "운전", kind: "fan" }
+      { id: "dry_eaf", title: "배기(EA)", value: "운전", kind: "fan" },
+      { id: "dry_dc1", title: "DC 1 댐퍼", value: "닫힘", kind: "damper" },
+      { id: "dry_dc2", title: "DC 2 댐퍼", value: "닫힘", kind: "damper" },
+      { id: "dry_dc6", title: "DC 6 댐퍼", value: "닫힘", kind: "damper" }
     ],
     cond1: [
       { id: "c1_sa", title: "급기(SA)", value: "정지", kind: "fan" },
@@ -3211,7 +3214,10 @@
       { id: "c1_ea3", title: "③ EA측 DC댐퍼 (구 SAD)", value: "닫힘", kind: "damper" },
       { id: "c1_oa4", title: "④ OA측 DC댐퍼 (구 EAD)", value: "닫힘", kind: "damper" },
       { id: "c1_ea", title: "배기(EA) 댐퍼", value: "열림", kind: "damper" },
-      { id: "c1_bp", title: "바이패스 댐퍼", value: "전열", kind: "damper" }
+      { id: "c1_bp", title: "바이패스 댐퍼", value: "전열", kind: "damper" },
+      { id: "c1_dc1", title: "DC 1 댐퍼", value: "닫힘", kind: "damper" },
+      { id: "c1_dc2", title: "DC 2 댐퍼", value: "닫힘", kind: "damper" },
+      { id: "c1_dc6", title: "DC 6 댐퍼", value: "닫힘", kind: "damper" }
     ],
     cond2: [
       { id: "c2_sa", title: "급기(SA)", value: "운전", kind: "fan" },
@@ -3220,7 +3226,10 @@
       { id: "c2_ea3", title: "③ EA측 DC댐퍼 (구 SAD)", value: "닫힘", kind: "damper" },
       { id: "c2_oa4", title: "④ OA측 DC댐퍼 (구 EAD)", value: "열림", kind: "damper" },
       { id: "c2_ea", title: "배기(EA) 댐퍼", value: "열림", kind: "damper" },
-      { id: "c2_bp", title: "바이패스 댐퍼", value: "전열", kind: "damper" }
+      { id: "c2_bp", title: "바이패스 댐퍼", value: "전열", kind: "damper" },
+      { id: "c2_dc1", title: "DC 1 댐퍼", value: "닫힘", kind: "damper" },
+      { id: "c2_dc2", title: "DC 2 댐퍼", value: "닫힘", kind: "damper" },
+      { id: "c2_dc6", title: "DC 6 댐퍼", value: "닫힘", kind: "damper" }
     ]
   };
   const RECIPE_TITLE_ALIAS = { "급기팬 (SA FAN)": "급기(SA)", "배기팬 (EA FAN)": "배기(EA)" };
@@ -3234,7 +3243,10 @@
     "외기(OA) 댐퍼": ["ac", 1],
     "③ EA측 DC댐퍼 (구 SAD)": ["dc", 2],
     "④ OA측 DC댐퍼 (구 EAD)": ["dc", 3],
-    "배기(EA) 댐퍼": ["ac", 0]
+    "배기(EA) 댐퍼": ["ac", 0],
+    "DC 1 댐퍼": ["dc", 0],
+    "DC 2 댐퍼": ["dc", 1],
+    "DC 6 댐퍼": ["dc", 5]
   };
   const RECIPE_NUM_KEYS = ["sb_recipe_base", "sb_recipe_run", "sb_recipe_cond_humi", "sb_recipe_cond_hold", "sb_recipe_ai_humi", "sb_recipe_ai_dew", "sb_recipe_ai_min", "sb_recipe_ai_max"];
   let recipeMode = ssGet("sb_recipe_tab") || "dry";
@@ -3242,6 +3254,20 @@
 
   function recipeDefaults(key) {
     return RECIPE_DEF[key].map((s, i) => ({ id: s.id, title: s.title, value: s.value, kind: s.kind, custom: false, step: i + 1 }));
+  }
+  /* 저장된 레시피에 빠진 기본 하드웨어 채널(DC 1/2/6 등)을 다음 스텝에 동시로 보완 (메모리 전용, 로드 시 저장 안 함) */
+  function recipeEnsureChannels(key, arr) {
+    const out = arr.slice();
+    const have = {};
+    out.forEach(s => { if (s && !s.custom && s.title) have[s.title] = true; });
+    const missing = (RECIPE_DEF[key] || []).filter(d => !have[d.title]);
+    if (!missing.length) return out;
+    let mx = 0;
+    out.forEach(s => { if (s && s.step > mx) mx = s.step; });
+    missing.forEach(d => {
+      out.push({ id: d.id, title: d.title, value: d.value, kind: d.kind, custom: false, step: mx + 1 });
+    });
+    return out;
   }
   function recipeDefaultTitles() {
     const out = [];
@@ -3329,7 +3355,7 @@
               step: recipeParseStep(it.step != null ? it.step : it["스텝"], out.length + 1)
             });
           });
-          if (out.length) return out;
+          if (out.length) return recipeEnsureChannels(key, out);
         }
       } catch (e) {}
     }
@@ -3409,7 +3435,7 @@
       out.push({ id: "imp_" + key + "_" + i, title: title, value: finalValue, kind: kind, custom: defTitles.indexOf(title) < 0, step: recipeParseStep(it["스텝"] != null ? it["스텝"] : it.step, out.length + 1) });
     });
     if (!out.length) return false;
-    recipeData[key] = out;
+    recipeData[key] = recipeEnsureChannels(key, out);
     recipeNormalize(key);
     const mode = RECIPE_MODE_OF[key];
     if (mode) {
