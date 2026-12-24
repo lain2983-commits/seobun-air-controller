@@ -740,29 +740,6 @@
   .sheet-row .sr-group { font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; }
 
   #panel-vsp > .card:first-child, #panel-dc > .card:first-child { margin-top: 12px; }
-  .toast {
-    position: fixed;
-    left: 50%;
-    bottom: calc(84px + env(safe-area-inset-bottom));
-    transform: translateX(-50%) translateY(10px);
-    max-width: 86vw;
-    padding: 10px 16px;
-    border-radius: 14px;
-    background: rgba(24, 24, 28, .96);
-    border: 1px solid rgba(255, 255, 255, .14);
-    color: #F4F4F5;
-    font-size: 13px;
-    font-weight: 700;
-    line-height: 1.35;
-    text-align: center;
-    box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .9);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .18s ease, transform .18s ease;
-    z-index: 70;
-  }
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
   /* ===== 푸른 광원 / 빛번짐 (문자 아래 은은한 블루 LED 글로우, 모양은 그대로) ===== */
   .brand-title { text-shadow: 0 0 6px rgba(56, 189, 248, .30), 0 1px 9px rgba(56, 189, 248, .34), 0 3px 16px -2px rgba(56, 189, 248, .46); }
   .tab.active span { text-shadow: 0 1px 3px rgba(56, 189, 248, .55), 0 2px 9px rgba(56, 189, 248, .50), 0 4px 14px -2px rgba(56, 189, 248, .38); }
@@ -1117,8 +1094,6 @@
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
-
 <script>
 //__SCRIPT__
 </script>
@@ -1136,28 +1111,6 @@
   function lsDel(k) { try { window.localStorage.removeItem(k); } catch (e) {} }
   function ssGet(k) { try { return window.sessionStorage.getItem(k); } catch (e) { return null; } }
   function ssSet(k, v) { try { window.sessionStorage.setItem(k, v); } catch (e) {} }
-
-  function showToast(msg) {
-    const t = document.getElementById("toast");
-    if (!t) return;
-    clearTimeout(showToast._tm);
-    clearTimeout(showToast._tm2);
-    t.textContent = msg;
-    t.classList.add("show");
-    showToast._tm = setTimeout(() => {
-      t.classList.remove("show");
-      showToast._tm2 = setTimeout(() => { if (!t.classList.contains("show")) t.textContent = ""; }, 220);
-    }, 1700);
-  }
-
-  function clearToast() {
-    const t = document.getElementById("toast");
-    if (!t) return;
-    clearTimeout(showToast._tm);
-    clearTimeout(showToast._tm2);
-    t.classList.remove("show");
-    t.textContent = "";
-  }
 
   function svgUse(id) {
     const sv = document.createElementNS(SVG_NS, "svg");
@@ -1562,8 +1515,7 @@
       bindPress(b, {
         click: () => {
           if (editMode) { openEdit(it.id); return; }
-          if (it.id === "check") showToast("점검 알람 전용");
-          else if (it.id === "filter") filterTileTap();
+          if (it.id === "filter") filterTileTap();
           else if (MODE_GROUP.indexOf(it.id) >= 0) toggleMode(it.id);
           else toggleFn(it.id);
         },
@@ -1773,8 +1725,6 @@
   /* ============================================================
      ROOM CONTROLLER — ACTIONS
      ============================================================ */
-  function lockToast() { showToast("잠금 중이에요"); }
-
   function syncMode(mode) {
     let changed = false;
     if (DMODES.indexOf(mode) >= 0 && dmode !== mode) {
@@ -1801,8 +1751,8 @@
   const MODE_SYNC_NAME = { auto: "자동", preheat: "전열", bypass: "바이패스", clean: "청정", sleep: "취침", ai: "AI모드", condense: "결로모드", dry: "건조모드" };
   function toggleMode(id) {
     if (MODE_GROUP.indexOf(id) < 0) return;
-    if (S.lock) return lockToast();
-    if (!S.power) return showToast("운전 중일 때 선택할 수 있어요");
+    if (S.lock) return;
+    if (!S.power) return;
     pushUndo();
     if (modeIsOn(id)) {
       modeSet(id, false);
@@ -1819,8 +1769,8 @@
   function toggleFn(id) {
     if (id === "check" || id === "filter") return;  /* 알람 전용: 데이터설정에서 제어 */
     if (MODE_GROUP.indexOf(id) >= 0) return toggleMode(id);
-    if (S.lock) return lockToast();
-    if (!S.power) return showToast("운전 중일 때 선택할 수 있어요");
+    if (S.lock) return;
+    if (!S.power) return;
     pushUndo();
     S.fn[id] = !S.fn[id];
     lsSet("sb_rc_fn_" + id, S.fn[id] ? "1" : "0");
@@ -1831,71 +1781,57 @@
 
   /* 스마트 필터 타일: 알람이 꺼져 있으면 읽기 전용, 깜빡임(알람) 중이면 교체 완료로 해제 */
   function filterTileTap() {
-    if (!S.fn.filter) {
-      showToast("필터 알람 전용");
-      return;
-    }
-    if (S.lock) return lockToast();
+    if (!S.fn.filter) return;
+    if (S.lock) return;
     pushUndo();
     S.fn.filter = false;
     lsSet("sb_rc_fn_filter", "0");
-    showToast("필터 교체 완료");
     renderAll();
     updateJson();
   }
 
   function togglePower() {
-    if (S.lock) return lockToast();
+    if (S.lock) return;
     S.power = !S.power;
     lsSet("sb_rc_power", S.power ? "1" : "0");
     /* 필터 막힘 정도는 운전 정지 시 자동 초기화 */
     const sat = lsGet("sb_dev_cfilter_sat");
     if (!S.power && sat !== null && sat !== "0") lsSet("sb_dev_cfilter_sat", "0");
-    showToast(S.power ? "운전 시작" : "정지");
     renderAll();
     renderDeviceDetail();
   }
 
   function stepFan(dir) {
-    if (S.lock) return lockToast();
-    if (!S.power) return showToast("운전 중일 때 조절할 수 있어요");
+    if (S.lock) return;
+    if (!S.power) return;
     const before = S.fan;
     S.fan = Math.min(4, Math.max(1, S.fan + dir));
-    if (S.fan === before) {
-      showToast(dir > 0 ? "이미 최대 풍량이에요" : "이미 최소 풍량이에요");
-      return;
-    }
+    if (S.fan === before) return;
     lsSet("sb_rc_fan", String(S.fan));
     if (S.auto) {
       S.auto = false;
       lsSet("sb_rc_auto", "0");
-      showToast("수동모드로 전환, 풍량 " + FAN_NAMES[S.fan - 1]);
-    } else {
-      showToast("풍량 " + FAN_NAMES[S.fan - 1]);
     }
     renderAll();
     updateJson();
   }
 
   function cycleTimer(which) {
-    if (S.lock) return lockToast();
+    if (S.lock) return;
     const cur = which === "off" ? S.tOff : S.tOn;
     let i = TIMER_STEPS.indexOf(cur);
     if (i < 0) i = 0;
     const nv = TIMER_STEPS[(i + 1) % TIMER_STEPS.length];
     if (which === "off") { S.tOff = nv; lsSet("sb_rc_toff", String(nv)); }
     else { S.tOn = nv; lsSet("sb_rc_ton", String(nv)); }
-    const nm = which === "off" ? "꺼짐 예약" : "켜짐 예약";
-    showToast(nv === 0 ? nm + " 해제" : nm + " " + nv + "H 설정");
     renderAll();
   }
 
   function toggleFilterAlarm() {
-    if (S.lock) return lockToast();
+    if (S.lock) return;
     pushUndo();
     S.fn.filter = !S.fn.filter;
     lsSet("sb_rc_fn_filter", S.fn.filter ? "1" : "0");
-    showToast(S.fn.filter ? "필터 알람 점등" : "필터 알람 해제");
     renderAll();
     updateJson();
   }
@@ -1903,7 +1839,6 @@
   function toggleLock() {
     S.lock = !S.lock;
     lsSet("sb_rc_lock", S.lock ? "1" : "0");
-    showToast(S.lock ? "잠금 설정, 버튼이 잠겨요" : "잠금 해제");
     renderAll();
   }
 
@@ -1912,16 +1847,15 @@
     if (id === "toff") return cycleTimer("off");
     if (id === "ton") return cycleTimer("on");
     if (id === "link") return;
-    if (id === "aux") return showToast("살균, 히터가 켜지면 점등해요");
+    if (id === "aux") return;
     if (id === "exhaust" || id === "supply") {
-      if (S.lock) return lockToast();
-      if (!S.power) return showToast("운전 중일 때 선택할 수 있어요");
+      if (S.lock) return;
+      if (!S.power) return;
       const side = id === "supply" ? "sa" : "ea";
       const mode = rcFanMode();
       pushUndo();
       const on = !getFan(mode, side);
       setFan(mode, side, on);
-      showToast(lbl(id) + " FAN " + (on ? "운전" : "정지"));
       renderAll();
       updateJson();
     }
@@ -1995,11 +1929,9 @@
       b.appendChild(nm);
       b.appendChild(gr);
       b.addEventListener("click", () => {
-        const back = lbl(id);
         lsDel("sb_hid_" + id);
         renderAll();
         updateJson();
-        showToast("'" + back + "' 되살렸어요");
         if (hiddenIds().length) openHiddenList(); else closeSheet();
       });
       sheetList.appendChild(b);
@@ -2033,7 +1965,6 @@
     closeSheet();
     renderAll();
     updateJson();
-    showToast(hid ? "숨김 처리했어요" : "라벨을 저장했어요");
   }
 
   function resetEdit() {
@@ -2043,7 +1974,6 @@
     closeSheet();
     renderAll();
     updateJson();
-    showToast("기본 이름으로 돌렸어요");
   }
 
   document.getElementById("sheetSave").addEventListener("click", saveEdit);
@@ -2066,16 +1996,13 @@
   editBtn.addEventListener("click", () => {
     if (editMode) {
       setEditMode(false);
-      showToast("편집을 끝냈어요");
       return;
     }
     setEditMode(true);
     setTab("rc");
-    showToast("수정할 이름을 탭하세요");
   });
   document.getElementById("editDoneBtn").addEventListener("click", () => {
     setEditMode(false);
-    showToast("편집을 끝냈어요");
   });
 
   /* ============================================================
@@ -2188,7 +2115,6 @@
         if (after !== before) {
           pushUndo();
           if (kind === "dc") setDcName(idx, v); else setAcName(idx, v);
-          showToast((kind === "dc" ? getDcName(idx) : getAcName(idx)) + " 이름 저장");
         }
       }
       renderDm();
@@ -2248,7 +2174,6 @@
         renderDm();
         renderRecipe();
         updateJson();
-        showToast(getDcName(i) + " " + next + "스텝");
       });
       top.appendChild(stepBtn);
       card.appendChild(top);
@@ -2388,14 +2313,12 @@
     if (on === null) return;
     renderAll();
     updateJson();
-    showToast("급기 FAN " + (on ? "운전" : "정지"));
   });
   if (dmFanEA) dmFanEA.addEventListener("click", () => {
     const on = flipFan(dmode, "ea");
     if (on === null) return;
     renderAll();
     updateJson();
-    showToast("배기 FAN " + (on ? "운전" : "정지"));
   });
   SET_FAN_BTNS.forEach(def => {
     [[def[0], true], [def[1], false]].forEach(pair => {
@@ -2406,7 +2329,6 @@
         if (on === null) return;
         renderAll();
         updateJson();
-        showToast((def[2] === "sa" ? "급기" : "배기") + " FAN " + (on ? "운전" : "정지"));
       });
     });
   });
@@ -2431,13 +2353,11 @@
   }
 
   function btDisconnected() {
-    const had = BT.connected;
     BT.connected = false;
     BT.server = null;
     BT.characteristic = null;
     renderAll();
     renderBt();
-    if (had) showToast("블루투스 연결이 끊어졌어요, 블루투스 표시가 꺼졌어요");
   }
 
   function findWritableCharacteristic(server) {
@@ -2479,18 +2399,12 @@
         BT.busy = false;
         renderAll();
         renderBt();
-        showToast(BT.name + " 연결됨, 블루투스 표시가 켜졌어요");
       })
-      .catch(err => {
+      .catch(() => {
         BT.busy = false;
         BT.connected = false;
         renderAll();
         renderBt();
-        const nm = err && err.name;
-        if (nm === "NotFoundError") showToast("고른 기기가 없어요, 다시 눌러 기기를 선택해 주세요");
-        else if (nm === "SecurityError") showToast("블루투스를 쓰려면 권한 허용이 필요해요");
-        else if (nm === "NotSupportedError") showToast("이 화면에서는 블루투스를 열 수 없어요");
-        else showToast("블루투스 연결에 실패했어요, 기기 전원과 거리를 확인해 주세요");
       });
   }
 
@@ -2504,7 +2418,6 @@
   btBtn.addEventListener("click", () => {
     if (BT.busy) return;
     if (!BT.supported) {
-      showToast("이 화면에서는 블루투스를 열 수 없어요, 안드로이드 크롬에서 연결돼요");
       return;
     }
     if (BT.connected) btDisconnect();
@@ -2661,14 +2574,12 @@
     pushUndo();
     cfilterMeasuring = true;
     renderDeviceDetail();
-    showToast("기준값 설정 시작 (종료 시 팬 가동 후 자동 완료)");
     clearTimeout(cfilterCalTm);
     cfilterCalTm = setTimeout(() => {
       cfilterMeasuring = false;
       lsSet("sb_dev_cfilter_cal", "1");
       renderDeviceDetail();
       updateJson();
-      showToast("기준값 설정 완료, 필터 기준값이 저장됐어요");
     }, CFILTER_CAL_MS);
   }
   function getHeaterTime() { return devInt("sb_dev_heater_time", 0, 0, 10, 1); }
@@ -2690,17 +2601,15 @@
     lsSet(key, val);
     renderDeviceDetail();
     updateJson();
-    showToast(msg);
   }
   function devAdjust(key, getter, min, max, step, delta, label, fmt) {
     const cur = getter();
     const nv = Math.min(max, Math.max(min, cur + delta * step));
-    if (nv === cur) { showToast(label + " " + fmt(cur)); return; }
+    if (nv === cur) return;
     pushUndo();
     lsSet(key, String(nv));
     renderDeviceDetail();
     updateJson();
-    showToast(label + " " + fmt(nv));
   }
   function devStepper(row, idPrefix, onMinus, onPlus) {
     const m = dvEl("button", "dev-step", "−");
@@ -2744,7 +2653,7 @@
     bOn.type = "button";
     bOn.id = "devFl2On";
     bOn.addEventListener("click", () => {
-      if (!getCfilterCal()) { showToast("기준값 설정을 먼저 실행해 주세요"); return; }
+      if (!getCfilterCal()) return;
       devSetToggle("sb_dev_cfilter_on", "1", "막힘 감지 켜짐");
     });
     const bOff = dvEl("button", "", "꺼짐");
@@ -3093,7 +3002,6 @@
     const p = parseJsonText(jsonBox.value);
     if (!p.ok) {
       setJsonMsg(p.msg, "err");
-      showToast(p.msg);
       return;
     }
     pushUndo();
@@ -3105,17 +3013,14 @@
     jsonBox.value = JSON.stringify(buildConfig(), null, 2);
     if (n > 0) {
       setJsonMsg("수정한 내용을 적용했어요, 화면과 저장값에 반영됐어요", "ok");
-      showToast("수정한 내용을 적용했어요");
     } else {
       setJsonMsg("적용할 항목을 찾지 못했어요, 키 이름을 확인해 주세요", "warn");
-      showToast("적용할 항목을 찾지 못했어요");
     }
   });
 
   document.getElementById("jsonUndo").addEventListener("click", () => {
     if (!undoStack.length) {
       setJsonMsg("되돌릴 내용이 없어요", "warn");
-      showToast("되돌릴 내용이 없어요");
       return;
     }
     const snap = undoStack.pop();
@@ -3123,7 +3028,6 @@
     try { obj = JSON.parse(snap); } catch (e) { obj = null; }
     if (!obj) {
       setJsonMsg("되돌릴 내용을 읽지 못했어요", "err");
-      showToast("되돌릴 내용을 읽지 못했어요");
       return;
     }
     applyConfig(obj);
@@ -3133,7 +3037,6 @@
     renderAdmin();
     jsonBox.value = JSON.stringify(buildConfig(), null, 2);
     setJsonMsg("이전 상태로 되돌렸어요", "ok");
-    showToast("이전 상태로 되돌렸어요");
   });
 
   document.getElementById("jsonRevert").addEventListener("click", () => {
@@ -3141,51 +3044,35 @@
     setJsonDirty(false);
     jsonBox.value = JSON.stringify(buildConfig(), null, 2);
     setJsonMsg("현재 설정으로 되돌렸어요", "ok");
-    showToast("현재 설정으로 되돌렸어요");
   });
 
   document.getElementById("jsonSend").addEventListener("click", () => {
-    if (!BT.connected) {
-      showToast("블루투스 기기 연결 후 전송할 수 있어요, 지금은 복사로 전달해 주세요");
-      return;
-    }
-    if (!BT.characteristic) {
-      showToast("연결된 기기에서 전송 채널을 찾지 못했어요, 지금은 복사로 전달해 주세요");
-      return;
-    }
-    if (typeof TextEncoder === "undefined") {
-      showToast("이 화면에서는 전송 문자를 만들 수 없어요");
-      return;
-    }
+    if (!BT.connected) return;
+    if (!BT.characteristic) return;
+    if (typeof TextEncoder === "undefined") return;
     let payload;
     if (jsonDirty) {
       const p = parseJsonText(jsonBox.value);
-      if (!p.ok) { setJsonMsg(p.msg, "err"); showToast(p.msg); return; }
+      if (!p.ok) { setJsonMsg(p.msg, "err"); return; }
       payload = JSON.stringify(p.value, null, 2);
     } else {
       payload = JSON.stringify(buildConfig(), null, 2);
       jsonBox.value = payload;
     }
-    showToast("블루투스로 보내는 중…");
     btSendText(payload).then(() => {
       setJsonMsg("블루투스로 전송했어요, " + payload.length + "자", "ok");
-      showToast("블루투스로 전송했어요");
     }).catch(() => {
       setJsonMsg("전송하지 못했어요, 블루투스 연결을 확인해 주세요", "err");
-      showToast("전송하지 못했어요, 블루투스 연결을 확인해 주세요");
     });
   });
 
   document.getElementById("jsonCopy").addEventListener("click", () => {
-    let ok = false;
     try {
       jsonBox.focus();
       jsonBox.select();
       jsonBox.setSelectionRange(0, jsonBox.value.length);
-      ok = document.execCommand("copy");
-    } catch (e) { ok = false; }
-    if (ok) showToast(jsonDirty ? "고친 제어 데이터를 복사했어요" : "제어 데이터를 복사했어요");
-    else showToast("전체 선택했어요, 길게 눌러 복사하세요");
+      document.execCommand("copy");
+    } catch (e) {}
   });
 
   /* ============================================================
@@ -3505,13 +3392,11 @@
     if (nv < min) nv = min;
     if (nv > max) nv = max;
     if (isFloat) nv = Math.round(nv * 10) / 10;
-    const show = v => isFloat ? v.toFixed(1) : String(v);
-    if (nv === cur) { showToast((delta > 0 ? "최대 " : "최소 ") + show(cur) + unit); return; }
+    if (nv === cur) return;
     pushUndo();
     lsSet(key, String(nv));
     renderRecipe();
     updateJson(true);
-    showToast(label + " " + show(nv) + unit);
   }
   function stCard(label, valueText, isGreen, decFn, incFn) {
     const box = rcEl("div", "st-card");
@@ -3542,7 +3427,6 @@
     recipePersist(key);
     renderRecipe();
     updateJson(true);
-    showToast("단계를 추가했어요, 이름과 위치를 바꿔 보세요");
     const inp = findRecipeInput(document.getElementById("recipeBody"), id);
     if (inp) { try { inp.focus(); if (inp.select) inp.select(); } catch (e) {} }
   }
@@ -3578,8 +3462,6 @@
         recipePersist(key);
         renderRecipe();
         updateJson(true);
-        const cnt = recipeData[key].filter(x => x.step === n).length;
-        showToast(cnt > 1 ? "스텝 " + n + "에 동시로 묶었어요" : "스텝 " + n + "로 옮겼어요");
       });
       pick.appendChild(b);
     }
@@ -3593,8 +3475,6 @@
       lsSet("sb_cur_dmode", dmode);
     }
     setTab("dc");
-    const named = (target && MODE_META[target]) ? target : dmode;
-    showToast(modeLabel(named) + " 댐퍼 설정으로 이동했어요");
   }
 
   function recipeDamperNote() {
@@ -3704,7 +3584,6 @@
         recipePersist(key);
         renderRecipe();
         updateJson(true);
-        showToast("단계를 삭제했어요");
       });
       top.appendChild(del);
     } else {
@@ -3909,19 +3788,16 @@
   }
 
   function recipeSendBt() {
-    if (!BT.connected) { showToast("블루투스 기기 연결 후 전송할 수 있어요, 지금은 복사로 전달해 주세요"); return; }
-    if (!BT.characteristic) { showToast("연결된 기기에서 전송 채널을 찾지 못했어요, 지금은 복사로 전달해 주세요"); return; }
-    if (typeof TextEncoder === "undefined") { showToast("이 화면에서는 전송 문자를 만들 수 없어요"); return; }
+    if (!BT.connected) return;
+    if (!BT.characteristic) return;
+    if (typeof TextEncoder === "undefined") return;
     const payload = JSON.stringify(buildConfig(), null, 2);
     jsonBox.value = payload;
     setJsonDirty(false);
-    showToast("블루투스로 보내는 중…");
     btSendText(payload).then(() => {
       setJsonMsg("블루투스로 전송했어요, " + payload.length + "자", "ok");
-      showToast("블루투스로 전송했어요");
     }).catch(() => {
       setJsonMsg("전송하지 못했어요, 블루투스 연결을 확인해 주세요", "err");
-      showToast("전송하지 못했어요, 블루투스 연결을 확인해 주세요");
     });
   }
   function recipeResetAll() {
@@ -3932,7 +3808,6 @@
     recipeReload();
     renderRecipe();
     updateJson(true);
-    showToast("로직 레시피를 기본값으로 돌렸어요");
   }
 
   /* ============================================================
@@ -3957,22 +3832,20 @@
   function stepFilterLoad(d) {
     const cur = getFilterLoadPct();
     const nv = Math.min(100, Math.max(50, cur + d * 5));
-    if (nv === cur) { showToast("필터 부하 기준 " + cur + "%"); return; }
+    if (nv === cur) return;
     pushUndo();
     lsSet("sb_filter_load_pct", String(nv));
     renderFilterThresholds();
     updateJson();
-    showToast("필터 부하 기준 " + nv + "%");
   }
   function stepFilterHours(d) {
     const cur = getFilterHours();
     const nv = Math.min(9000, Math.max(1000, cur + d * 500));
-    if (nv === cur) { showToast("필터 시간 주기 " + cur + "h"); return; }
+    if (nv === cur) return;
     pushUndo();
     lsSet("sb_filter_hours", String(nv));
     renderFilterThresholds();
     updateJson();
-    showToast("필터 시간 주기 " + nv + "h");
   }
 
   function renderAlarmQuick() {
@@ -3995,11 +3868,10 @@
     renderFilterThresholds();
   }
   function toggleCheckAlarm() {
-    if (S.lock) return lockToast();
+    if (S.lock) return;
     pushUndo();
     S.fn.check = !S.fn.check;
     lsSet("sb_rc_fn_check", S.fn.check ? "1" : "0");
-    showToast(S.fn.check ? "점검 알람 켜짐, 점검 표시가 켜져요" : "점검 알람 해제");
     renderAll();
     updateJson();
   }
@@ -4049,7 +3921,6 @@
   function setTab(t) {
     if (TABS.indexOf(t) < 0) t = "rc";
     curTab = t;
-    clearToast();
     ssSet("sb_tab", curTab);
     $$(".panel").forEach(p => { p.hidden = p.dataset.panel !== curTab; });
     $$(".tab").forEach(b => {
