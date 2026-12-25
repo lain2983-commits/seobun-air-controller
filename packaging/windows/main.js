@@ -9,7 +9,7 @@
  *   webContents 의 "select-bluetooth-device" 이벤트를 직접 처리해야 한다.
  *   여기서는 발견된 기기 목록을 작은 선택 창(chooser.html)으로 보여 주고,
  *   사용자가 고른 기기의 deviceId를 Chromium에 돌려준다.
- * - 내장 번들이 이미 오프라인이므로 서비스 워커(sw.js)는 404로 막는다.
+ * - 내장 번들이 이미 오프라인이므로 sw.js 요청에는 캐시를 하지 않는 빈 워커를 돌려준다.
  *   (이전 빌드의 서비스 워커 캐시가 새 index.html을 가리는 충돌 방지)
  */
 const { app, BrowserWindow, Menu, ipcMain, shell } = require("electron/main");
@@ -69,8 +69,16 @@ function handleRequest(req, res) {
   }
 
   // 번들 앱은 자체가 오프라인 원본이므로 서비스 워커 캐시를 사용하지 않는다.
+  // sw.js 요청에는 아무 일도 하지 않는 빈 워커를 돌려줘서, 이전 빌드의 캐시가
+  // 새 index.html을 가리는 충돌을 막는다(등록은 성공하므로 콘솔 오류도 없다).
   if (pathname === "/sw.js" || pathname.endsWith("/sw.js")) {
-    return sendStatus(res, 404, "service worker disabled in offline desktop bundle");
+    const body = "/* service worker intentionally empty in offline desktop bundle: assets come from the local bundle, no cache */\n";
+    res.writeHead(200, {
+      "Content-Type": "text/javascript; charset=utf-8",
+      "Content-Length": Buffer.byteLength(body),
+      "Cache-Control": "no-store"
+    });
+    return res.end(req.method === "HEAD" ? undefined : body);
   }
 
   if (pathname === "/" || pathname === "") pathname = "/index.html";
@@ -410,7 +418,8 @@ const SMOKE_SCRIPT = `(async () => {
     }
     add("로컬 번들 자산 fetch", bad.length === 0, bad.join(",") || "ok");
 
-    try { const r = await fetch("./sw.js"); add("서비스 워커 비활성(캐시 충돌 방지)", r.status === 404, "status " + r.status); } catch (e) { add("서비스 워커 비활성(캐시 충돌 방지)", false, String(e)); }
+    try { const r = await fetch("./sw.js"); const t = await r.text(); add("서비스 워커 캐시 충돌 방지(빈 워커)", r.status === 200 && t.includes("intentionally empty"), "status " + r.status); } catch (e) { add("서비스 워커 캐시 충돌 방지(빈 워커)", false, String(e)); }
+    try { const keys = await caches.keys(); add("서비스 워커 캐시 없음", keys.length === 0, keys.join(",") || "none"); } catch (e) { add("서비스 워커 캐시 없음", false, String(e)); }
   } catch (e) {
     add("스모크 스크립트 예외", false, (e && e.stack) || String(e));
   }

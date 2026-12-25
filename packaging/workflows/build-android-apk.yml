@@ -1,0 +1,107 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/build-android-apk.yml"
+      - "packaging/feature-markers.mjs"
+      - "packaging/android/**"
+      - "index.html"
+      - "manifest.json"
+      - "sw.js"
+      - "*.png"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: packaging/android
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK platform 36 and build-tools
+        shell: bash
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+
+      - name: Install npm dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Prepare www (copy web app + Web Bluetooth shim)
+        run: node prepare-www.mjs
+
+      - name: Add Capacitor Android platform
+        run: npx cap add android
+
+      - name: Patch Android project (permissions, name, icons, splash)
+        run: node patch-android.mjs
+
+      - name: Sync web assets into Android project
+        run: npx cap sync android
+
+      - name: Verify synced web assets
+        shell: bash
+        run: |
+          set -e
+          diff -rq www android/app/src/main/assets/public | grep -v "Only in www" || true
+          for f in index.html manifest.json sw.js web-bluetooth-shim.js vendor/capacitor.js vendor/capacitor-bluetooth-le.js icon-192.png icon-512.png seobun-bg.png seobun-blade-1.png seobun-blade-2.png seobun-o-spin.png; do
+            test -f "android/app/src/main/assets/public/$f" || { echo "MISSING synced asset: $f"; exit 1; }
+          done
+          cmp www/index.html android/app/src/main/assets/public/index.html
+          echo "OK: Capacitor assets/public = www (index.html 포함 동일)"
+
+      - name: Build debug APK
+        working-directory: packaging/android/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Collect APK
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/seobun-air-controller-debug.apk
+          ls -la dist
+
+      - name: Dump APK badging and permissions
+        shell: bash
+        run: |
+          set -e
+          AAPT2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          echo "=== aapt2: $AAPT2"
+          "$AAPT2" dump badging dist/seobun-air-controller-debug.apk | grep -E "^(package:|sdkVersion:|targetSdkVersion:|application-label:|launchable-activity:)" || true
+          echo "=== permissions"
+          "$AAPT2" dump permissions dist/seobun-air-controller-debug.apk
+
+      - name: Verify APK contents
+        run: node verify-apk.mjs dist/seobun-air-controller-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: seobun-air-controller-debug-apk
+          path: packaging/android/dist/seobun-air-controller-debug.apk
+          if-no-files-found: error

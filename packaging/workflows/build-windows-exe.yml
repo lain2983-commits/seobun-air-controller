@@ -1,0 +1,73 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/build-windows-exe.yml"
+      - "packaging/feature-markers.mjs"
+      - "packaging/windows/**"
+      - "index.html"
+      - "manifest.json"
+      - "sw.js"
+      - "*.png"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-exe:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: packaging/windows
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Prepare bundled web app (offline)
+        run: node prepare-app.mjs
+
+      - name: Install npm dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build portable exe
+        run: npx electron-builder --win portable --x64 --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: List build output
+        run: |
+          Get-ChildItem dist | Select-Object Name, Length
+          Get-ChildItem dist\win-unpacked\resources | Select-Object Name, Length
+
+      - name: Verify asar bundle contents
+        run: node verify-exe.mjs
+
+      - name: Smoke test unpacked app (offline, hidden window)
+        shell: pwsh
+        run: |
+          $exe = Join-Path (Get-Location) "dist\win-unpacked\seobun-air-controller.exe"
+          $out = Join-Path (Get-Location) "smoke-result.json"
+          if (Test-Path $out) { Remove-Item $out }
+          $env:SEOBUN_SMOKE_OUT = $out
+          $p = Start-Process -FilePath $exe -ArgumentList "--smoke-test" -PassThru
+          if (-not $p.WaitForExit(90000)) { $p.Kill(); Write-Error "smoke test timeout"; exit 1 }
+          if (Test-Path $out) { Get-Content $out -Raw } else { Write-Error "smoke result file missing"; exit 1 }
+          if ($p.ExitCode -ne 0) { Write-Error "smoke test failed (exit $($p.ExitCode))"; exit 1 }
+          Write-Host "Smoke test OK (exit 0)"
+
+      - name: Upload portable exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: seobun-air-controller-windows-exe
+          path: packaging/windows/dist/seobun-air-controller-portable.exe
+          if-no-files-found: error
