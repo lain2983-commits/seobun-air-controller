@@ -46,6 +46,10 @@
     },
     "portable": {
       "artifactName": "seobun-air-controller-portable.exe"
-    }
+    },
+    "electronLanguages": [
+      "ko",
+      "en-US"
+    ]
   }
 }
