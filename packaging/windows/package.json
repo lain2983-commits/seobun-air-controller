@@ -1,0 +1,51 @@
+{
+  "name": "seobun-air-controller",
+  "productName": "공기순환기 시험 컨트롤러",
+  "version": "1.0.0",
+  "private": true,
+  "description": "공기순환기 시험 컨트롤러 오프라인 데스크톱 앱 (Electron portable)",
+  "author": "추인엽 (주)서번 연구개발팀",
+  "main": "main.js",
+  "scripts": {
+    "prepare-app": "node prepare-app.mjs",
+    "dist": "electron-builder --win portable --x64 --publish never"
+  },
+  "devDependencies": {
+    "@electron/asar": "4.3.4",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.seobun.aircontroller",
+    "productName": "공기순환기 시험 컨트롤러",
+    "artifactName": "seobun-air-controller-portable.${ext}",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "chooser.html",
+      "chooser-preload.js",
+      "app/**/*",
+      "!app/build-info.json"
+    ],
+    "asar": true,
+    "compression": "maximum",
+    "win": {
+      "executableName": "seobun-air-controller",
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "seobun-air-controller-portable.exe"
+    }
+  }
+}

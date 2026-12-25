@@ -1,0 +1,35 @@
+/*
+ * 기존 웹앱(index.html)의 핵심 기능이 번들 안에 그대로 들어 있는지 확인하는 표식 목록.
+ * prepare 단계(빌드 전)와 APK 검증 단계(빌드 후)에서 함께 사용한다.
+ */
+export const REQUIRED_MARKERS = [
+  ["탭: 룸 컨트롤러", 'id="tabRc"'],
+  ["탭: 풍량 설정", 'id="tabVsp"'],
+  ["탭: 댐퍼 설정", 'id="tabDc"'],
+  ["탭: 데이터 설정", 'id="tabSet"'],
+  ["제어 데이터(JSON) 표시창", 'id="jsonBox"'],
+  ["제어 데이터 전송 버튼", 'id="jsonSend"'],
+  ["레시피 전송 버튼", 'id="recipeSend"'],
+  ["블루투스 연결 버튼", 'id="btBtn"'],
+  ["블루투스 연결 흐름", "function btConnectFlow()"],
+  ["Web Bluetooth 기기 요청", "navigator.bluetooth.requestDevice"],
+  ["특성 쓰기(응답 없음)", "writeValueWithoutResponse"],
+  ["DC 댐퍼 6채널 루프", "for (let i = 0; i < 6; i++)"],
+  ["AC 댐퍼 2채널 루프", "for (let i = 0; i < 2; i++)"],
+  ["VSP 8모드 정의", 'const VSP_MODES = ["자동", "전열", "바이패스", "청정", "취침", "AI모드", "결로모드", "건조모드"]'],
+  ["되돌리기 스택", "const undoStack = [];"],
+  ["레시피 1(건조)", "dry_ea3"],
+  ["레시피 2(냉방)", "c2_ea3"],
+  ["서비스 워커 등록", 'navigator.serviceWorker.register("./sw.js")']
+];
+
+export function checkMarkers(html, label) {
+  const missing = [];
+  for (const [name, marker] of REQUIRED_MARKERS) {
+    if (!html.includes(marker)) missing.push(`${name} (${marker})`);
+  }
+  if (missing.length) {
+    throw new Error(`${label}에서 기능 표식을 찾지 못했습니다:\n - ` + missing.join("\n - "));
+  }
+  return REQUIRED_MARKERS.length;
+}

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>블루투스 기기 선택</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #121214; color: #F4F4F5;
+    font-family: "Malgun Gothic", "맑은 고딕", -apple-system, sans-serif; }
+  .wrap { display: flex; flex-direction: column; height: 100%; padding: 16px; }
+  h1 { margin: 0 0 6px; font-size: 16px; font-weight: 700; }
+  .hint { margin: 0 0 12px; font-size: 12px; line-height: 1.5; color: #A1A1AA; }
+  .list { flex: 1; overflow-y: auto; border: 1px solid #27272A; border-radius: 12px; background: #0C0C0E; }
+  .empty { padding: 28px 14px; text-align: center; font-size: 17px; font-weight: 600; color: #A1A1AA; }
+  .empty small { display: block; margin-top: 8px; font-size: 12px; font-weight: 400; color: #71717A; }
+  .dev { display: block; width: 100%; padding: 12px 14px; border: 0; border-bottom: 1px solid #1F1F23;
+    background: transparent; color: #F4F4F5; text-align: left; cursor: pointer; font-family: inherit; }
+  .dev:last-child { border-bottom: 0; }
+  .dev:hover { background: #1C1C20; }
+  .dev .name { display: block; font-size: 14px; font-weight: 700; }
+  .dev .id { display: block; margin-top: 2px; font-size: 11px; color: #71717A; word-break: break-all; }
+  .foot { display: flex; justify-content: flex-end; margin-top: 12px; }
+  .cancel { padding: 9px 18px; border: 1px solid #34343A; border-radius: 10px; background: #161618;
+    color: #F4F4F5; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .cancel:hover { background: #222226; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>블루투스 기기 선택</h1>
+    <p class="hint">공기순환기 보드의 전원이 켜져 있고 PC 가까이에 있는지 확인하세요. 목록은 검색되면서 자동으로 갱신됩니다.</p>
+    <div class="list" id="list">
+      <div class="empty" id="empty">기기를 찾는 중...<small>잠시만 기다려 주세요</small></div>
+    </div>
+    <div class="foot">
+      <button class="cancel" id="cancel" type="button">취소</button>
+    </div>
+  </div>
+<script>
+  var listEl = document.getElementById("list");
+  var cancelBtn = document.getElementById("cancel");
+  function render(devices) {
+    listEl.textContent = "";
+    if (!devices || !devices.length) {
+      var e = document.createElement("div");
+      e.className = "empty";
+      e.textContent = "기기를 찾는 중...";
+      var small = document.createElement("small");
+      small.textContent = "잠시만 기다려 주세요";
+      e.appendChild(small);
+      listEl.appendChild(e);
+      return;
+    }
+    devices.forEach(function (d) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "dev";
+      var n = document.createElement("span");
+      n.className = "name";
+      n.textContent = d.name || "이름 없는 기기";
+      var i = document.createElement("span");
+      i.className = "id";
+      i.textContent = d.id || "";
+      b.appendChild(n);
+      b.appendChild(i);
+      b.addEventListener("click", function () { window.btChooser.select(d.id); });
+      listEl.appendChild(b);
+    });
+  }
+  if (window.btChooser) {
+    window.btChooser.onDevices(render);
+    cancelBtn.addEventListener("click", function () { window.btChooser.cancel(); });
+  }
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && window.btChooser) window.btChooser.cancel();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+/*
+ * patch-android.mjs
+ *
+ * `npx cap add android` 가 만든 Capacitor Android 프로젝트에 다음을 반영한다.
+ *  1) AndroidManifest.xml: BLE 권한(BLUETOOTH_SCAN/CONNECT, 구버전 BLUETOOTH/위치) +
+ *     usesCleartextTraffic=true (로컬/HTTP 통신 대비)
+ *  2) 앱 이름(한글) 문자열
+ *  3) 런처 아이콘(저장소 icon-512.png 기반) + 스플래시 배경(#0A0A0B)
+ *  4) ic_launcher_background 색상(#0A0A0B)
+ */
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, copyFileSync } from "node:fs";
+import { deflateSync } from "node:zlib";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const androidDir = join(here, "android");
+const appMain = join(androidDir, "app", "src", "main");
+const resDir = join(appMain, "res");
+const manifestPath = join(appMain, "AndroidManifest.xml");
+const stringsPath = join(resDir, "values", "strings.xml");
+const bgColorPath = join(resDir, "values", "ic_launcher_background.xml");
+
+if (!existsSync(manifestPath)) throw new Error("AndroidManifest.xml이 없습니다. 먼저 `npx cap add android`를 실행하세요.");
+
+const APP_NAME = "공기순환기 시험 컨트롤러";
+const DARK = [0x0a, 0x0a, 0x0b];
+
+/* ---------- 1) AndroidManifest.xml ---------- */
+let manifest = readFileSync(manifestPath, "utf8");
+
+if (!manifest.includes('xmlns:tools=')) {
+  manifest = manifest.replace(
+    /<manifest(\s+xmlns:android="[^"]+")/,
+    '<manifest$1 xmlns:tools="http://schemas.android.com/tools"'
+  );
+}
+
+if (!manifest.includes('android:usesCleartextTraffic=')) {
+  manifest = manifest.replace(/<application\b/, '<application\n        android:usesCleartextTraffic="true"');
+}
+
+if (!manifest.includes("android.permission.BLUETOOTH_SCAN")) {
+  const perms = `
+    <!-- Bluetooth Low Energy (웹앱의 Web Bluetooth 호출을 @capacitor-community/bluetooth-le로 연결) -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" tools:node="replace" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" tools:node="replace" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" android:maxSdkVersion="30" tools:node="replace" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" tools:node="replace" />
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" tools:targetApi="s" tools:node="replace" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" tools:targetApi="s" tools:node="replace" />
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+`;
+  manifest = manifest.replace(/<\/manifest>\s*$/, perms + "</manifest>\n");
+}
+writeFileSync(manifestPath, manifest, "utf8");
+console.log("AndroidManifest.xml 패치 완료 (BLE 권한, usesCleartextTraffic)");
+
+/* ---------- 2) strings.xml ---------- */
+function xmlEscape(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+if (existsSync(stringsPath)) {
+  let strings = readFileSync(stringsPath, "utf8");
+  strings = strings.replace(/<string name="app_name">[^<]*<\/string>/, `<string name="app_name">${xmlEscape(APP_NAME)}</string>`);
+  strings = strings.replace(/<string name="title_activity_main">[^<]*<\/string>/, `<string name="title_activity_main">${xmlEscape(APP_NAME)}</string>`);
+  writeFileSync(stringsPath, strings, "utf8");
+  console.log("strings.xml 앱 이름 반영:", APP_NAME);
+}
+
+/* ---------- 3) 런처 아이콘 ---------- */
+const iconSrc = join(here, "res-src");
+if (existsSync(iconSrc)) {
+  for (const d of readdirSync(iconSrc)) {
+    const srcDir = join(iconSrc, d);
+    const dstDir = join(resDir, d);
+    if (!statSync(srcDir).isDirectory() || !existsSync(dstDir)) continue;
+    for (const f of readdirSync(srcDir)) {
+      copyFileSync(join(srcDir, f), join(dstDir, f));
+    }
+  }
+  console.log("런처 아이콘(res-src → res/mipmap-*) 적용 완료");
+} else {
+  console.warn("res-src 폴더가 없어 기본 아이콘을 유지합니다.");
+}
+
+/* ---------- 4) ic_launcher_background 색 ---------- */
+if (existsSync(bgColorPath)) {
+  writeFileSync(
+    bgColorPath,
+    `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0A0A0B</color>\n</resources>\n`,
+    "utf8"
+  );
+}
+
+/* ---------- 5) 스플래시 배경을 앱 배경색(#0A0A0B) 단색으로 ---------- */
+const crcTable = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(buf) {
+  let c = 0xffffffff;
+  for (let i = 0; i < buf.length; i++) c = crcTable[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+function pngChunk(type, data) {
+  const len = Buffer.alloc(4);
+  len.writeUInt32BE(data.length, 0);
+  const body = Buffer.concat([Buffer.from(type, "ascii"), data]);
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(crc32(body), 0);
+  return Buffer.concat([len, body, crc]);
+}
+function solidPng(width, height, rgb) {
+  const stride = width * 3 + 1;
+  const raw = Buffer.alloc(stride * height);
+  for (let y = 0; y < height; y++) {
+    const row = y * stride;
+    raw[row] = 0; // filter: none
+    for (let x = 0; x < width; x++) {
+      raw[row + 1 + x * 3] = rgb[0];
+      raw[row + 2 + x * 3] = rgb[1];
+      raw[row + 3 + x * 3] = rgb[2];
+    }
+  }
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width, 0);
+  ihdr.writeUInt32BE(height, 4);
+  ihdr[8] = 8; // bit depth
+  ihdr[9] = 2; // RGB
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    pngChunk("IHDR", ihdr),
+    pngChunk("IDAT", deflateSync(raw, { level: 9 })),
+    pngChunk("IEND", Buffer.alloc(0))
+  ]);
+}
+
+function walk(dir, out) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) walk(p, out);
+    else out.push(p);
+  }
+  return out;
+}
+let splashCount = 0;
+for (const file of walk(resDir, [])) {
+  const base = file.split(/[\\/]/).pop();
+  if (base !== "splash.png") continue;
+  const buf = readFileSync(file);
+  if (buf.length < 24 || buf.readUInt32BE(0) !== 0x89504e47) continue;
+  const w = buf.readUInt32BE(16);
+  const h = buf.readUInt32BE(20);
+  writeFileSync(file, solidPng(w, h, DARK));
+  splashCount++;
+}
+console.log("스플래시 배경 단색 처리:", splashCount, "개");
+console.log("Android 프로젝트 패치 완료");

@@ -1,0 +1,19 @@
+{
+  "appId": "com.seobun.aircontroller",
+  "appName": "공기순환기 시험 컨트롤러",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "plugins": {
+    "BluetoothLe": {
+      "displayStrings": {
+        "scanning": "블루투스 기기를 찾는 중...",
+        "cancel": "취소",
+        "availableDevices": "사용 가능한 기기",
+        "noDeviceFound": "기기를 찾지 못했습니다"
+      }
+    }
+  }
+}

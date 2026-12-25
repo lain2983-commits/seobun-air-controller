@@ -1,0 +1,16 @@
+{
+  "name": "seobun-air-controller-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "공기순환기 시험 컨트롤러 Android APK 빌드 (Capacitor)",
+  "scripts": {
+    "prepare-www": "node prepare-www.mjs",
+    "patch-android": "node patch-android.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.7.2",
+    "@capacitor/cli": "8.7.2",
+    "@capacitor/core": "8.7.2",
+    "@capacitor-community/bluetooth-le": "8.4.0"
+  }
+}
