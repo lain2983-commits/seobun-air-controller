@@ -21,6 +21,9 @@
     --muted: #A1A1AA;
     --dim: #71717A;
     --ghost: #38383E;
+    /* OFF(안 눌린) 아이콘·라벨 잉크: LCD(#0B0B0D) 대비 약 6:1, 매트 블랙 톤 유지 */
+    --off-ink: #8E8E9A;
+    --off-line: #34343E;
     /* hardware LED accent colors */
     --led-green: #2EE87A;
     --led-green-rgb: 46, 232, 122;
@@ -272,10 +275,10 @@
   /* mode icons — one uniform 4 x 3 grid (12 modes), inactive ghost, lit LED accent */
   .icon-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 4px; margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--line); }
   .ico { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; min-width: 0; padding: 0; border: 0; background: none; font-family: inherit; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-  .ico-round { position: relative; width: 100%; height: clamp(40px, 10.8vw, 46px); border-radius: 10px; border: 1px solid #242429; background: rgba(255, 255, 255, .015); color: var(--ghost); display: flex; align-items: center; justify-content: center; transition: color .2s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease, transform .08s ease; }
+  .ico-round { position: relative; width: 100%; height: clamp(40px, 10.8vw, 46px); border-radius: 10px; border: 1px solid var(--off-line); background: rgba(255, 255, 255, .015); color: var(--off-ink); display: flex; align-items: center; justify-content: center; transition: color .2s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease, transform .08s ease; }
   .ico-round svg { width: clamp(19px, 5.6vw, 22px); height: clamp(19px, 5.6vw, 22px); display: block; }
   .ico-txt { font-size: clamp(10px, 2.9vw, 11.5px); font-weight: 900; letter-spacing: 0; line-height: 1; }
-  .ico-lbl { max-width: 100%; font-size: clamp(12px, 3.3vw, 13.5px); font-weight: 800; color: var(--ghost); letter-spacing: -0.01em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .2s ease; }
+  .ico-lbl { max-width: 100%; font-size: clamp(12px, 3.3vw, 13.5px); font-weight: 800; color: var(--off-ink); letter-spacing: -0.01em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .2s ease; }
   .ico.on .ico-round { color: #FFFFFF; border-color: rgba(255, 255, 255, .65); background: rgba(255, 255, 255, .06); box-shadow: 0 0 9px rgba(255, 255, 255, .18); }
   .ico.on .ico-lbl { color: #F4F4F5; }
   .ico:active .ico-round { transform: scale(.93); }
@@ -285,7 +288,7 @@
   /* status badges — 2 x 3 LED indicator bank beside the gauge */
   .lcd-badges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: 5px; width: clamp(138px, 42vw, 172px); }
   .badge-row { display: contents; }
-  .bdg { display: inline-flex; align-items: center; justify-content: center; gap: 2px; width: 100%; min-height: 40px; padding: 0 2px; border-radius: 10px; border: 1px solid #242429; background: rgba(255, 255, 255, .015); color: var(--ghost); font-family: inherit; font-size: clamp(11.5px, 3.1vw, 13px); font-weight: 800; line-height: 1; white-space: nowrap; cursor: pointer; overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: color .2s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease; }
+  .bdg { display: inline-flex; align-items: center; justify-content: center; gap: 2px; width: 100%; min-height: 40px; padding: 0 2px; border-radius: 10px; border: 1px solid var(--off-line); background: rgba(255, 255, 255, .015); color: var(--off-ink); font-family: inherit; font-size: clamp(11.5px, 3.1vw, 13px); font-weight: 800; line-height: 1; white-space: nowrap; cursor: pointer; overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: color .2s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease; }
   .bdg svg { width: 13px; height: 13px; flex-shrink: 0; }
   .bdg[data-id="link"] { cursor: default; }
   .bdg.bdg-ind { cursor: default; pointer-events: none; }
@@ -324,6 +327,13 @@
   /* 예약 배지: 꺼짐예약 amber, 켜짐예약 cyan */
   .bdg[data-id="toff"].on { color: #F59E0B; border-color: rgba(245, 158, 11, .8); background: rgba(245, 158, 11, .10); box-shadow: 0 0 10px rgba(245, 158, 11, .30); }
   .bdg[data-id="ton"].on { color: #38BDF8; border-color: rgba(56, 189, 248, .8); background: rgba(56, 189, 248, .10); box-shadow: 0 0 10px rgba(56, 189, 248, .30); }
+
+  /* 게이지 안쪽 예약 표시: 꺼짐예약/켜짐예약이 잡혀 있을 때만 표시(꺼져 있으면 숨김), 690 ppm·습도 줄과 겹치지 않는 하단 여백에 배치 */
+  .g-resv { position: absolute; left: 50%; bottom: 1px; transform: translateX(-50%); z-index: 2; display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 18px; padding: 0 8px; border-radius: 999px; border: 1px solid rgba(245, 158, 11, .9); background: #0B0B0D; color: #FBBF24; font-family: Pretendard, sans-serif; font-size: 10.5px; font-weight: 900; letter-spacing: 0; line-height: 1; white-space: nowrap; box-shadow: 0 0 10px rgba(245, 158, 11, .38); pointer-events: none; }
+  .g-resv[hidden] { display: none; }
+  .g-resv .g-resv-v { font-family: "JetBrains Mono", Pretendard, sans-serif; font-size: 9.5px; font-weight: 800; }
+  .g-resv.ton { border-color: rgba(56, 189, 248, .9); color: #38BDF8; box-shadow: 0 0 10px rgba(56, 189, 248, .38); }
+  .g-resv.both { border-color: rgba(226, 232, 240, .85); color: #E2E8F0; box-shadow: 0 0 10px rgba(226, 232, 240, .30); }
 
   /* edit mode outlines */
   .panel.editing .ico.gone, .panel.editing .bdg.gone { visibility: visible; pointer-events: auto; opacity: .45; }
@@ -875,6 +885,7 @@
                 <div class="g-sub" id="gSub">습도 46%</div>
                 <div class="fanblade" id="fanBlade"><img src="seobun-o-spin.png" alt="" aria-hidden="true" draggable="false"></div>
               </div>
+              <div class="g-resv" id="gResv" hidden aria-live="polite"><span class="g-resv-k">예약</span><span class="g-resv-v" id="gResvVal"></span></div>
               </div>
             </div>
 
@@ -1291,23 +1302,22 @@
 
   /* 룸컨트롤러 우측 상단 배기/급기 표시등(LED 인디케이터) 상태 — 클릭 기능 없음
      - 전원 OFF면 둘 다 꺼짐
+     - 활성 운전 모드(자동 포함)가 하나도 없으면 둘 다 꺼짐 (rcFanMode의 '자동' 폴백을 쓰지 않는다)
      - 전열/바이패스 3단(exhaust/supply)이면 해당 쪽만: 배기 = 노랑, 급기 = 파랑
      - normal 이거나 그 외 모드(자동·AI모드·청정·취침·결로·건조)는 그 모드의 sb_fan_{모드}_{sa|ea} 상태를 따른다 */
   function rcIndicatorState() {
     if (!S.power) return { exhaust: false, supply: false, yellow: false };
-    let variant = "normal";
-    if (!S.auto) {
+    let modeId = S.auto ? "auto" : null;
+    if (!modeId) {
       for (let i = 1; i < MODE_GROUP.length; i++) {
-        const id = MODE_GROUP[i];
-        if (S.fn[id]) {
-          if (VARIANT_IDS.indexOf(id) >= 0) variant = getVariant(id);
-          break;
-        }
+        if (S.fn[MODE_GROUP[i]]) { modeId = MODE_GROUP[i]; break; }
       }
     }
+    if (!modeId) return { exhaust: false, supply: false, yellow: false };
+    const variant = VARIANT_IDS.indexOf(modeId) >= 0 ? getVariant(modeId) : "normal";
     if (variant === "exhaust") return { exhaust: true, supply: false, yellow: true };
     if (variant === "supply") return { exhaust: false, supply: true, yellow: false };
-    const fm = rcFanMode();
+    const fm = MODE_FAN_NAME[modeId];
     return { exhaust: getFan(fm, "ea"), supply: getFan(fm, "sa"), yellow: false };
   }
 
@@ -1794,6 +1804,29 @@
     $$(".arc", gauge).forEach((a, i) => a.classList.toggle("on", S.power && S.fan > i));
 
     fanEl.style.setProperty("--fan-spd", FAN_SPEED[S.fan - 1]);
+
+    /* 예약(타이머)이 잡혀 있을 때만 게이지 안쪽에 '예약' 배지 표시 */
+    const resvEl = document.getElementById("gResv");
+    if (resvEl) {
+      const rOff = S.tOff > 0, rOn = S.tOn > 0;
+      const showResv = rOff || rOn;
+      resvEl.hidden = !showResv;
+      resvEl.classList.toggle("ton", rOn && !rOff);
+      resvEl.classList.toggle("both", rOff && rOn);
+      if (showResv) {
+        const parts = [];
+        if (rOff) parts.push(S.tOff + "H");
+        if (rOn) parts.push(S.tOn + "H");
+        document.getElementById("gResvVal").textContent = parts.join("·");
+        const a = [];
+        if (rOff) a.push("꺼짐 예약 " + S.tOff + "시간");
+        if (rOn) a.push("켜짐 예약 " + S.tOn + "시간");
+        resvEl.setAttribute("aria-label", "예약 " + a.join(", "));
+      } else {
+        document.getElementById("gResvVal").textContent = "";
+        resvEl.setAttribute("aria-label", "예약 없음");
+      }
+    }
     lcd.classList.toggle("off", !S.power);
   }
 
