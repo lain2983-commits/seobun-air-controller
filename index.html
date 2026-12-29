@@ -475,11 +475,9 @@
   .mchip:active { transform: scale(.97); }
   .mchip.on { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .65); color: #FFFFFF; box-shadow: 0 0 9px rgba(255, 255, 255, .18); }
   /* mode colors for .mchip live in the unified mode LED block above */
-  #recipeModePills { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
-  /* v12: 데이터 설정 5칸(건조/결로/AI모드/오토모드/점검) — 아이콘 위·라벨 아래 세로 배치로 360px에서도 넘침 없음 */
-  #recipeModePills .mchip { flex-direction: column; gap: 2px; min-height: 54px; padding: 5px 1px 4px; font-size: 11px; }
-  #recipeModePills .mchip svg { width: 18px; height: 18px; }
-  #recipeModePills .mchip .mc-lbl { max-width: 100%; }
+  /* v14: 데이터 설정 5탭(건조/결로/AI모드/오토모드/점검) — 댐퍼 설정 상단 모드칩과 같은 서식(가로 아이콘+라벨, 46px, 12px 라운드), 5칸 한 줄 */
+  #recipeModePills { display: flex; gap: 4px; }
+  #recipeModePills .mchip { flex: 1 1 auto; }
   #recipeModePills .mchip[data-id="check"].on { color: var(--led-red); border-color: rgba(var(--led-red-rgb), .85); background: rgba(var(--led-red-rgb), .10); box-shadow: 0 0 12px rgba(var(--led-red-rgb), .38), inset 0 0 8px rgba(var(--led-red-rgb), .10); }
 
   .vsp-ctrl { margin: 0 0 12px; padding: 10px; border-radius: 14px; border: 1px solid var(--line); background: #0E0E10; transition: border-color .2s ease, background .2s ease; }
@@ -879,24 +877,22 @@
   .fan-safety { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(var(--led-red-rgb), .55); background: rgba(var(--led-red-rgb), .08); font-size: 12px; font-weight: 800; color: #FFB3B9; line-height: 1.4; }
   .fan-safety::before { content: ""; flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--led-red); box-shadow: 0 0 8px rgba(var(--led-red-rgb), .85); }
 
-  /* ===== v13: 룸컨트롤러 초슬림 댐퍼 현황 LED 점 8개 (AC1·AC2·DC1~DC6, 범례 없음·읽기 전용) ===== */
-  .dm-leds { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); align-items: center; gap: 2px; min-width: 0; margin-top: 4px; padding: 3px 3px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .06); background: rgba(255, 255, 255, .02); }
-  .dm-led { display: flex; align-items: center; justify-content: center; gap: 2px; min-width: 0; height: 13px; line-height: 1; }
-  .dm-led-lbl { min-width: 0; font-size: 8.5px; font-weight: 800; color: #A1A1AA; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dm-led-dot { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; box-sizing: border-box; background: #232329; border: 1px solid #34343C; transition: background .2s ease, border-color .2s ease, box-shadow .2s ease; }
-  .dm-led[data-state="open"] .dm-led-dot { background: #2EE87A; border-color: #2EE87A; box-shadow: 0 0 6px rgba(46, 232, 122, .7); }
+  /* ===== v14: 룸컨트롤러 댐퍼 현황 LED 바 8칸 (위 라벨 + 아래 세로 LED 바, AC1, AC2, DC1~DC6, 범례 없음, 읽기 전용) ===== */
+  .dm-leds { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); align-items: stretch; gap: 2px; min-width: 0; margin-top: 5px; padding: 4px 3px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .07); background: rgba(255, 255, 255, .025); }
+  .dm-led { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; padding: 1px 0; line-height: 1; }
+  .dm-led-lbl { max-width: 100%; min-width: 0; font-size: 10.5px; font-weight: 600; color: #A1A1AA; letter-spacing: 0; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dm-led-dot { flex: 0 0 auto; width: 7px; height: 16px; border-radius: 3px; box-sizing: border-box; background: #232329; border: 1px solid #34343C; transition: background .2s ease, border-color .2s ease, box-shadow .2s ease; }
+  .dm-led[data-state="open"] .dm-led-dot { background: #2EE87A; border-color: #2EE87A; box-shadow: 0 0 8px rgba(46, 232, 122, .95), 0 0 2px rgba(46, 232, 122, 1); }
   .dm-led[data-state="close"] .dm-led-dot { background: #4B5563; border-color: #4B5563; box-shadow: none; }
-  .dm-led[data-state="heat"] .dm-led-dot { background: #FB923C; border-color: #FB923C; box-shadow: 0 0 6px rgba(251, 146, 60, .7); }
-  .dm-led[data-state="bypass"] .dm-led-dot { background: #2DD4BF; border-color: #2DD4BF; box-shadow: 0 0 6px rgba(45, 212, 191, .7); }
+  .dm-led[data-state="heat"] .dm-led-dot { background: #FB923C; border-color: #FB923C; box-shadow: 0 0 8px rgba(251, 146, 60, .95), 0 0 2px rgba(251, 146, 60, 1); }
+  .dm-led[data-state="bypass"] .dm-led-dot { background: #2DD4BF; border-color: #2DD4BF; box-shadow: 0 0 8px rgba(45, 212, 191, .95), 0 0 2px rgba(45, 212, 191, 1); }
   .dm-led[data-state="unused"] .dm-led-dot { background: transparent; border-color: rgba(255, 255, 255, .38); box-shadow: none; }
   .dm-led[data-state="off"] .dm-led-dot { background: #17171B; border-color: #2A2A31; box-shadow: none; }
   .dm-led[data-state="off"] .dm-led-lbl { color: #52525B; }
   .dm-led[data-state="unused"] .dm-led-lbl { color: #71717A; }
+  .dm-led[data-state="open"] .dm-led-lbl, .dm-led[data-state="heat"] .dm-led-lbl, .dm-led[data-state="bypass"] .dm-led-lbl { color: #E4E4E7; }
 
-  /* ===== v13: 초 단위 주기 프리셋 + 학습 기록 초기화(knn_clear) ===== */
-  .sec-presets { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 2px; }
-  .sec-chip { flex: 1 1 auto; min-width: 0; min-height: 26px; padding: 0 5px; border-radius: 7px; border: 1px solid var(--line-2); background: #17171A; color: #A1A1AA; font-family: inherit; font-size: 10px; font-weight: 800; line-height: 1; white-space: nowrap; cursor: pointer; }
-  .sec-chip.on { border-color: rgba(var(--led-blue-rgb), .85); background: rgba(var(--led-blue-rgb), .14); color: var(--led-blue); }
+  /* ===== v13: 학습 기록 초기화 ===== */
   .knn-clear-btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1.5px solid rgba(var(--led-red-rgb), .65); background: rgba(var(--led-red-rgb), .08); color: #FFB3B9; font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
   .knn-clear-btn:active { transform: scale(.985); }
   .knn-clear-confirm { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 12px; border: 1.5px solid rgba(var(--led-red-rgb), .75); background: rgba(var(--led-red-rgb), .08); }
@@ -1016,7 +1012,7 @@
             </div>
           </div>
 
-          <!-- v13: 초슬림 댐퍼 현황 LED 점 8개 (AC1·AC2·DC1~DC6, 읽기 전용) -->
+          <!-- v14: 댐퍼 현황 LED 바 8칸 (AC1, AC2, DC1~DC6, 위 라벨 + 아래 세로 LED 바, 읽기 전용) -->
           <div class="dm-leds" id="dmLeds" role="group" aria-label="댐퍼 현황"></div>
 
           <div class="icon-grid" id="icoGrid"></div>
@@ -1099,23 +1095,11 @@
           <button class="mchip" type="button" data-rmode="auto" data-mode="오토모드" data-id="auto"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-auto"></use></svg><span class="mc-lbl">오토모드</span></button>
           <button class="mchip" type="button" data-rmode="check" data-mode="점검" data-id="check"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-warn"></use></svg><span class="mc-lbl">점검</span></button>
         </div>
-        <div class="fan-ctl" id="setFanCtl" role="group" aria-label="레시피 모드 급기 배기 FAN">
-          <div class="fc-row" data-side="sa">
-            <span class="fc-name">급기 FAN</span>
-            <div class="rp-fanbtns" role="group" aria-label="급기 FAN 설정">
-              <button class="rp-fanbtn" id="setFanSAOn" type="button" data-fan="운전">운전</button>
-              <button class="rp-fanbtn" id="setFanSAOff" type="button" data-fan="정지">정지</button>
-            </div>
-          </div>
-          <div class="fc-row" data-side="ea">
-            <span class="fc-name">배기 FAN</span>
-            <div class="rp-fanbtns" role="group" aria-label="배기 FAN 설정">
-              <button class="rp-fanbtn" id="setFanEAOn" type="button" data-fan="운전">운전</button>
-              <button class="rp-fanbtn" id="setFanEAOff" type="button" data-fan="정지">정지</button>
-            </div>
-          </div>
+        <div class="dm-fan-row" id="setFanCtl" role="group" aria-label="급기 배기 FAN">
+          <button class="dm-fan-pill sa" id="setFanSA" type="button" data-side="sa" aria-pressed="true"><span class="dfp-name">급기 FAN</span><span class="dfp-state">ON</span></button>
+          <button class="dm-fan-pill ea" id="setFanEA" type="button" data-side="ea" aria-pressed="true"><span class="dfp-name">배기 FAN</span><span class="dfp-state">ON</span></button>
         </div>
-        <div class="fan-safety" id="setFanSafety" hidden>점검 탭에서는 장비가 안전 정지 상태로 동작해 급기·배기 FAN을 조작할 수 없어요</div>
+        <div class="fan-safety" id="setFanSafety" hidden>점검 탭에서는 장비가 안전 정지 상태로 동작해 급기, 배기 FAN을 조작할 수 없어요</div>
         <div id="recipeBody"></div>
         <div class="rp-actions">
           <button class="rp-btn primary" id="recipeSend" type="button">전송</button>
@@ -2068,7 +2052,7 @@
         const parts = [];
         if (rOff) parts.push(S.tOff + "H");
         if (rOn) parts.push(S.tOn + "H");
-        document.getElementById("gResvVal").textContent = parts.join("·");
+        document.getElementById("gResvVal").textContent = parts.join(", ");
         const a = [];
         if (rOff) a.push("꺼짐 예약 " + S.tOff + "시간");
         if (rOn) a.push("켜짐 예약 " + S.tOn + "시간");
@@ -2701,10 +2685,8 @@
      ============================================================ */
   const dmFanSA = document.getElementById("dmFanSA");
   const dmFanEA = document.getElementById("dmFanEA");
-  const SET_FAN_BTNS = [
-    ["setFanSAOn", "setFanSAOff", "sa"],
-    ["setFanEAOn", "setFanEAOff", "ea"]
-  ];
+  const setFanSA = document.getElementById("setFanSA");
+  const setFanEA = document.getElementById("setFanEA");
   /* 데이터 설정의 급기/배기 FAN 컨트롤은 현재 선택한 레시피 모드(건조/결로/AI/오토)의 팬 상태를 제어 */
   const RECIPE_FAN_MODE = { dry: "건조모드", cond: "결로모드", ai: "AI모드", auto: "자동" };
   function recipeFanMode() { return RECIPE_FAN_MODE[recipeMode] || rcFanMode(); }
@@ -2725,7 +2707,8 @@
 
   /* Tab 3 댐퍼 설정(dmode) + Tab 4 데이터설정(현재 운전 모드) FAN 표시를 한 번에 그림 */
   function renderFanControls() {
-    [[dmFanSA, getFan(dmode, "sa")], [dmFanEA, getFan(dmode, "ea")]].forEach(pair => {
+    const fm = recipeFanMode();
+    [[dmFanSA, getFan(dmode, "sa")], [dmFanEA, getFan(dmode, "ea")], [setFanSA, getFan(fm, "sa")], [setFanEA, getFan(fm, "ea")]].forEach(pair => {
       const el = pair[0];
       if (!el) return;
       const on = pair[1];
@@ -2734,19 +2717,6 @@
       const st = el.querySelector(".dfp-state");
       if (st) st.textContent = on ? "ON" : "OFF";
     });
-    const fm = recipeFanMode();
-    SET_FAN_BTNS.forEach(def => {
-      const on = getFan(fm, def[2]);
-      const bOn = document.getElementById(def[0]);
-      const bOff = document.getElementById(def[1]);
-      if (bOn) { bOn.classList.toggle("on-run", on); bOn.setAttribute("aria-pressed", on ? "true" : "false"); }
-      if (bOff) { bOff.classList.toggle("on-stop", !on); bOff.setAttribute("aria-pressed", on ? "false" : "true"); }
-    });
-    const ctl = document.getElementById("setFanCtl");
-    if (ctl) {
-      ctl.classList.toggle("sa-off", !getFan(fm, "sa"));
-      ctl.classList.toggle("ea-off", !getFan(fm, "ea"));
-    }
     paintVspFan();
   }
 
@@ -2770,17 +2740,15 @@
     renderAll();
     updateJson();
   });
-  SET_FAN_BTNS.forEach(def => {
-    [[def[0], true], [def[1], false]].forEach(pair => {
-      const el = document.getElementById(pair[0]);
-      if (!el) return;
-      el.addEventListener("click", () => {
-        if (recipeMode === "check") return;   /* v12: 점검 탭에서는 FAN 조작 불가 (안전 정지 안내) */
-        const on = flipFan(recipeFanMode(), def[2], pair[1]);
-        if (on === null) return;
-        renderAll();
-        updateJson();
-      });
+  [[setFanSA, "sa"], [setFanEA, "ea"]].forEach(pair => {
+    const el = pair[0];
+    if (!el) return;
+    el.addEventListener("click", () => {
+      if (recipeMode === "check") return;   /* v12: 점검 탭에서는 FAN 조작 불가 (안전 정지 안내) */
+      const on = flipFan(recipeFanMode(), pair[1]);
+      if (on === null) return;
+      renderAll();
+      updateJson();
     });
   });
 
@@ -3696,7 +3664,7 @@
   const DRY_FAULT_VARS = [
     { code: "DRY_FAULT_CONFIRM_COUNT", key: "sb_cfg_dry_fault_confirm_count", label: "고장 확정 반복", unit: "회", def: 3, min: 1, max: 10, step: 1 },
     { code: "DRY_FAULT_SHORT_LEVEL", key: "sb_cfg_dry_fault_short_level", label: "합선 판정 값(미만)", unit: "수분값", def: 50, min: 0, max: 300, step: 10 },
-    { code: "DRY_FAULT_JUMP_LEVEL", key: "sb_cfg_dry_fault_jump_level", label: "신호 튐 1분 변화량", unit: "", def: 300, min: 50, max: 800, step: 10 },
+    { code: "DRY_FAULT_JUMP_LEVEL", key: "sb_cfg_dry_fault_jump_level", label: "신호 튐 1분 변화량", unit: "수분값", def: 300, min: 50, max: 800, step: 10 },
     { code: "DRY_FAULT_STUCK_RH", key: "sb_cfg_dry_fault_stuck_rh", label: "마름 고착 판정 습도", unit: "%", def: 95, min: 70, max: 99, step: 1 }
   ];
   const KNN_VARS = [
@@ -3706,18 +3674,29 @@
     { code: "KNN_MAX_RECORDS", key: "sb_cfg_knn_max_records", label: "학습 기록 최대", unit: "건", def: 200, min: 20, max: 200, step: 10 },
     { code: "KNN_MIN_RECORDS", key: "sb_cfg_knn_min_records", label: "k-NN 시작 건수", unit: "건", def: 30, min: 5, max: 100, step: 5 }
   ];
-  /* v13: 설명서 4-1장 표 — 측정 주기 / 끄기 직전·건조 중 저장 주기 (초 단위 자유 조절 + 프리셋) */
+  /* v13: 측정 주기 / 끄기 직전, 건조 중 저장 주기 (초 단위 숫자 입력 + −/+ 카드) */
   const DRY_MEASURE_SEC_VARS = [
-    { code: "DRY_MEASURE_INTERVAL_SEC", key: "sb_cfg_dry_measure_interval_sec", label: "측정 주기", unit: "초", def: 60, min: 5, max: 3600, step: 5,
-      presets: [[10, "10초"], [30, "30초"], [60, "1분"], [300, "5분"], [600, "10분"]] },
-    { code: "DRY_PREOFF_LOG_INTERVAL_SEC", key: "sb_cfg_dry_preoff_log_interval_sec", label: "끄기 직전/건조 중 저장 주기", unit: "초", def: 60, min: 5, max: 3600, step: 5,
-      presets: [[10, "10초"], [30, "30초"], [60, "1분"], [300, "5분"]] }
+    { code: "DRY_MEASURE_INTERVAL_SEC", key: "sb_cfg_dry_measure_interval_sec", label: "측정 주기", unit: "초", def: 60, min: 5, max: 3600, step: 5 },
+    { code: "DRY_PREOFF_LOG_INTERVAL_SEC", key: "sb_cfg_dry_preoff_log_interval_sec", label: "끄기 직전/건조 중 저장 주기", unit: "초", def: 60, min: 5, max: 3600, step: 5 }
+  ];
+  /* v14: 각 탭 상단 시작 조건 카드 (기존 저장 키 그대로 사용) */
+  const DRY_START_VARS = [
+    { key: "sb_dry_rh", label: "건조 시작 습도", unit: "%", def: 80, min: 40, max: 95, step: 5 },
+    { key: "sb_dry_hold", label: "유지 시간", unit: "분", def: 10, min: 5, max: 60, step: 5 }
+  ];
+  const COND_START_VARS = [
+    { key: "sb_recipe_cond_humi", label: "결로 진입 습도", unit: "%", def: 80, min: 40, max: 95, step: 5 },
+    { key: "sb_recipe_cond_hold", label: "유지 시간", unit: "분", def: 10, min: 5, max: 60, step: 5 }
+  ];
+  const AI_BASE_VARS = [
+    { key: "sb_recipe_ai_humi", label: "습도 기준", unit: "%", def: 60, min: 20, max: 95, step: 5 },
+    { key: "sb_recipe_ai_dew", label: "결로 진입 노점차", unit: "℃", def: 3, min: 0, max: 10, step: 0.5, float: true }
   ];
   const DRY_CONFIG_VARS = DRY_VARS.concat(DRY_MEASURE_SEC_VARS, DRY_FAULT_VARS, KNN_VARS);   /* v13: 24종 (기존 22 + 주기 2) */
   /* 점검 탭 기준값 (점검_조건 JSON 키 이름) */
   const CHECK_VARS = [
-    { code: "팬_구속_감지_초", key: "sb_check_fan_stall_sec", label: "팬 구속·미회전 감지", unit: "초", def: 10, min: 1, max: 60, step: 1 },
-    { code: "과열_차단_°C", key: "sb_check_overtemp", label: "전장부·히터 과열 차단", unit: "°C", def: 65, min: 45, max: 100, step: 1 },
+    { code: "팬_구속_감지_초", key: "sb_check_fan_stall_sec", label: "팬 구속, 미회전 감지", unit: "초", def: 10, min: 1, max: 60, step: 1 },
+    { code: "과열_차단_°C", key: "sb_check_overtemp", label: "전장부, 히터 과열 차단", unit: "℃", def: 65, min: 45, max: 100, step: 1 },
     { code: "댐퍼_고착_초", key: "sb_check_damper_stuck_sec", label: "댐퍼 고착 판정 (명령 후)", unit: "초", def: 30, min: 5, max: 120, step: 1 },
     { code: "모터_과전류_A", key: "sb_check_motor_oc", label: "모터 과전류 기준", unit: "A", def: 2.0, min: 0.2, max: 10, step: 0.1, float: true },
     { code: "모터_과전압_V", key: "sb_check_motor_ov", label: "모터 과전압 기준", unit: "V", def: 15, min: 5, max: 30, step: 0.5, float: true }
@@ -3790,12 +3769,6 @@
   function knnClearCount() { return checkInt("sb_knn_clear_count", 0, 0, 9999); }
   function knnClearState() { const v = lsGet("sb_knn_clear_state"); return v === "sent" ? "sent" : (v === "local" ? "local" : "none"); }
   function knnClearStateLabel() { const s = knnClearState(); return s === "sent" ? "블루투스 전송" : (s === "local" ? "로컬 초기화" : "없음"); }
-  function knnClearNoteText() {
-    const n = knnClearCount();
-    if (!n) return "아직 초기화한 적이 없습니다. 센서를 교체하거나 위치를 바꿨을 때만 실행하세요.";
-    if (knnClearState() === "sent") return "knn_clear 명령을 블루투스로 전송했습니다 (초기화 " + n + "회).";
-    return "로컬 학습 기록을 초기화했습니다 (초기화 " + n + "회). ESP32를 연결한 상태에서 실행하면 knn_clear 명령이 블루투스로 바로 전송됩니다.";
-  }
   function knnClearExecute() {
     pushUndo();
     const n = knnClearCount() + 1;
@@ -4490,7 +4463,7 @@
   function recipeModeHead(title, sub) {
     const head = rcEl("div", "rp-mode");
     head.appendChild(rcEl("span", "rp-mode-t", title));
-    head.appendChild(rcEl("span", "rp-mode-s", sub));
+    if (sub) head.appendChild(rcEl("span", "rp-mode-s", sub));
     return head;
   }
 
@@ -4513,24 +4486,27 @@
   function commitVar(def, inp) {
     const raw = String(inp.value == null ? "" : inp.value).trim();
     if (raw === "") {
-      /* 빈칸 방지: 디폴트(설명서 값)로 채움 */
+      /* 빈칸 방지: 기본값으로 채움 */
       lsDel(def.key);
       inp.value = fmtVar(def, def.def);
       updateJson(true);
+      if (def.rerender) renderRecipe();
       return;
     }
     const v = def.float ? parseFloat(raw) : parseInt(raw, 10);
     if (isNaN(v)) { inp.value = fmtVar(def, varGet(def)); return; }
     varSetValue(def, inp, v);
     updateJson(true);
+    if (def.rerender) renderRecipe();
   }
   function stepVar(def, dir, inp) {
     varSetValue(def, inp, varGet(def) + dir * (def.step || 1));
     updateJson(true);
+    if (def.rerender) renderRecipe();
   }
   function nvCard(def) {
     const card = rcEl("div", "nv-card");
-    card.dataset.code = def.code;
+    card.dataset.code = def.code || def.key;
     const top = rcEl("div", "nv-top");
     top.appendChild(rcEl("span", "nv-lbl", def.label));
     if (def.unit) top.appendChild(rcEl("span", "nv-unit", def.unit));
@@ -4548,9 +4524,9 @@
     inp.max = String(def.max);
     inp.step = String(def.step || 1);
     inp.value = fmtVar(def, varGet(def));
-    inp.dataset.code = def.code;
+    inp.dataset.code = def.code || def.key;
     inp.dataset.key = def.key;
-    inp.setAttribute("aria-label", def.label + " (" + def.code + ")");
+    inp.setAttribute("aria-label", def.label + (def.unit ? " " + def.unit : ""));
     const inc = rcEl("button", "nv-btn", "+");
     inc.type = "button";
     inc.dataset.d = "1";
@@ -4564,35 +4540,6 @@
     row.appendChild(inp);
     row.appendChild(inc);
     card.appendChild(row);
-    if (def.presets) {
-      /* v13: 초 단위 주기 프리셋 버튼 (10초/30초/1분/5분/10분) — 숫자 직접 입력도 가능 */
-      const pr = rcEl("div", "sec-presets");
-      const syncPresets = () => {
-        const cur = parseInt(inp.value, 10);
-        $$(".sec-chip", pr).forEach(b => {
-          const on = parseInt(b.dataset.sec, 10) === cur;
-          b.classList.toggle("on", on);
-          b.setAttribute("aria-pressed", on ? "true" : "false");
-        });
-      };
-      def.presets.forEach(p => {
-        const pb = rcEl("button", "sec-chip", p[1]);
-        pb.type = "button";
-        pb.dataset.sec = String(p[0]);
-        pb.setAttribute("aria-label", def.label + " " + p[1]);
-        pb.addEventListener("click", () => {
-          varSetValue(def, inp, p[0]);
-          syncPresets();
-          updateJson(true);
-        });
-        pr.appendChild(pb);
-      });
-      card.appendChild(pr);
-      inp.addEventListener("change", syncPresets);
-      inp.addEventListener("blur", syncPresets);
-      syncPresets();
-    }
-    card.appendChild(rcEl("div", "nv-code", def.code));
     return card;
   }
 
@@ -4621,20 +4568,6 @@
     renderAll();
     updateJson(true);
   }
-  function aiOpDescHtml() {
-    if (aiOpMode() === "ai") {
-      return "<b>AI모드</b> — 학습·예측·운전 중 건조를 켭니다. 오류가 생겨도 장비를 정지하지 않고 <b>전열 모드로 안전 폴백</b>합니다.";
-    }
-    return "<b>기본모드</b> — 정상 환기 운전 + 끌 때 <b>건조 탭의 기본 건조(DRY_BASE_MIN " + cfgVal("DRY_BASE_MIN") + "분)</b>만 실행합니다. 학습·예측·운전 중 건조는 꺼집니다. 수분센서 고장 중이면 <b>DRY_FAULT_MIN_TOTAL " + cfgVal("DRY_FAULT_MIN_TOTAL") + "분</b> 안전 종료 건조를 실행합니다.";
-  }
-  function aiStateDescHtml() {
-    if (sensorFallbackWanted()) return "보조센서 단선 시뮬레이션 중 — 정지하지 않고 <b>전열 모드</b>로 안전 폴백합니다.";
-    const st = aiState();
-    if (st === "learn") return "<b>학습 중</b> — 사람 머리(뇌) 아이콘으로 바뀌고 2.2초 은은한 블링크, 라벨은 ‘AI 학습’으로 표시됩니다.";
-    if (st === "predict") return "<b>예측 중</b> — 파형 아이콘으로 바뀌고 2.2초 은은한 블링크, 라벨은 ‘AI 예측’으로 표시됩니다.";
-    if (st === "fallback") return "<b>오류 폴백</b> — AI모드 타일에 주황·빨강 경고 테두리가 켜지고 장비는 <b>정지하지 않습니다</b>. 전열 모드가 자동으로 활성화됩니다.";
-    return "<b>대기</b> — AI모드 타일이 기존 아이콘·노랑 고정 ON 상태로 유지됩니다.";
-  }
 
   function renderRecipe() {
     const body = document.getElementById("recipeBody");
@@ -4651,39 +4584,30 @@
     if (fanSafe) fanSafe.hidden = (recipeMode !== "check");
 
     if (recipeMode === "dry") {
-      body.appendChild(recipeModeHead("건조", "빗물 건조 제어 (dry_config.h) · 숫자 직접 입력"));
+      body.appendChild(recipeModeHead("건조"));
       /* 건조 모드 시작 조건: 건조 시작 습도 / 유지 시간 (기존 sb_dry_rh / sb_dry_hold 유지) */
-      const trig = rcEl("div", "rp-times");
-      trig.appendChild(stCard("건조 시작 습도 (%)", rNum("sb_dry_rh", 80, 40, 95) + "%", false,
-        () => recipeAdjust("sb_dry_rh", 80, 40, 95, 5, -1, "건조 시작 습도", "%", false),
-        () => recipeAdjust("sb_dry_rh", 80, 40, 95, 5, 1, "건조 시작 습도", "%", false)));
-      trig.appendChild(stCard("유지 시간(분)", rNum("sb_dry_hold", 10, 5, 60) + "분", false,
-        () => recipeAdjust("sb_dry_hold", 10, 5, 60, 5, -1, "유지 시간", "분", false),
-        () => recipeAdjust("sb_dry_hold", 10, 5, 60, 5, 1, "유지 시간", "분", false)));
+      const trig = rcEl("div", "nv-grid");
+      DRY_START_VARS.forEach(def => trig.appendChild(nvCard(def)));
       body.appendChild(trig);
 
-      /* v13: 측정 주기 / 끄기 직전·건조 중 저장 주기 (설명서 4-1장) — 프리셋 + 초 단위 자유 입력 */
+      /* 측정 주기 / 끄기 직전, 건조 중 저장 주기 */
       const secg = rcEl("div", "rp-grp");
       const sech = rcEl("div", "rp-grp-head");
-      sech.appendChild(rcEl("span", "rp-grp-t", "측정·저장 주기"));
-      sech.appendChild(rcEl("span", "rp-grp-s", "설명서 4-1장 · 초 단위 자유 조절"));
+      sech.appendChild(rcEl("span", "rp-grp-t", "측정, 저장 주기"));
       secg.appendChild(sech);
       const secgrid = rcEl("div", "nv-grid");
       DRY_MEASURE_SEC_VARS.forEach(def => secgrid.appendChild(nvCard(def)));
       secg.appendChild(secgrid);
-      secg.appendChild(rcEl("div", "chk-sec-desc", "버튼으로 빠르게 고르거나 숫자를 직접 입력하세요 (초). 기본은 둘 다 60초(1분)입니다."));
       body.appendChild(secg);
 
-      /* 설명서 12장 DRY_* 13종 — 숫자를 잠그지 않고 자유롭게 조절 (빈칸이면 디폴트) */
+      /* 건조 설정 13종 */
       const dg = rcEl("div", "rp-grp");
       const dh = rcEl("div", "rp-grp-head");
-      dh.appendChild(rcEl("span", "rp-grp-t", "건조 설정 변수"));
-      dh.appendChild(rcEl("span", "rp-grp-s", "DRY_* 13종 · 자유 입력"));
+      dh.appendChild(rcEl("span", "rp-grp-t", "건조 설정"));
       dg.appendChild(dh);
       const dgrid = rcEl("div", "nv-grid");
       DRY_VARS.forEach(def => dgrid.appendChild(nvCard(def)));
       dg.appendChild(dgrid);
-      dg.appendChild(rcEl("div", "chk-sec-desc", "−/+ 로 조절하거나 숫자를 직접 입력하세요. 빈칸으로 두면 설명서 디폴트 값으로 채워집니다."));
       body.appendChild(dg);
 
       body.appendChild(recipeListBlock("dry"));
@@ -4692,15 +4616,10 @@
     }
 
     if (recipeMode === "cond") {
-      body.appendChild(recipeModeHead("결로", "노점/습도 기반 결로 방지"));
+      body.appendChild(recipeModeHead("결로"));
       /* 결로 진입 조건: 결로 진입 습도 / 유지 시간 (기존 sb_recipe_cond_* 키 재사용) */
-      const times = rcEl("div", "rp-times");
-      times.appendChild(stCard("결로 진입 습도 (%)", rNum("sb_recipe_cond_humi", 80, 40, 95) + "%", false,
-        () => recipeAdjust("sb_recipe_cond_humi", 80, 40, 95, 5, -1, "결로 진입 습도", "%", false),
-        () => recipeAdjust("sb_recipe_cond_humi", 80, 40, 95, 5, 1, "결로 진입 습도", "%", false)));
-      times.appendChild(stCard("유지 시간(분)", rNum("sb_recipe_cond_hold", 10, 5, 60) + "분", false,
-        () => recipeAdjust("sb_recipe_cond_hold", 10, 5, 60, 5, -1, "유지 시간", "분", false),
-        () => recipeAdjust("sb_recipe_cond_hold", 10, 5, 60, 5, 1, "유지 시간", "분", false)));
+      const times = rcEl("div", "nv-grid");
+      COND_START_VARS.forEach(def => times.appendChild(nvCard(def)));
       body.appendChild(times);
 
       const g1 = rcEl("div", "rp-grp");
@@ -4723,25 +4642,22 @@
     }
 
     if (recipeMode === "auto") {
-      body.appendChild(recipeModeHead("오토모드", "실외 온도 구간에 따라 모드와 FAN 속도 자동 전환"));
+      body.appendChild(recipeModeHead("오토모드"));
       const lo = autoLowVal();
       const hi = autoHighVal();
       const tg = rcEl("div", "rp-grp");
       const tgh = rcEl("div", "rp-grp-head");
       tgh.appendChild(rcEl("span", "rp-grp-t", "온도 기준"));
       tg.appendChild(tgh);
-      const th = rcEl("div", "rp-times");
-      th.appendChild(stCard("저온 기준 (°C)", lo + "°C", true,
-        () => autoStepTemp("low", -1), () => autoStepTemp("low", 1)));
-      th.appendChild(stCard("고온 기준 (°C)", hi + "°C", true,
-        () => autoStepTemp("high", -1), () => autoStepTemp("high", 1)));
+      const th = rcEl("div", "nv-grid");
+      th.appendChild(nvCard({ key: "sb_recipe_auto_low", label: "저온 기준", unit: "℃", def: AUTO_DEF.low, min: -20, max: Math.min(15, hi - 1), step: 1, rerender: true }));
+      th.appendChild(nvCard({ key: "sb_recipe_auto_high", label: "고온 기준", unit: "℃", def: AUTO_DEF.high, min: Math.max(10, lo + 1), max: 45, step: 1, rerender: true }));
       tg.appendChild(th);
       body.appendChild(tg);
 
       const mg = rcEl("div", "rp-grp");
       const mh = rcEl("div", "rp-grp-head");
-      mh.appendChild(rcEl("span", "rp-grp-t", "구간별 모드 · FAN 속도"));
-      mh.appendChild(rcEl("span", "rp-grp-s", "풍량 1~99%"));
+      mh.appendChild(rcEl("span", "rp-grp-t", "구간별 모드, FAN 속도"));
       mg.appendChild(mh);
       const fillOf = (v) => (((autoPct(v) || 1) - 1) / 98 * 100).toFixed(1) + "%";
       [
@@ -4829,69 +4745,48 @@
     }
 
     if (recipeMode === "ai") {
-      body.appendChild(recipeModeHead("AI모드", "학습·예측은 있으면 좋은 기능, 환기는 반드시 유지"));
+      body.appendChild(recipeModeHead("AI모드"));
 
       /* 동작 모드: 기본모드 / AI모드 */
       const og = rcEl("div", "rp-grp");
       const oh = rcEl("div", "rp-grp-head");
       oh.appendChild(rcEl("span", "rp-grp-t", "동작 모드"));
-      oh.appendChild(rcEl("span", "rp-grp-s", "기본모드 = 안전 운전 / AI모드 = 학습·예측"));
       og.appendChild(oh);
-      og.appendChild(chkSegRow("AI 동작 모드", [["basic", "기본모드"], ["ai", "AI모드"]], aiOpMode(), (v) => {
+      og.appendChild(chkSegRow("", [["basic", "기본모드"], ["ai", "AI모드"]], aiOpMode(), (v) => {
         pushUndo();
         lsSet("sb_ai_opmode", v);
         renderRecipe();
         updateJson(true);
-      }, "yellow"));
-      const odesc = rcEl("div", "chk-note");
-      odesc.id = "aiOpDesc";
-      odesc.innerHTML = aiOpDescHtml();
-      og.appendChild(odesc);
-      /* 안전규칙 큰 틀 한 줄 요약 — 세부 4가지 규칙은 제어 데이터 JSON "오류시_안전규칙"에만 담는다 */
-      const safe = rcEl("div", "chk-note");
-      safe.id = "aiSafetyRule";
-      safe.innerHTML = "<b>오류가 나도 환기는 계속</b> — 정지하지 않고 기본모드로 운전(수분센서 고장 시 안전 최소 건조)";
-      og.appendChild(safe);
+      }, "yellow", true));
       body.appendChild(og);
 
-      /* 예측 기준값 (기존 유지) — 건조 시간은 건조 탭(dry_config) 일원화 */
+      /* 예측 기준값 */
       const aig = rcEl("div", "rp-grp");
       const aih = rcEl("div", "rp-grp-head");
       aih.appendChild(rcEl("span", "rp-grp-t", "예측 기준값"));
       aig.appendChild(aih);
-      const th = rcEl("div", "rp-times");
-      th.appendChild(stCard("습도 기준 (%)", rNum("sb_recipe_ai_humi", 60, 20, 95) + "%", true,
-        () => recipeAdjust("sb_recipe_ai_humi", 60, 20, 95, 5, -1, "습도 기준", "%", false),
-        () => recipeAdjust("sb_recipe_ai_humi", 60, 20, 95, 5, 1, "습도 기준", "%", false)));
-      th.appendChild(stCard("결로 진입 노점차 (°C)", rFlt("sb_recipe_ai_dew", 3, 0, 10).toFixed(1) + "°C", true,
-        () => recipeAdjust("sb_recipe_ai_dew", 3, 0, 10, 0.5, -1, "결로 진입 노점차", "°C", true),
-        () => recipeAdjust("sb_recipe_ai_dew", 3, 0, 10, 0.5, 1, "결로 진입 노점차", "°C", true)));
+      const th = rcEl("div", "nv-grid");
+      AI_BASE_VARS.forEach(def => th.appendChild(nvCard(def)));
       aig.appendChild(th);
-      const unote = rcEl("div", "chk-note");
-      unote.id = "aiDryRefNote";
-      unote.innerHTML = "건조 시간은 <b>건조 탭 설정값</b>을 그대로 참조해 실행합니다 — 기본 건조 <b>DRY_BASE_MIN</b> " + cfgVal("DRY_BASE_MIN") + "분 · 최대 건조 <b>DRY_MAX_TOTAL_MIN</b> " + cfgVal("DRY_MAX_TOTAL_MIN") + "분 · 운전 중 건조 <b>DRY_RUN_DRY_MIN</b> " + cfgVal("DRY_RUN_DRY_MIN") + "분 (<b>dry_config.h 일원화</b>)";
-      aig.appendChild(unote);
       body.appendChild(aig);
 
-      /* k-NN 학습 설정 KNN_* 5종 */
+      /* 학습 설정 5종 */
       const kg = rcEl("div", "rp-grp");
       const kh = rcEl("div", "rp-grp-head");
-      kh.appendChild(rcEl("span", "rp-grp-t", "k-NN 학습 설정"));
-      kh.appendChild(rcEl("span", "rp-grp-s", "KNN_* 5종 · 자유 입력"));
+      kh.appendChild(rcEl("span", "rp-grp-t", "학습 설정"));
       kg.appendChild(kh);
       const kgrid = rcEl("div", "nv-grid");
       KNN_VARS.forEach(def => kgrid.appendChild(nvCard(def)));
       kg.appendChild(kgrid);
       body.appendChild(kg);
 
-      /* v13: 학습 기록 초기화 (knn_clear) — 인라인 2탭 확인(alert/confirm 금지) */
+      /* v13: 학습 기록 초기화 — 인라인 2탭 확인(alert/confirm 금지) */
       const clg = rcEl("div", "rp-grp");
       const clh = rcEl("div", "rp-grp-head");
       clh.appendChild(rcEl("span", "rp-grp-t", "학습 기록 초기화"));
-      clh.appendChild(rcEl("span", "rp-grp-s", "knn_clear / 센서 교체·위치 변경 시"));
       clg.appendChild(clh);
       if (!knnClearConfirm) {
-        const kb = rcEl("button", "knn-clear-btn", "학습 기록 초기화 (knn_clear)");
+        const kb = rcEl("button", "knn-clear-btn", "학습 기록 초기화");
         kb.type = "button";
         kb.id = "knnClearBtn";
         kb.addEventListener("click", () => { knnClearConfirm = true; renderRecipe(); });
@@ -4914,18 +4809,12 @@
         cf.appendChild(cbtns);
         clg.appendChild(cf);
       }
-      const cln = rcEl("div", "chk-note");
-      cln.id = "knnClearNote";
-      cln.textContent = knnClearNoteText();
-      clg.appendChild(cln);
-      clg.appendChild(rcEl("div", "chk-sec-desc", "기록이 30건 미만이 되면 공장 기본 규칙으로 동작합니다. ESP32를 연결한 상태에서 실행하면 knn_clear 명령을 블루투스로 전송합니다."));
       body.appendChild(clg);
 
       /* AI 상태 시뮬레이션 (대기 / 학습 중 / 예측 중 / 오류 폴백) */
       const sg = rcEl("div", "rp-grp");
       const sh = rcEl("div", "rp-grp-head");
       sh.appendChild(rcEl("span", "rp-grp-t", "AI 상태 시뮬레이션"));
-      sh.appendChild(rcEl("span", "rp-grp-s", "룸컨트롤러 AI모드 타일 즉시 반영"));
       sg.appendChild(sh);
       sg.appendChild(chkSegRow("", [["idle", "대기"], ["learn", "학습 중"], ["predict", "예측 중"], ["fallback", "오류 폴백"]], aiEffectiveState(), (v) => {
         pushUndo();
@@ -4935,36 +4824,19 @@
         renderAll();
         updateJson(true);
       }, "yellow s4", true));
-      const sdesc = rcEl("div", "chk-note");
-      sdesc.id = "aiStateDesc";
-      sdesc.innerHTML = aiStateDescHtml();
-      sg.appendChild(sdesc);
-      sg.appendChild(rcEl("div", "chk-sec-desc", "ESP32 연결 전에도 룸컨트롤러 AI모드 타일의 아이콘·블링크 변화를 바로 확인할 수 있어요."));
       body.appendChild(sg);
-
-      /* v13: 건조 중 예외 처리 규칙 (설명서 5-3장) — 큰 틀 1줄 안내, 세부는 JSON 건조중_예외규칙에만 */
-      const exg = rcEl("div", "rp-grp");
-      const exh = rcEl("div", "rp-grp-head");
-      exh.appendChild(rcEl("span", "rp-grp-t", "건조 중 예외 처리"));
-      exh.appendChild(rcEl("span", "rp-grp-s", "설명서 5-3장"));
-      exg.appendChild(exh);
-      const exn = rcEl("div", "chk-note");
-      exn.id = "dryExceptRule";
-      exn.innerHTML = "<b>건조 중 다시 켜면</b> 건조 중단 후 바로 일반 운전(학습 안 함), <b>정전 후 복귀하면</b> 꺼짐 유지(학습 안 함)";
-      exg.appendChild(exn);
-      body.appendChild(exg);
       return;
     }
 
     /* ===== 점검 탭 (v12) ===== */
-    body.appendChild(recipeModeHead("점검", "정지 조건 · 센서 고장 · 전열 폴백"));
+    body.appendChild(recipeModeHead("점검"));
 
     /* 점검 알람 즉시 동작 */
     const qb = rcEl("button", "chk-alarm" + (S.fn.check ? " on" : ""));
     qb.type = "button";
     qb.id = "checkAlarmQuickBtn";
     qb.setAttribute("aria-pressed", S.fn.check ? "true" : "false");
-    const qt = rcEl("span", "ca-t", S.fn.check ? "점검 알람 켜짐 · 장비 정지 중" : "점검 알람 켜기 · 장비 즉시 정지");
+    const qt = rcEl("span", "ca-t", S.fn.check ? "점검 알람 켜짐, 장비 정지 중" : "점검 알람 켜기, 장비 즉시 정지");
     qt.id = "checkAlarmQuickTxt";
     const qs = rcEl("span", "ca-s", S.fn.check ? "해제" : "해제됨");
     qs.id = "checkAlarmQuickState";
@@ -4972,32 +4844,28 @@
     qb.appendChild(qs);
     qb.addEventListener("click", toggleCheckAlarm);
     body.appendChild(qb);
-    body.appendChild(rcEl("div", "chk-sec-desc", "점검 알람이 켜지면 운전을 즉시 정지하고 상단 배기·급기 표시등을 끄며 룸컨트롤러 점검 타일이 빨간색으로 2.2초 블링크합니다. 점검 타일을 탭하거나 이 버튼·알람설정에서 해제하세요."));
 
-    /* 1) 수분센서 고장 판정 (설명서 6장 · 4종) */
+    /* 1) 수분센서 고장 판정 */
     const g1 = rcEl("div", "rp-grp");
     const h1 = rcEl("div", "rp-grp-head");
     h1.appendChild(rcEl("span", "rp-grp-t", "수분센서 고장 판정"));
-    h1.appendChild(rcEl("span", "rp-grp-s", "설명서 6장 · 끌 때 판정 연속 확정"));
     g1.appendChild(h1);
     const grid1 = rcEl("div", "nv-grid");
     DRY_FAULT_VARS.forEach(def => grid1.appendChild(nvCard(def)));
     g1.appendChild(grid1);
     g1.appendChild(chkSegRow("젖음 고착 판정", [["1", "사용"], ["0", "미사용"]], chkBool("sb_check_wet_stuck", true) ? "1" : "0", (v) => chkPick("sb_check_wet_stuck", v)));
-    g1.appendChild(rcEl("div", "chk-sec-desc", "최대 건조(DRY_MAX_TOTAL_MIN) 후에도 수분값이 젖음 기준(DRY_WET_LEVEL) 이하로 남으면 젖음 고착으로 봅니다. 마름 고착은 OA 습도가 DRY_FAULT_STUCK_RH% 이상인 상황이 반복되는데 수분값이 1023에 고정될 때입니다."));
     body.appendChild(g1);
 
     /* 2) 하드웨어 위험 정지 조건 */
     const g2 = rcEl("div", "rp-grp");
     const h2 = rcEl("div", "rp-grp-head");
     h2.appendChild(rcEl("span", "rp-grp-t", "하드웨어 위험 정지 조건"));
-    h2.appendChild(rcEl("span", "rp-grp-s", "감지 시 점검 알람 ON · 장비 즉시 정지"));
     g2.appendChild(h2);
-    g2.appendChild(chkSegRow("팬 구속·미회전 (FG 펄스 없음)", [["1", "사용"], ["0", "미사용"]], chkBool("sb_check_fan_stall_on", true) ? "1" : "0", (v) => chkPick("sb_check_fan_stall_on", v), "red"));
+    g2.appendChild(chkSegRow("팬 구속, 미회전", [["1", "사용"], ["0", "미사용"]], chkBool("sb_check_fan_stall_on", true) ? "1" : "0", (v) => chkPick("sb_check_fan_stall_on", v), "red"));
     const hw1 = rcEl("div", "nv-grid");
     hw1.appendChild(nvCard(CHECK_VAR["팬_구속_감지_초"]));
     g2.appendChild(hw1);
-    g2.appendChild(chkSegRow("모터 과전류·과전압 보호", [["1", "사용"], ["0", "미사용"]], chkBool("sb_check_motor_on", true) ? "1" : "0", (v) => chkPick("sb_check_motor_on", v), "red"));
+    g2.appendChild(chkSegRow("모터 과전류, 과전압 보호", [["1", "사용"], ["0", "미사용"]], chkBool("sb_check_motor_on", true) ? "1" : "0", (v) => chkPick("sb_check_motor_on", v), "red"));
     const hw2 = rcEl("div", "nv-grid");
     hw2.appendChild(nvCard(CHECK_VAR["모터_과전류_A"]));
     hw2.appendChild(nvCard(CHECK_VAR["모터_과전압_V"]));
@@ -5006,31 +4874,18 @@
     hw3.appendChild(nvCard(CHECK_VAR["과열_차단_°C"]));
     hw3.appendChild(nvCard(CHECK_VAR["댐퍼_고착_초"]));
     g2.appendChild(hw3);
-    g2.appendChild(chkSegRow("수분·누수 센서 합선 지속 시", [["stop", "점검 정지"], ["alarm", "알림만"]], lsGet("sb_check_short_action") === "alarm" ? "alarm" : "stop", (v) => chkPick("sb_check_short_action", v), "red"));
-    g2.appendChild(rcEl("div", "chk-sec-desc", "팬 구속·모터 보호·과열·댐퍼 고착은 감지 즉시 점검 알람을 켜 장비를 정지합니다. 합선 지속 시 동작은 ‘점검 정지’(장비 정지) 또는 ‘알림만’(표시만) 중에 고릅니다."));
+    g2.appendChild(chkSegRow("수분, 누수 센서 합선 지속 시", [["stop", "점검 정지"], ["alarm", "알림만"]], lsGet("sb_check_short_action") === "alarm" ? "alarm" : "stop", (v) => chkPick("sb_check_short_action", v), "red"));
     body.appendChild(g2);
 
-    /* 3) 보조 센서 단선·무응답 (SHT40 온습도 / CO2) */
+    /* 3) 보조 센서 단선, 무응답 (SHT40 온습도 / CO2) */
     const g3 = rcEl("div", "rp-grp");
     const h3 = rcEl("div", "rp-grp-head");
-    h3.appendChild(rcEl("span", "rp-grp-t", "보조 센서 단선·무응답"));
-    h3.appendChild(rcEl("span", "rp-grp-s", "SHT40 온습도 · CO2"));
+    h3.appendChild(rcEl("span", "rp-grp-t", "보조 센서 단선, 무응답"));
     g3.appendChild(h3);
-    const pr = rcEl("div", "chk-principle");
-    pr.innerHTML = "학습, 예측, 센서 판정은 <b>있으면 좋은 기능</b> / 환기는 <b>반드시 유지할 기능</b><br>SHT40·CO2 단선·무응답 시 정지하지 않고 <b>전열 모드로 안전 폴백</b>합니다.";
-    g3.appendChild(pr);
     g3.appendChild(chkSegRow("SHT40 단선 → 전열 폴백", [["1", "사용"], ["0", "미사용"]], chkBool("sb_check_sht40_fallback", true) ? "1" : "0", (v) => chkPick("sb_check_sht40_fallback", v), "orange"));
     g3.appendChild(chkSegRow("CO2 무응답 → 전열 폴백", [["1", "사용"], ["0", "미사용"]], chkBool("sb_check_co2_fallback", true) ? "1" : "0", (v) => chkPick("sb_check_co2_fallback", v), "orange"));
     g3.appendChild(chkSegRow("경고 표시", [["1", "표시"], ["0", "숨김"]], chkBool("sb_check_warn_show", true) ? "1" : "0", (v) => chkPick("sb_check_warn_show", v), "orange"));
     g3.appendChild(chkSegRow("보조센서 시뮬레이션", [["none", "정상"], ["sht40", "SHT40 단선"], ["co2", "CO2 무응답"]], sensorSim(), (v) => chkPick("sb_check_sensor_sim", v), "orange", true));
-    const sim = sensorSim();
-    const simNote = sim === "sht40" ? "SHT40 단선 시뮬레이션 중 — 룸컨트롤러가 전열 모드로 안전 폴백하고 AI모드 타일에 경고가 표시됩니다."
-      : (sim === "co2" ? "CO2 무응답 시뮬레이션 중 — 룸컨트롤러가 전열 모드로 안전 폴백하고 AI모드 타일에 경고가 표시됩니다."
-      : "정상 — 시뮬레이션을 켜면 ESP32 연결 없이도 전열 폴백과 경고 표시를 확인할 수 있습니다.");
-    const sn = rcEl("div", "chk-note");
-    sn.id = "sensorSimNote";
-    sn.innerHTML = simNote;
-    g3.appendChild(sn);
     body.appendChild(g3);
     return;
   }
@@ -5114,7 +4969,7 @@
       qbb.setAttribute("aria-pressed", cOn ? "true" : "false");
     }
     const qbt = document.getElementById("checkAlarmQuickTxt");
-    if (qbt) qbt.textContent = cOn ? "점검 알람 켜짐 · 장비 정지 중" : "점검 알람 켜기 · 장비 즉시 정지";
+    if (qbt) qbt.textContent = cOn ? "점검 알람 켜짐, 장비 정지 중" : "점검 알람 켜기, 장비 즉시 정지";
     const qbs = document.getElementById("checkAlarmQuickState");
     if (qbs) qbs.textContent = cOn ? "해제" : "해제됨";
     const fb = document.getElementById("alarmFilterBtn");
