@@ -878,6 +878,33 @@
   .fan-ctl[hidden], .fan-safety[hidden] { display: none; }
   .fan-safety { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(var(--led-red-rgb), .55); background: rgba(var(--led-red-rgb), .08); font-size: 12px; font-weight: 800; color: #FFB3B9; line-height: 1.4; }
   .fan-safety::before { content: ""; flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--led-red); box-shadow: 0 0 8px rgba(var(--led-red-rgb), .85); }
+
+  /* ===== v13: 룸컨트롤러 초슬림 댐퍼 현황 LED 점 8개 (AC1·AC2·DC1~DC6, 범례 없음·읽기 전용) ===== */
+  .dm-leds { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); align-items: center; gap: 2px; min-width: 0; margin-top: 4px; padding: 3px 3px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .06); background: rgba(255, 255, 255, .02); }
+  .dm-led { display: flex; align-items: center; justify-content: center; gap: 2px; min-width: 0; height: 13px; line-height: 1; }
+  .dm-led-lbl { min-width: 0; font-size: 8.5px; font-weight: 800; color: #A1A1AA; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dm-led-dot { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; box-sizing: border-box; background: #232329; border: 1px solid #34343C; transition: background .2s ease, border-color .2s ease, box-shadow .2s ease; }
+  .dm-led[data-state="open"] .dm-led-dot { background: #2EE87A; border-color: #2EE87A; box-shadow: 0 0 6px rgba(46, 232, 122, .7); }
+  .dm-led[data-state="close"] .dm-led-dot { background: #4B5563; border-color: #4B5563; box-shadow: none; }
+  .dm-led[data-state="heat"] .dm-led-dot { background: #FB923C; border-color: #FB923C; box-shadow: 0 0 6px rgba(251, 146, 60, .7); }
+  .dm-led[data-state="bypass"] .dm-led-dot { background: #2DD4BF; border-color: #2DD4BF; box-shadow: 0 0 6px rgba(45, 212, 191, .7); }
+  .dm-led[data-state="unused"] .dm-led-dot { background: transparent; border-color: rgba(255, 255, 255, .38); box-shadow: none; }
+  .dm-led[data-state="off"] .dm-led-dot { background: #17171B; border-color: #2A2A31; box-shadow: none; }
+  .dm-led[data-state="off"] .dm-led-lbl { color: #52525B; }
+  .dm-led[data-state="unused"] .dm-led-lbl { color: #71717A; }
+
+  /* ===== v13: 초 단위 주기 프리셋 + 학습 기록 초기화(knn_clear) ===== */
+  .sec-presets { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 2px; }
+  .sec-chip { flex: 1 1 auto; min-width: 0; min-height: 26px; padding: 0 5px; border-radius: 7px; border: 1px solid var(--line-2); background: #17171A; color: #A1A1AA; font-family: inherit; font-size: 10px; font-weight: 800; line-height: 1; white-space: nowrap; cursor: pointer; }
+  .sec-chip.on { border-color: rgba(var(--led-blue-rgb), .85); background: rgba(var(--led-blue-rgb), .14); color: var(--led-blue); }
+  .knn-clear-btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1.5px solid rgba(var(--led-red-rgb), .65); background: rgba(var(--led-red-rgb), .08); color: #FFB3B9; font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+  .knn-clear-btn:active { transform: scale(.985); }
+  .knn-clear-confirm { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 12px; border: 1.5px solid rgba(var(--led-red-rgb), .75); background: rgba(var(--led-red-rgb), .08); }
+  .knn-clear-confirm .kcc-t { font-size: 12px; font-weight: 800; color: #FFD5D8; line-height: 1.4; }
+  .knn-clear-confirm .kcc-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .kcc-btn { min-height: 46px; border-radius: 10px; border: 1.5px solid var(--line-2); background: #1B1B1F; color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+  .kcc-btn.danger { border-color: var(--led-red); background: var(--led-red); color: #1C0507; }
+  .kcc-btn:active { transform: scale(.97); }
 </style>
 </head>
 <body>
@@ -988,6 +1015,9 @@
               <div class="badge-row" id="badgeRight"></div>
             </div>
           </div>
+
+          <!-- v13: 초슬림 댐퍼 현황 LED 점 8개 (AC1·AC2·DC1~DC6, 읽기 전용) -->
+          <div class="dm-leds" id="dmLeds" role="group" aria-label="댐퍼 현황"></div>
 
           <div class="icon-grid" id="icoGrid"></div>
         </div>
@@ -1887,6 +1917,79 @@
     });
   }
 
+  /* ============================================================
+     v13: 룸컨트롤러 초슬림 댐퍼 현황 LED 점 8개 (AC1·AC2·DC1~DC6)
+     - 범례 없음, 한 줄 초소형 표시바, 터치/클릭 없는 읽기 전용
+     - 현재 활성 운전 모드의 저장된 댐퍼 상태를 실시간 점등
+     - 전원 OFF → 전부 어두운 점 / 활성 모드 없음 → 빈 테두리(미사용)
+     - 열림(OPEN) 초록 #2EE87A / 닫힘(CLOSE) 회색 #4B5563
+     - 3스텝(3웨이) 댐퍼: 가운데 동작 = 전열 주황 #FB923C / 바이패스 민트 #2DD4BF
+     ============================================================ */
+  const DML_ITEMS = [
+    { ch: "AC1", kind: "ac", i: 0 }, { ch: "AC2", kind: "ac", i: 1 },
+    { ch: "DC1", kind: "dc", i: 0 }, { ch: "DC2", kind: "dc", i: 1 }, { ch: "DC3", kind: "dc", i: 2 },
+    { ch: "DC4", kind: "dc", i: 3 }, { ch: "DC5", kind: "dc", i: 4 }, { ch: "DC6", kind: "dc", i: 5 }
+  ];
+  const DML_STATE_LABEL = { open: "열림", close: "닫힘", heat: "전열", bypass: "바이패스", unused: "미사용", off: "꺼짐" };
+  const dmlEls = {};
+  function dmlLabel(it) {
+    const custom = it.kind === "ac" ? lsGet("sb_ac_name_" + it.i) : lsGet("sb_dc_name_" + it.i);
+    if (custom && custom.trim()) return custom.trim().slice(0, 6);
+    return it.ch;
+  }
+  function damperLedState(mode, it) {
+    if (!S.power) return "off";
+    if (!mode) return "unused";
+    if (it.kind === "ac") {
+      const p = getAcPos(mode, it.i);
+      return p === 1 ? "open" : (p === 0 ? "close" : "unused");
+    }
+    const step = getStep(it.i);
+    const p = getPos(mode, it.i);
+    if (step === 3) {
+      if (p === 0) return "close";
+      if (p === 1) return "heat";     /* 3웨이 댐퍼 가운데 동작 = 전열 */
+      if (p === 2) return "bypass";
+      return "unused";
+    }
+    if (p === 0) return "close";
+    if (p === 1) return "open";
+    return "unused";
+  }
+  function buildDamperLeds() {
+    const box = document.getElementById("dmLeds");
+    if (!box) return;
+    box.innerHTML = "";
+    DML_ITEMS.forEach(it => {
+      const cell = document.createElement("div");
+      cell.className = "dm-led";
+      cell.dataset.ch = it.ch;
+      cell.setAttribute("role", "img");
+      const l = document.createElement("span");
+      l.className = "dm-led-lbl";
+      l.textContent = dmlLabel(it);
+      const d = document.createElement("span");
+      d.className = "dm-led-dot";
+      cell.appendChild(l);
+      cell.appendChild(d);
+      box.appendChild(cell);
+      dmlEls[it.ch] = cell;
+    });
+  }
+  function renderDamperLeds() {
+    const activeId = rcActiveModeId();
+    const mode = activeId ? MODE_FAN_NAME[activeId] : null;
+    DML_ITEMS.forEach(it => {
+      const el = dmlEls[it.ch];
+      if (!el) return;
+      const st = damperLedState(mode, it);
+      el.dataset.state = st;
+      const le = el.querySelector(".dm-led-lbl");
+      if (le) le.textContent = dmlLabel(it);
+      el.setAttribute("aria-label", it.ch + " 댐퍼 " + DML_STATE_LABEL[st]);
+    });
+  }
+
   function renderPowerUI() {
     const kp = document.getElementById("keypad");
     if (kp) kp.classList.toggle("on", S.power);
@@ -1981,6 +2084,7 @@
   function renderAll() {
     renderIcons();
     renderBadges();
+    renderDamperLeds();
     renderGauge();
     renderPowerUI();
     updateHiddenBtn();
@@ -2572,6 +2676,7 @@
       card.appendChild(prow);
       acList.appendChild(card);
     }
+    renderDamperLeds();
   }
 
   $$("#dmodePills .mchip, #dmodePills2 .mchip").forEach(b => {
@@ -2881,6 +2986,13 @@
         "센서_값_비정상": "해당 기능만 끄고 정상 환기 + 기본 건조 유지",
         "비휘발_메모리_읽기쓰기_실패": "학습만 건너뜀, 운전 계속",
         "kNN_모듈_오류": "이번 끌 때 건조는 기본 건조(센서 고장 중이면 안전 최소 건조), 운전 계속"
+      },
+      "건조중_예외규칙": { "재기동시": "건조중단_일반운전_학습안함", "정전복귀시": "꺼짐유지_학습안함" },
+      "운전여부_코드": { "0": "꺼짐", "1": "일반", "2": "끌때건조", "3": "운전중건조" },
+      "AI_학습": {
+        "학습기록_초기화_명령": "knn_clear",
+        "초기화_횟수": knnClearCount(),
+        "초기화_상태": knnClearStateLabel()
       },
       "풍량": vsp,
       "팬": fan,
@@ -3594,7 +3706,14 @@
     { code: "KNN_MAX_RECORDS", key: "sb_cfg_knn_max_records", label: "학습 기록 최대", unit: "건", def: 200, min: 20, max: 200, step: 10 },
     { code: "KNN_MIN_RECORDS", key: "sb_cfg_knn_min_records", label: "k-NN 시작 건수", unit: "건", def: 30, min: 5, max: 100, step: 5 }
   ];
-  const DRY_CONFIG_VARS = DRY_VARS.concat(DRY_FAULT_VARS, KNN_VARS);   /* 22종 */
+  /* v13: 설명서 4-1장 표 — 측정 주기 / 끄기 직전·건조 중 저장 주기 (초 단위 자유 조절 + 프리셋) */
+  const DRY_MEASURE_SEC_VARS = [
+    { code: "DRY_MEASURE_INTERVAL_SEC", key: "sb_cfg_dry_measure_interval_sec", label: "측정 주기", unit: "초", def: 60, min: 5, max: 3600, step: 5,
+      presets: [[10, "10초"], [30, "30초"], [60, "1분"], [300, "5분"], [600, "10분"]] },
+    { code: "DRY_PREOFF_LOG_INTERVAL_SEC", key: "sb_cfg_dry_preoff_log_interval_sec", label: "끄기 직전/건조 중 저장 주기", unit: "초", def: 60, min: 5, max: 3600, step: 5,
+      presets: [[10, "10초"], [30, "30초"], [60, "1분"], [300, "5분"]] }
+  ];
+  const DRY_CONFIG_VARS = DRY_VARS.concat(DRY_MEASURE_SEC_VARS, DRY_FAULT_VARS, KNN_VARS);   /* v13: 24종 (기존 22 + 주기 2) */
   /* 점검 탭 기준값 (점검_조건 JSON 키 이름) */
   const CHECK_VARS = [
     { code: "팬_구속_감지_초", key: "sb_check_fan_stall_sec", label: "팬 구속·미회전 감지", unit: "초", def: 10, min: 1, max: 60, step: 1 },
@@ -3662,6 +3781,35 @@
       AI_SUB_MODES.forEach(m => { if (S.fn[m]) { S.fn[m] = false; lsSet("sb_rc_fn_" + m, "0"); } });
     }
     if (!opts || !opts.quiet) { renderAll(); updateJson(true); }
+  }
+  /* v13: 학습 기록 초기화 (knn_clear) — 센서 교체·위치 변경 시 기록 삭제.
+     alert/confirm 없이 화면 안 2탭 확인 → 실행. BLE 연결 시 knn_clear 명령을 전송하고,
+     미연결 시에는 로컬 카운터와 안내 상태만 반영한다. */
+  let knnClearConfirm = false;
+  const KNN_CLEAR_CMD = { "명령": "knn_clear" };
+  function knnClearCount() { return checkInt("sb_knn_clear_count", 0, 0, 9999); }
+  function knnClearState() { const v = lsGet("sb_knn_clear_state"); return v === "sent" ? "sent" : (v === "local" ? "local" : "none"); }
+  function knnClearStateLabel() { const s = knnClearState(); return s === "sent" ? "블루투스 전송" : (s === "local" ? "로컬 초기화" : "없음"); }
+  function knnClearNoteText() {
+    const n = knnClearCount();
+    if (!n) return "아직 초기화한 적이 없습니다. 센서를 교체하거나 위치를 바꿨을 때만 실행하세요.";
+    if (knnClearState() === "sent") return "knn_clear 명령을 블루투스로 전송했습니다 (초기화 " + n + "회).";
+    return "로컬 학습 기록을 초기화했습니다 (초기화 " + n + "회). ESP32를 연결한 상태에서 실행하면 knn_clear 명령이 블루투스로 바로 전송됩니다.";
+  }
+  function knnClearExecute() {
+    pushUndo();
+    const n = knnClearCount() + 1;
+    lsSet("sb_knn_clear_count", String(n));
+    lsSet("sb_knn_clear_state", "local");
+    if (BT.connected && BT.characteristic) {
+      try {
+        btSendText(JSON.stringify(KNN_CLEAR_CMD)).then(() => {
+          lsSet("sb_knn_clear_state", "sent");
+          renderRecipe();
+          updateJson(true);
+        }).catch(() => {});
+      } catch (e) {}
+    }
   }
   function buildCheckConfig() {
     const sim = sensorSim();
@@ -4416,6 +4564,34 @@
     row.appendChild(inp);
     row.appendChild(inc);
     card.appendChild(row);
+    if (def.presets) {
+      /* v13: 초 단위 주기 프리셋 버튼 (10초/30초/1분/5분/10분) — 숫자 직접 입력도 가능 */
+      const pr = rcEl("div", "sec-presets");
+      const syncPresets = () => {
+        const cur = parseInt(inp.value, 10);
+        $$(".sec-chip", pr).forEach(b => {
+          const on = parseInt(b.dataset.sec, 10) === cur;
+          b.classList.toggle("on", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+      };
+      def.presets.forEach(p => {
+        const pb = rcEl("button", "sec-chip", p[1]);
+        pb.type = "button";
+        pb.dataset.sec = String(p[0]);
+        pb.setAttribute("aria-label", def.label + " " + p[1]);
+        pb.addEventListener("click", () => {
+          varSetValue(def, inp, p[0]);
+          syncPresets();
+          updateJson(true);
+        });
+        pr.appendChild(pb);
+      });
+      card.appendChild(pr);
+      inp.addEventListener("change", syncPresets);
+      inp.addEventListener("blur", syncPresets);
+      syncPresets();
+    }
     card.appendChild(rcEl("div", "nv-code", def.code));
     return card;
   }
@@ -4466,6 +4642,7 @@
     $$("#recipeModePills .mchip").forEach(b => b.classList.toggle("on", b.dataset.rmode === recipeMode));
     body.innerHTML = "";
     body.dataset.rmode = recipeMode;
+    if (recipeMode !== "ai") knnClearConfirm = false;
 
     /* 점검 탭: 급기/배기 FAN 조작 대신 안전 정지 안내 */
     const fanCtl = document.getElementById("setFanCtl");
@@ -4484,6 +4661,18 @@
         () => recipeAdjust("sb_dry_hold", 10, 5, 60, 5, -1, "유지 시간", "분", false),
         () => recipeAdjust("sb_dry_hold", 10, 5, 60, 5, 1, "유지 시간", "분", false)));
       body.appendChild(trig);
+
+      /* v13: 측정 주기 / 끄기 직전·건조 중 저장 주기 (설명서 4-1장) — 프리셋 + 초 단위 자유 입력 */
+      const secg = rcEl("div", "rp-grp");
+      const sech = rcEl("div", "rp-grp-head");
+      sech.appendChild(rcEl("span", "rp-grp-t", "측정·저장 주기"));
+      sech.appendChild(rcEl("span", "rp-grp-s", "설명서 4-1장 · 초 단위 자유 조절"));
+      secg.appendChild(sech);
+      const secgrid = rcEl("div", "nv-grid");
+      DRY_MEASURE_SEC_VARS.forEach(def => secgrid.appendChild(nvCard(def)));
+      secg.appendChild(secgrid);
+      secg.appendChild(rcEl("div", "chk-sec-desc", "버튼으로 빠르게 고르거나 숫자를 직접 입력하세요 (초). 기본은 둘 다 60초(1분)입니다."));
+      body.appendChild(secg);
 
       /* 설명서 12장 DRY_* 13종 — 숫자를 잠그지 않고 자유롭게 조절 (빈칸이면 디폴트) */
       const dg = rcEl("div", "rp-grp");
@@ -4695,6 +4884,43 @@
       kg.appendChild(kgrid);
       body.appendChild(kg);
 
+      /* v13: 학습 기록 초기화 (knn_clear) — 인라인 2탭 확인(alert/confirm 금지) */
+      const clg = rcEl("div", "rp-grp");
+      const clh = rcEl("div", "rp-grp-head");
+      clh.appendChild(rcEl("span", "rp-grp-t", "학습 기록 초기화"));
+      clh.appendChild(rcEl("span", "rp-grp-s", "knn_clear / 센서 교체·위치 변경 시"));
+      clg.appendChild(clh);
+      if (!knnClearConfirm) {
+        const kb = rcEl("button", "knn-clear-btn", "학습 기록 초기화 (knn_clear)");
+        kb.type = "button";
+        kb.id = "knnClearBtn";
+        kb.addEventListener("click", () => { knnClearConfirm = true; renderRecipe(); });
+        clg.appendChild(kb);
+      } else {
+        const cf = rcEl("div", "knn-clear-confirm");
+        cf.id = "knnClearConfirm";
+        cf.appendChild(rcEl("div", "kcc-t", "학습 기록을 모두 삭제할까요? 삭제한 기록은 되돌릴 수 없습니다."));
+        const cbtns = rcEl("div", "kcc-btns");
+        const cancel = rcEl("button", "kcc-btn", "취소");
+        cancel.type = "button";
+        cancel.id = "knnClearCancel";
+        cancel.addEventListener("click", () => { knnClearConfirm = false; renderRecipe(); });
+        const exec = rcEl("button", "kcc-btn danger", "초기화 실행");
+        exec.type = "button";
+        exec.id = "knnClearExec";
+        exec.addEventListener("click", () => { knnClearConfirm = false; knnClearExecute(); renderRecipe(); renderAll(); updateJson(true); });
+        cbtns.appendChild(cancel);
+        cbtns.appendChild(exec);
+        cf.appendChild(cbtns);
+        clg.appendChild(cf);
+      }
+      const cln = rcEl("div", "chk-note");
+      cln.id = "knnClearNote";
+      cln.textContent = knnClearNoteText();
+      clg.appendChild(cln);
+      clg.appendChild(rcEl("div", "chk-sec-desc", "기록이 30건 미만이 되면 공장 기본 규칙으로 동작합니다. ESP32를 연결한 상태에서 실행하면 knn_clear 명령을 블루투스로 전송합니다."));
+      body.appendChild(clg);
+
       /* AI 상태 시뮬레이션 (대기 / 학습 중 / 예측 중 / 오류 폴백) */
       const sg = rcEl("div", "rp-grp");
       const sh = rcEl("div", "rp-grp-head");
@@ -4715,6 +4941,18 @@
       sg.appendChild(sdesc);
       sg.appendChild(rcEl("div", "chk-sec-desc", "ESP32 연결 전에도 룸컨트롤러 AI모드 타일의 아이콘·블링크 변화를 바로 확인할 수 있어요."));
       body.appendChild(sg);
+
+      /* v13: 건조 중 예외 처리 규칙 (설명서 5-3장) — 큰 틀 1줄 안내, 세부는 JSON 건조중_예외규칙에만 */
+      const exg = rcEl("div", "rp-grp");
+      const exh = rcEl("div", "rp-grp-head");
+      exh.appendChild(rcEl("span", "rp-grp-t", "건조 중 예외 처리"));
+      exh.appendChild(rcEl("span", "rp-grp-s", "설명서 5-3장"));
+      exg.appendChild(exh);
+      const exn = rcEl("div", "chk-note");
+      exn.id = "dryExceptRule";
+      exn.innerHTML = "<b>건조 중 다시 켜면</b> 건조 중단 후 바로 일반 운전(학습 안 함), <b>정전 후 복귀하면</b> 꺼짐 유지(학습 안 함)";
+      exg.appendChild(exn);
+      body.appendChild(exg);
       return;
     }
 
@@ -4989,6 +5227,7 @@
      ============================================================ */
   buildIcons();
   buildBadges();
+  buildDamperLeds();
 
   bindPress(document.getElementById("gauge"), {
     click: () => { if (editMode) openEdit(curMetric); else nextMetric(); },

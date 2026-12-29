@@ -28,6 +28,14 @@ export const REQUIRED_MARKERS = [
   ["AI 상태 시뮬레이션", 'sdesc.id = "aiStateDesc"'],
   ["오류시 안전규칙(JSON)", '"오류시_안전규칙": {'],
   ["건조 설정 참조 안내", 'unote.id = "aiDryRefNote"'],
+  ["초슬림 댐퍼 LED 점 8개 바", 'id="dmLeds"'],
+  ["댐퍼 LED 점등 함수", "function renderDamperLeds()"],
+  ["3웨이 댐퍼 전열 상태", 'return "heat"'],
+  ["v13 측정 주기 설정", 'code: "DRY_MEASURE_INTERVAL_SEC"'],
+  ["v13 끄기 직전 저장 주기 설정", 'code: "DRY_PREOFF_LOG_INTERVAL_SEC"'],
+  ["v13 학습 기록 초기화 버튼", 'kb.id = "knnClearBtn"'],
+  ["v13 건조중 예외규칙(JSON)", '"건조중_예외규칙": {'],
+  ["v13 운전여부 코드(JSON)", '"운전여부_코드": {'],
   ["서비스 워커 등록", 'navigator.serviceWorker.register("./sw.js")']
 ];
 
