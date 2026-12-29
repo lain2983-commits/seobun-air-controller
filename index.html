@@ -288,6 +288,7 @@
   .bdg { display: inline-flex; align-items: center; justify-content: center; gap: 2px; width: 100%; min-height: 40px; padding: 0 2px; border-radius: 10px; border: 1px solid #242429; background: rgba(255, 255, 255, .015); color: var(--ghost); font-family: inherit; font-size: clamp(11.5px, 3.1vw, 13px); font-weight: 800; line-height: 1; white-space: nowrap; cursor: pointer; overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: color .2s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease; }
   .bdg svg { width: 13px; height: 13px; flex-shrink: 0; }
   .bdg[data-id="link"] { cursor: default; }
+  .bdg.bdg-ind { cursor: default; pointer-events: none; }
   .bdg .bdg-lbl { overflow: hidden; text-overflow: ellipsis; }
   .bdg .bdg-val { flex-shrink: 0; font-weight: 800; }
   .bdg.has-val .bdg-lbl { display: none; }
@@ -328,7 +329,7 @@
   .panel.editing .ico.gone, .panel.editing .bdg.gone { visibility: visible; pointer-events: auto; opacity: .45; }
   .panel.editing .ico .ico-round { outline: 1.5px dashed rgba(255, 255, 255, .6); outline-offset: 3px; }
   .panel.editing .ico .ico-lbl { color: #FFFFFF; }
-  .panel.editing .bdg { outline: 1.5px dashed rgba(255, 255, 255, .6); outline-offset: 3px; }
+  .panel.editing .bdg:not(.bdg-ind) { outline: 1.5px dashed rgba(255, 255, 255, .6); outline-offset: 3px; }
   .panel.editing .g-label { outline: 1.5px dashed rgba(255, 255, 255, .6); outline-offset: 3px; border-radius: 4px; }
 
   /* ===== UNIFIED MODE LED ACCENT COLORS (Tab1 tiles + Tab2/3/4 mode chips) ===== */
@@ -347,20 +348,8 @@
   .mchip[data-id="bypass"].on { color: var(--led-teal); border-color: rgba(var(--led-teal-rgb), .85); background: rgba(var(--led-teal-rgb), .10); box-shadow: 0 0 12px rgba(var(--led-teal-rgb), .28), inset 0 0 8px rgba(var(--led-teal-rgb), .10); }
   .ico[data-id="bypass"].on .ico-lbl { color: var(--led-teal); text-shadow: 0 0 8px rgba(var(--led-teal-rgb), .28); }
 
-  /* 전열 / 바이패스 3단 표시: 배기 = 노랑, 급기 = 파랑 (기본은 각 모드 색 그대로) */
-  .ico[data-id="preheat"].on.var-exhaust .ico-round,
-  .ico[data-id="bypass"].on.var-exhaust .ico-round { color: var(--led-yellow); border-color: rgba(var(--led-yellow-rgb), .85); background: rgba(var(--led-yellow-rgb), .10); box-shadow: 0 0 12px rgba(var(--led-yellow-rgb), .30), inset 0 0 8px rgba(var(--led-yellow-rgb), .10); }
-  .ico[data-id="preheat"].on.var-exhaust .ico-lbl,
-  .ico[data-id="bypass"].on.var-exhaust .ico-lbl { color: var(--led-yellow); text-shadow: 0 0 8px rgba(var(--led-yellow-rgb), .30); }
-  .ico[data-id="preheat"].on.var-supply .ico-round,
-  .ico[data-id="bypass"].on.var-supply .ico-round { color: var(--led-blue); border-color: rgba(var(--led-blue-rgb), .85); background: rgba(var(--led-blue-rgb), .10); box-shadow: 0 0 12px rgba(var(--led-blue-rgb), .30), inset 0 0 8px rgba(var(--led-blue-rgb), .10); }
-  .ico[data-id="preheat"].on.var-supply .ico-lbl,
-  .ico[data-id="bypass"].on.var-supply .ico-lbl { color: var(--led-blue); text-shadow: 0 0 8px rgba(var(--led-blue-rgb), .30); }
-  .ico-var { display: none; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); font-size: clamp(9px, 2.6vw, 10.5px); font-weight: 900; letter-spacing: -0.04em; line-height: 1; pointer-events: none; }
-  .ico.on.has-var .ico-var { display: block; }
-  .ico.var-exhaust .ico-var { color: var(--led-yellow); text-shadow: 0 0 8px rgba(var(--led-yellow-rgb), .35); }
-  .ico.var-supply .ico-var { color: var(--led-blue); text-shadow: 0 0 8px rgba(var(--led-blue-rgb), .35); }
-
+  /* 전열 / 바이패스 3단 표시(댐퍼 설정 칩): 배기 = 노랑, 급기 = 파랑 (기본은 각 모드 색 그대로)
+     룸컨트롤러 타일은 원래 아이콘·글자·모드 색을 유지하고, 3단 방식은 우측 상단 배기/급기 표시등으로 보여 준다. */
   .mchip[data-id="preheat"].on.var-exhaust,
   .mchip[data-id="bypass"].on.var-exhaust { color: var(--led-yellow); border-color: rgba(var(--led-yellow-rgb), .85); background: rgba(var(--led-yellow-rgb), .10); box-shadow: 0 0 12px rgba(var(--led-yellow-rgb), .30), inset 0 0 8px rgba(var(--led-yellow-rgb), .10); }
   .mchip[data-id="preheat"].on.var-supply,
@@ -402,6 +391,8 @@
 
   /* 배지: 급기, 배기, 블루투스 (파랑) / 잠금 (빨강) */
   .bdg[data-id="supply"].on, .bdg[data-id="exhaust"].on, .bdg[data-id="link"].on { color: var(--led-blue); border-color: rgba(var(--led-blue-rgb), .7); background: rgba(var(--led-blue-rgb), .10); box-shadow: 0 0 10px rgba(var(--led-blue-rgb), .30); }
+  /* 우측 상단 배기 표시등: 전열/바이패스 '배기' 단계에서 노랑 LED */
+  .bdg[data-id="exhaust"].on.ind-yellow { color: var(--led-yellow); border-color: rgba(var(--led-yellow-rgb), .8); background: rgba(var(--led-yellow-rgb), .10); box-shadow: 0 0 10px rgba(var(--led-yellow-rgb), .30); }
   .bdg[data-id="lock"].on { color: var(--led-red); border-color: rgba(var(--led-red-rgb), .8); background: rgba(var(--led-red-rgb), .10); box-shadow: 0 0 10px rgba(var(--led-red-rgb), .32); }
 
   /* filter alarm blink — GPU opacity pulse (red LED) */
@@ -1298,6 +1289,28 @@
     return "자동";
   }
 
+  /* 룸컨트롤러 우측 상단 배기/급기 표시등(LED 인디케이터) 상태 — 클릭 기능 없음
+     - 전원 OFF면 둘 다 꺼짐
+     - 전열/바이패스 3단(exhaust/supply)이면 해당 쪽만: 배기 = 노랑, 급기 = 파랑
+     - normal 이거나 그 외 모드(자동·AI모드·청정·취침·결로·건조)는 그 모드의 sb_fan_{모드}_{sa|ea} 상태를 따른다 */
+  function rcIndicatorState() {
+    if (!S.power) return { exhaust: false, supply: false, yellow: false };
+    let variant = "normal";
+    if (!S.auto) {
+      for (let i = 1; i < MODE_GROUP.length; i++) {
+        const id = MODE_GROUP[i];
+        if (S.fn[id]) {
+          if (VARIANT_IDS.indexOf(id) >= 0) variant = getVariant(id);
+          break;
+        }
+      }
+    }
+    if (variant === "exhaust") return { exhaust: true, supply: false, yellow: true };
+    if (variant === "supply") return { exhaust: false, supply: true, yellow: false };
+    const fm = rcFanMode();
+    return { exhaust: getFan(fm, "ea"), supply: getFan(fm, "sa"), yellow: false };
+  }
+
   /* ============================================================
      BLUETOOTH — LCD 배지 상태는 오직 기기 연결에만 따라 바뀜
      ============================================================ */
@@ -1565,10 +1578,6 @@
       } else {
         r.appendChild(svgUse(it.glyph));
       }
-      const vv = document.createElement("span");
-      vv.className = "ico-var";
-      vv.setAttribute("aria-hidden", "true");
-      r.appendChild(vv);
       const l = document.createElement("span");
       l.className = "ico-lbl";
       l.textContent = it.def;
@@ -1618,6 +1627,21 @@
         });
         return;
       }
+      if (it.id === "exhaust" || it.id === "supply") {
+        /* 우측 상단 배기/급기: 터치되지 않는 표시등(LED 인디케이터) */
+        const ind = document.createElement("div");
+        ind.className = "bdg bdg-ind";
+        ind.dataset.id = it.id;
+        ind.setAttribute("role", "img");
+        ind.setAttribute("aria-label", it.def);
+        const t = document.createElement("span");
+        t.className = "bdg-lbl";
+        t.textContent = it.def;
+        ind.appendChild(t);
+        (it.side === "L" ? left : right).appendChild(ind);
+        bdgEls[it.id] = ind;
+        return;
+      }
       const b = document.createElement("button");
       b.type = "button";
       b.className = "bdg" + ((it.id === "toff" || it.id === "ton") ? " bdg-tm" : "");
@@ -1654,9 +1678,6 @@
       el.classList.toggle("gone", isHidden(it.id));
       const lblEl = el.querySelector(".ico-lbl");
       lblEl.textContent = lbl(it.id);
-      const vid = VARIANT_IDS.indexOf(it.id) >= 0 ? getVariant(it.id) : "";
-      setVariantLook(el, vid);
-      if (vid) el.setAttribute("aria-label", lbl(it.id) + (vid !== "normal" ? " " + VARIANT_TEXT[vid] : ""));
     });
   }
 
@@ -1667,8 +1688,8 @@
     if (id === "ton") return S.tOn > 0;
     if (!S.power) return false;
     if (id === "aux") return !!(S.fn.sterilize || S.fn.heater);
-    if (id === "exhaust") return getFan(rcFanMode(), "ea");
-    if (id === "supply") return getFan(rcFanMode(), "sa");
+    if (id === "exhaust") return rcIndicatorState().exhaust;
+    if (id === "supply") return rcIndicatorState().supply;
     return false;
   }
 
@@ -1691,13 +1712,18 @@
         el.setAttribute("aria-label", "켜짐 예약 " + (on ? S.tOn + "시간" : "해제"));
         return;
       }
+      if (it.id === "exhaust" || it.id === "supply") {
+        const st = rcIndicatorState();
+        const on = it.id === "exhaust" ? st.exhaust : st.supply;
+        el.classList.toggle("on", on);
+        el.classList.toggle("ind-yellow", it.id === "exhaust" && on && st.yellow);
+        el.setAttribute("aria-label", lbl(it.id) + " 표시등 " + (on ? "켜짐" : "꺼짐"));
+        const il = el.querySelector(".bdg-lbl");
+        if (il) il.textContent = lbl(it.id);
+        return;
+      }
       el.classList.toggle("on", badgeOn(it.id));
       if (it.icoOnly) { el.setAttribute("aria-label", lbl(it.id)); return; }
-      if (it.id === "exhaust" || it.id === "supply") {
-        const on = badgeOn(it.id);
-        el.setAttribute("aria-label", lbl(it.id) + " FAN " + (on ? "운전" : "정지"));
-        el.setAttribute("aria-pressed", on ? "true" : "false");
-      }
       const l = el.querySelector(".bdg-lbl");
       if (l) l.textContent = lbl(it.id);
     });
@@ -1934,17 +1960,8 @@
     if (id === "ton") return cycleTimer("on");
     if (id === "link") return;
     if (id === "aux") return;
-    if (id === "exhaust" || id === "supply") {
-      if (S.lock) return;
-      if (!S.power) return;
-      const side = id === "supply" ? "sa" : "ea";
-      const mode = rcFanMode();
-      pushUndo();
-      const on = !getFan(mode, side);
-      setFan(mode, side, on);
-      renderAll();
-      updateJson();
-    }
+    /* exhaust / supply 는 표시등 전용이라 클릭 동작 없음 */
+    if (id === "exhaust" || id === "supply") return;
   }
 
   /* ============================================================
