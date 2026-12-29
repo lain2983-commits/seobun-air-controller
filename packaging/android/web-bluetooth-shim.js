@@ -271,6 +271,209 @@
     return this.dispatchEvent({ type: type, target: this });
   };
 
+  /* ---------- 기기 선택 창 (이름 있는 기기만 기본 표시) ----------
+   * 플러그인 기본 requestDevice 창은 이름 없는 주변 기기를 전부 "Unknown"으로 보여 준다.
+   * requestLEScan으로 직접 검색해 앱 안 선택 창을 띄우고, 이름이 있는 기기만 기본으로 보여 준다.
+   * 이름 없는 기기는 아래 '이름 없는 기기 표시' 체크박스(기본 OFF)를 켤 때만 보인다. */
+  var BT_PICKER_STYLE_ID = "sb-bt-picker-style";
+  function injectBtPickerStyle() {
+    if (document.getElementById(BT_PICKER_STYLE_ID)) return;
+    var st = document.createElement("style");
+    st.id = BT_PICKER_STYLE_ID;
+    st.textContent = [
+      ".sb-btp-back { position: fixed; inset: 0; z-index: 2147483000; background: rgba(0, 0, 0, .72); display: flex; align-items: center; justify-content: center; padding: 16px; }",
+      ".sb-btp { width: 100%; max-width: 420px; max-height: 80vh; display: flex; flex-direction: column; background: #121214; color: #F4F4F5; border: 1px solid #27272A; border-radius: 18px; box-shadow: 0 20px 50px rgba(0, 0, 0, .7); font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif; overflow: hidden; }",
+      ".sb-btp-head { padding: 16px 18px 8px; }",
+      ".sb-btp-title { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }",
+      ".sb-btp-sub { margin-top: 4px; font-size: 12px; font-weight: 600; color: #A1A1AA; }",
+      ".sb-btp-list { flex: 1 1 auto; overflow-y: auto; padding: 4px 10px 8px; min-height: 96px; }",
+      ".sb-btp-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 48px; padding: 0 10px; margin: 4px 0; border-radius: 12px; border: 1px solid #27272A; background: #18181B; color: #F4F4F5; font-family: inherit; font-size: 14px; font-weight: 700; text-align: left; cursor: pointer; }",
+      ".sb-btp-item:active { background: #232327; }",
+      ".sb-btp-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }",
+      ".sb-btp-item.unnamed .sb-btp-name { color: #A1A1AA; font-weight: 600; }",
+      ".sb-btp-meta { flex-shrink: 0; font-size: 11px; font-weight: 600; color: #71717A; }",
+      ".sb-btp-empty { padding: 18px 10px; text-align: center; font-size: 13px; font-weight: 600; color: #71717A; line-height: 1.5; }",
+      ".sb-btp-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px 14px; border-top: 1px solid #27272A; }",
+      ".sb-btp-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-size: 12px; font-weight: 700; color: #A1A1AA; cursor: pointer; -webkit-user-select: none; user-select: none; }",
+      ".sb-btp-toggle input { width: 16px; height: 16px; margin: 0; accent-color: #38BDF8; }",
+      ".sb-btp-btn { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #34343A; background: #18181B; color: #F4F4F5; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }"
+    ].join("\n");
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  function btScanAndPickDevice(scanServices) {
+    var client = getBleClient();
+    /* 구버전 플러그인 호환: requestLEScan이 없으면 플러그인 기본 창을 쓴다. */
+    if (typeof client.requestLEScan !== "function") {
+      return client.requestDevice({
+        services: scanServices,
+        allowDuplicates: false,
+        scanTimeout: 15000
+      });
+    }
+    return new Promise(function (resolve, reject) {
+      var devices = {};       /* deviceId → { device, localName, rssi } */
+      var deviceCount = 0;
+      var scanning = false;
+      var finished = false;
+      var showUnnamed = false;   /* 기본 OFF */
+      var timer = null;
+
+      injectBtPickerStyle();
+      var back = document.createElement("div");
+      back.className = "sb-btp-back";
+      back.setAttribute("role", "dialog");
+      back.setAttribute("aria-modal", "true");
+      back.setAttribute("aria-label", "블루투스 기기 선택");
+      var box = document.createElement("div");
+      box.className = "sb-btp";
+      var head = document.createElement("div");
+      head.className = "sb-btp-head";
+      var title = document.createElement("div");
+      title.className = "sb-btp-title";
+      title.textContent = "블루투스 기기 선택";
+      var sub = document.createElement("div");
+      sub.className = "sb-btp-sub";
+      sub.textContent = "검색 중…";
+      head.appendChild(title);
+      head.appendChild(sub);
+      var list = document.createElement("div");
+      list.className = "sb-btp-list";
+      var foot = document.createElement("div");
+      foot.className = "sb-btp-foot";
+      var toggle = document.createElement("label");
+      toggle.className = "sb-btp-toggle";
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.id = "sbBtpShowUnnamed";
+      cb.checked = false;
+      var cbt = document.createElement("span");
+      cbt.textContent = "이름 없는 기기 표시";
+      toggle.appendChild(cb);
+      toggle.appendChild(cbt);
+      var cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.className = "sb-btp-btn";
+      cancel.textContent = "취소";
+      foot.appendChild(toggle);
+      foot.appendChild(cancel);
+      box.appendChild(head);
+      box.appendChild(list);
+      box.appendChild(foot);
+      back.appendChild(box);
+      (document.body || document.documentElement).appendChild(back);
+
+      function recName(r) {
+        var n = r.localName || (r.device && r.device.name) || "";
+        return String(n).trim();
+      }
+      function stopScan() {
+        if (!scanning) return Promise.resolve();
+        scanning = false;
+        return Promise.resolve()
+          .then(function () { return client.stopLEScan(); })
+          .catch(function () {});
+      }
+      function cleanup() {
+        clearTimeout(timer);
+        timer = null;
+        try { stopScan(); } catch (e) {}
+        if (back.parentNode) back.parentNode.removeChild(back);
+      }
+      function fail(err) {
+        if (finished) return;
+        finished = true;
+        cleanup();
+        reject(err instanceof Error ? err : new Error(String(err || "Bluetooth scan failed")));
+      }
+      function choose(r) {
+        if (finished) return;
+        finished = true;
+        cleanup();
+        var d = r.device || {};
+        resolve({
+          deviceId: d.deviceId,
+          name: recName(r) || d.name || "",
+          uuids: Array.isArray(d.uuids) ? d.uuids.slice() : (Array.isArray(r.uuids) ? r.uuids.slice() : [])
+        });
+      }
+      function render() {
+        var named = [];
+        var unnamed = [];
+        for (var k in devices) {
+          if (recName(devices[k])) named.push(devices[k]);
+          else unnamed.push(devices[k]);
+        }
+        var byRssi = function (a, b) { return (b.rssi || -999) - (a.rssi || -999); };
+        named.sort(byRssi);
+        unnamed.sort(byRssi);
+        var show = showUnnamed ? named.concat(unnamed) : named;
+        sub.textContent = (scanning ? "검색 중… " : "검색 완료 ") + "이름 있는 기기 " + named.length + "개" +
+          (showUnnamed ? " / 이름 없는 기기 " + unnamed.length + "개" : "");
+        while (list.firstChild) list.removeChild(list.firstChild);
+        if (!show.length) {
+          var em = document.createElement("div");
+          em.className = "sb-btp-empty";
+          if (scanning) em.textContent = "주변 기기를 찾는 중입니다…";
+          else if (unnamed.length) em.textContent = "이름 있는 기기를 찾지 못했습니다. 필요하면 아래 '이름 없는 기기 표시'를 켜 보세요.";
+          else em.textContent = "주변에 블루투스 기기가 없습니다.";
+          list.appendChild(em);
+          return;
+        }
+        show.forEach(function (r) {
+          var nm = recName(r);
+          var it = document.createElement("button");
+          it.type = "button";
+          it.className = "sb-btp-item" + (nm ? "" : " unnamed");
+          it.dataset.deviceId = (r.device && r.device.deviceId) || "";
+          it.dataset.named = nm ? "1" : "0";
+          var left = document.createElement("span");
+          left.className = "sb-btp-name";
+          left.textContent = nm || ("(이름 없음) " + ((r.device && r.device.deviceId) || ""));
+          var meta = document.createElement("span");
+          meta.className = "sb-btp-meta";
+          meta.textContent = (typeof r.rssi === "number" && r.rssi < 0) ? (r.rssi + " dBm") : "";
+          it.appendChild(left);
+          it.appendChild(meta);
+          it.addEventListener("click", function () { choose(r); });
+          list.appendChild(it);
+        });
+      }
+      cb.addEventListener("change", function () {
+        showUnnamed = !!cb.checked;
+        render();
+      });
+      cancel.addEventListener("click", function () {
+        if (finished) return;
+        finished = true;
+        cleanup();
+        reject(new Error("User cancelled"));
+      });
+
+      Promise.resolve()
+        .then(function () {
+          return client.requestLEScan({ services: scanServices, allowDuplicates: false }, function (res) {
+            if (finished || !res) return;
+            var d = res.device || {};
+            var id = d.deviceId || res.deviceId;
+            if (!id) return;
+            if (!devices[id]) deviceCount++;
+            devices[id] = { device: d, localName: res.localName || "", rssi: res.rssi, uuids: res.uuids };
+            render();
+          });
+        })
+        .then(function () {
+          if (finished) { try { client.stopLEScan(); } catch (e) {} return; }
+          scanning = true;
+          render();
+          timer = setTimeout(function () {
+            stopScan().then(function () { render(); });
+          }, 15000);
+        })
+        .catch(function (err) { fail(err); });
+    });
+  }
+
   /* ---------- navigator.bluetooth ---------- */
   var bluetooth = {
     requestDevice: function (options) {
@@ -290,12 +493,7 @@
       return ensureInitialized()
         .then(function () { return ensureEnabled(); })
         .then(function () {
-          return getBleClient().requestDevice({
-            services: scanServices,
-            optionalServices: optionalServices,
-            allowDuplicates: false,
-            scanTimeout: 15000
-          });
+          return btScanAndPickDevice(scanServices, optionalServices);
         })
         .then(function (device) {
           if (!device || !device.deviceId) throw new Error("No device selected.");
