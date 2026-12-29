@@ -1372,9 +1372,19 @@
      자동(오토)은 온도 기준으로 동작하므로 이 순환에 넣지 않는다. */
   const VARIANT_IDS = ["preheat", "bypass"];
   const VARIANT_OF_MODE = { "전열": "preheat", "바이패스": "bypass" };
+  const VARIANT_MODES = ["전열", "바이패스"];
   const VARIANT_STEPS = ["normal", "exhaust", "supply"];
   const VARIANT_TEXT = { normal: "", exhaust: "배기", supply: "급기" };
   const VARIANT_JSON = { normal: "일반", exhaust: "배기", supply: "급기" };
+  /* v15: 전열/바이패스 3단 방식별 FAN·댐퍼 저장 키 분리
+     일반은 기존 키("전열", "바이패스") 그대로, 배기/급기는 "전열_배기", "전열_급기" 처럼 방식 이름을 붙인 키를 쓴다 */
+  function variantJsonKey(mode, variant) { return mode + "_" + VARIANT_JSON[variant]; }
+  function activeVariantOf(mode) { return VARIANT_OF_MODE[mode] ? getVariant(VARIANT_OF_MODE[mode]) : "normal"; }
+  function variantModeKey(mode, variant) {
+    const v = variant || activeVariantOf(mode);
+    if (v !== "exhaust" && v !== "supply") return mode;
+    return mode + "_" + VARIANT_JSON[v];
+  }
   function getVariant(id) {
     const v = lsGet("sb_var_" + id);
     return VARIANT_STEPS.indexOf(v) >= 0 ? v : "normal";
@@ -1438,18 +1448,17 @@
   /* 룸컨트롤러 우측 상단 배기/급기 표시등(LED 인디케이터) 상태 — 클릭 기능 없음
      - 전원 OFF면 둘 다 꺼짐
      - 활성 운전 모드(자동 포함)가 하나도 없으면 둘 다 꺼짐 (rcFanMode의 '자동' 폴백을 쓰지 않는다)
-     - 전열/바이패스 3단(exhaust/supply)이면 해당 쪽만: 배기 = 노랑, 급기 = 파랑
-     - normal 이거나 그 외 모드(자동·AI모드·청정·취침·결로·건조)는 그 모드의 sb_fan_{모드}_{sa|ea} 상태를 따른다
+     - v15: 전열/바이패스 3단(일반/배기/급기)도 해당 방식 전용으로 저장된 급기/배기 FAN 상태를 따른다
+       (기본값: 배기 = 배기만 운전 + 노랑, 급기 = 급기만 운전 + 파랑, 사용자가 바꾸면 그 값 그대로)
+     - 그 외 모드(자동·AI모드·청정·취침·결로·건조)는 그 모드의 sb_fan_{모드}_{sa|ea} 상태를 따른다
      - AI모드 + 결로/건조 서브 모드가 같이 켜져 있으면 동작 중인 서브 모드(결로모드/건조모드)의 팬 상태를 따른다 */
   function rcIndicatorState() {
     if (!S.power) return { exhaust: false, supply: false, yellow: false };
     const modeId = rcActiveModeId();
     if (!modeId) return { exhaust: false, supply: false, yellow: false };
     const variant = VARIANT_IDS.indexOf(modeId) >= 0 ? getVariant(modeId) : "normal";
-    if (variant === "exhaust") return { exhaust: true, supply: false, yellow: true };
-    if (variant === "supply") return { exhaust: false, supply: true, yellow: false };
     const fm = MODE_FAN_NAME[modeId];
-    return { exhaust: getFan(fm, "ea"), supply: getFan(fm, "sa"), yellow: false };
+    return { exhaust: getFan(fm, "ea"), supply: getFan(fm, "sa"), yellow: variant === "exhaust" };
   }
 
   /* ============================================================
@@ -1537,12 +1546,26 @@
     return side === "sa" ? d[0] : d[1];
   }
 
-  /* per-mode 급기/배기 FAN 상태 (sb_fan_{모드}_sa / sb_fan_{모드}_ea: "1" 운전, "0" 정지, 기본 운전) */
+  /* per-mode 급기/배기 FAN 상태 (sb_fan_{모드}_{sa|ea}: "1" 운전, "0" 정지, 기본 운전)
+     v15: 전열/바이패스 배기·급기는 방식 전용 키를 쓰고, 전용 키가 없을 때의 기본값은
+     배기 = 배기 FAN만 운전, 급기 = 급기 FAN만 운전이다 (사용자가 바꾸면 그 값 그대로 저장) */
+  function getFanByVariant(mode, variant, side) {
+    const v = variant || activeVariantOf(mode);
+    const raw = lsGet("sb_fan_" + variantModeKey(mode, v) + "_" + side);
+    if (raw === "1") return true;
+    if (raw === "0") return false;
+    if (v === "exhaust") return side === "ea";
+    if (v === "supply") return side === "sa";
+    return true;
+  }
+  function setFanByVariant(mode, variant, side, on) {
+    lsSet("sb_fan_" + variantModeKey(mode, variant) + "_" + side, on ? "1" : "0");
+  }
   function getFan(mode, side) {
-    return lsGet("sb_fan_" + mode + "_" + side) !== "0";
+    return getFanByVariant(mode, activeVariantOf(mode), side);
   }
   function setFan(mode, side, on) {
-    lsSet("sb_fan_" + mode + "_" + side, on ? "1" : "0");
+    setFanByVariant(mode, activeVariantOf(mode), side, on);
   }
 
   /* sensor modes: 'auto' = 센서 자동 로직(기본), 'manual' = 수동 조작 모드 */
@@ -1575,9 +1598,25 @@
     if (v === "0" || v === "1" || v === "2") return parseInt(v, 10);
     return (DMAP_DEF[mode] || DMAP_DEF["결로모드"])[i];
   }
-  function getPos(mode, i) {
-    const p = getPosRaw(mode, i);
+  /* v15: 배기/급기 방식 전용 저장값이 있으면 그것을, 없으면 기존 모드(일반) 저장값·디폴트를 그대로 이어받는다 */
+  function getPosByVariant(mode, variant, i) {
+    const v = variant || activeVariantOf(mode);
+    let p = null;
+    if (v === "exhaust" || v === "supply") {
+      const raw = lsGet("sb_dpos_" + variantModeKey(mode, v) + "_" + i);
+      if (raw === "0" || raw === "1" || raw === "2") p = parseInt(raw, 10);
+    }
+    if (p === null) p = getPosRaw(mode, i);
     return (getStep(i) === 2 && p === 2) ? 1 : p;
+  }
+  function getPos(mode, i) {
+    return getPosByVariant(mode, activeVariantOf(mode), i);
+  }
+  function setPosByVariant(mode, variant, i, p) {
+    lsSet("sb_dpos_" + variantModeKey(mode, variant) + "_" + i, String(p));
+  }
+  function setPos(mode, i, p) {
+    setPosByVariant(mode, activeVariantOf(mode), i, p);
   }
 
   /* DC / AC damper names (sb_dc_name_{i}, sb_ac_name_{i}) */
@@ -1599,7 +1638,7 @@
     if (!t || t === ("AC " + (i + 1))) lsDel("sb_ac_name_" + i);
     else lsSet("sb_ac_name_" + i, t);
   }
-  function getAcPos(mode, i) {
+  function getAcPosRaw(mode, i) {
     let v = lsGet("sb_acpos_" + mode + "_" + i);
     /* 결로 1단계 / 2단계: 전용 키가 없으면 결로모드 키로 대체 (읽기만, 저장 안 함) */
     if (v !== "0" && v !== "1" && (mode === "결로1단계" || mode === "결로2단계")) {
@@ -1608,6 +1647,24 @@
     }
     if (v === "0" || v === "1") return parseInt(v, 10);
     return (AC_DEF[mode] || AC_DEF["결로모드"])[i];
+  }
+  /* v15: 배기/급기 방식 전용 저장값이 있으면 그것을, 없으면 기존 모드(일반) 저장값·디폴트를 그대로 이어받는다 */
+  function getAcPosByVariant(mode, variant, i) {
+    const v = variant || activeVariantOf(mode);
+    if (v === "exhaust" || v === "supply") {
+      const raw = lsGet("sb_acpos_" + variantModeKey(mode, v) + "_" + i);
+      if (raw === "0" || raw === "1") return parseInt(raw, 10);
+    }
+    return getAcPosRaw(mode, i);
+  }
+  function getAcPos(mode, i) {
+    return getAcPosByVariant(mode, activeVariantOf(mode), i);
+  }
+  function setAcPosByVariant(mode, variant, i, p) {
+    lsSet("sb_acpos_" + variantModeKey(mode, variant) + "_" + i, String(p));
+  }
+  function setAcPos(mode, i, p) {
+    setAcPosByVariant(mode, activeVariantOf(mode), i, p);
   }
 
   /* filter alarm thresholds */
@@ -2619,7 +2676,7 @@
         pb.dataset.pos = String(p);
         pb.addEventListener("click", () => {
           pushUndo();
-          lsSet("sb_dpos_" + dmode + "_" + i, String(p));
+          setPos(dmode, i, p);
           renderDm();
           renderRecipe();
           updateJson();
@@ -2650,7 +2707,7 @@
         pb.dataset.pos = String(p);
         pb.addEventListener("click", () => {
           pushUndo();
-          lsSet("sb_acpos_" + dmode + "_" + j, String(p));
+          setAcPos(dmode, j, p);
           renderDm();
           renderRecipe();
           updateJson();
@@ -2885,18 +2942,30 @@
     });
     const fan = {};
     VSP_MODES.forEach(m => {
-      fan[m] = { "급기": getFan(m, "sa") ? "운전" : "정지", "배기": getFan(m, "ea") ? "운전" : "정지" };
+      fan[m] = { "급기": getFanByVariant(m, "normal", "sa") ? "운전" : "정지", "배기": getFanByVariant(m, "normal", "ea") ? "운전" : "정지" };
+    });
+    /* v15: 전열/바이패스 3단 방식별 FAN (전열_일반/전열_배기/전열_급기, 바이패스_일반/바이패스_배기/바이패스_급기) */
+    VARIANT_MODES.forEach(m => {
+      VARIANT_STEPS.forEach(v => {
+        fan[variantJsonKey(m, v)] = { "급기": getFanByVariant(m, v, "sa") ? "운전" : "정지", "배기": getFanByVariant(m, v, "ea") ? "운전" : "정지" };
+      });
     });
     const dc = [];
     for (let i = 0; i < 6; i++) {
       const pos = {};
-      DMODES.forEach(m => { pos[m] = POS_NAMES[getPos(m, i)]; });
+      DMODES.forEach(m => { pos[m] = POS_NAMES[getPosByVariant(m, "normal", i)]; });
+      VARIANT_MODES.forEach(m => {
+        VARIANT_STEPS.forEach(v => { pos[variantJsonKey(m, v)] = POS_NAMES[getPosByVariant(m, v, i)]; });
+      });
       dc.push({ "채널": "DC " + (i + 1), "이름": getDcName(i), "스텝": getStep(i), "위치": pos });
     }
     const ac = [];
     for (let i = 0; i < 2; i++) {
       const pos = {};
-      DMODES.forEach(m => { pos[m] = POS_NAMES[getAcPos(m, i)]; });
+      DMODES.forEach(m => { pos[m] = POS_NAMES[getAcPosByVariant(m, "normal", i)]; });
+      VARIANT_MODES.forEach(m => {
+        VARIANT_STEPS.forEach(v => { pos[variantJsonKey(m, v)] = POS_NAMES[getAcPosByVariant(m, v, i)]; });
+      });
       ac.push({ "채널": "AC " + (i + 1), "이름": getAcName(i), "제어": "EVS02BM R/C 2선 명령", "위치": pos });
     }
     const labels = {};
@@ -3350,18 +3419,22 @@
     }
     const fan = obj["팬"];
     if (fan && typeof fan === "object" && !Array.isArray(fan)) {
-      VSP_MODES.forEach(m => {
-        const e = fan[m];
+      const applyFanEntry = (m, variant, e) => {
         if (!e || typeof e !== "object") return;
         [["급기", "sa", "급기(SA)"], ["배기", "ea", "배기(EA)"]].forEach(def => {
           let v = e[def[0]];
           if (v == null) v = e[def[2]];
           if (v == null) return;
-          if (typeof v === "boolean") { setFan(m, def[1], v); n++; return; }
+          if (typeof v === "boolean") { setFanByVariant(m, variant, def[1], v); n++; return; }
           const t = String(v).trim().toUpperCase();
-          if (t === "운전" || t === "ON" || t === "1") { setFan(m, def[1], true); n++; }
-          else if (t === "정지" || t === "OFF" || t === "0") { setFan(m, def[1], false); n++; }
+          if (t === "운전" || t === "ON" || t === "1") { setFanByVariant(m, variant, def[1], true); n++; }
+          else if (t === "정지" || t === "OFF" || t === "0") { setFanByVariant(m, variant, def[1], false); n++; }
         });
+      };
+      VSP_MODES.forEach(m => { applyFanEntry(m, "normal", fan[m]); });
+      /* v15: 전열_일반/전열_배기/전열_급기, 바이패스_일반/바이패스_배기/바이패스_급기 */
+      VARIANT_MODES.forEach(m => {
+        VARIANT_STEPS.forEach(v => { applyFanEntry(m, v, fan[variantJsonKey(m, v)]); });
       });
     }
     const damper = obj["댐퍼"];
@@ -3381,7 +3454,16 @@
             let pv = pos[m];
             if (pv == null && DMODE_ALIAS[m] && pos[DMODE_ALIAS[m]] != null) pv = pos[DMODE_ALIAS[m]];
             const pi = POS_NAMES.indexOf(String(pv == null ? "" : pv).trim());
-            if (pi >= 0) { lsSet("sb_dpos_" + m + "_" + idx, String(pi)); n++; }
+            if (pi >= 0) { setPosByVariant(m, "normal", idx, pi); n++; }
+          });
+          /* v15: 방식별 위치 (전열_일반/전열_배기/전열_급기, 바이패스_일반/바이패스_배기/바이패스_급기) */
+          VARIANT_MODES.forEach(m => {
+            VARIANT_STEPS.forEach(v => {
+              const pv = pos[variantJsonKey(m, v)];
+              if (pv == null) return;
+              const pi = POS_NAMES.indexOf(String(pv).trim());
+              if (pi >= 0) { setPosByVariant(m, v, idx, pi); n++; }
+            });
           });
         }
       });
@@ -3399,7 +3481,15 @@
           DMODES.forEach(m => {
             const pv = String(pos[m] == null ? "" : pos[m]).trim();
             const pi = (pv === "열림") ? 1 : (pv === "닫힘" ? 0 : -1);
-            if (pi >= 0) { lsSet("sb_acpos_" + m + "_" + idx, String(pi)); n++; }
+            if (pi >= 0) { setAcPosByVariant(m, "normal", idx, pi); n++; }
+          });
+          /* v15: 방식별 위치 (전열_일반/전열_배기/전열_급기, 바이패스_일반/바이패스_배기/바이패스_급기) */
+          VARIANT_MODES.forEach(m => {
+            VARIANT_STEPS.forEach(v => {
+              const pv = String(pos[variantJsonKey(m, v)] == null ? "" : pos[variantJsonKey(m, v)]).trim();
+              const pi = (pv === "열림") ? 1 : (pv === "닫힘" ? 0 : -1);
+              if (pi >= 0) { setAcPosByVariant(m, v, idx, pi); n++; }
+            });
           });
         }
       });
@@ -3872,9 +3962,9 @@
   function refSetPos(ref, mode, name) {
     const pi = POS_NAMES.indexOf(name);
     if (pi < 0) return false;
-    if (ref[0] === "dc") { lsSet("sb_dpos_" + mode + "_" + ref[1], String(pi)); return true; }
+    if (ref[0] === "dc") { setPos(mode, ref[1], pi); return true; }
     if (pi > 1) return false;
-    lsSet("sb_acpos_" + mode + "_" + ref[1], String(pi));
+    setAcPos(mode, ref[1], pi);
     return true;
   }
   function recipeStepValue(key, s) {
