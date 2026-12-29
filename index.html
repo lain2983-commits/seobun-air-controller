@@ -374,10 +374,10 @@
   .mchip[data-id="ai"].on { color: var(--led-yellow); border-color: rgba(var(--led-yellow-rgb), .85); background: rgba(var(--led-yellow-rgb), .10); box-shadow: 0 0 12px rgba(var(--led-yellow-rgb), .30), inset 0 0 8px rgba(var(--led-yellow-rgb), .10); }
   .ico[data-id="ai"].on .ico-lbl { color: var(--led-yellow); text-shadow: 0 0 8px rgba(var(--led-yellow-rgb), .30); }
 
-  /* 청정: 보라 (#A78BFA / glow rgba(167,139,250,.28)) */
+  /* 청정: 초록 (#2EE87A / glow rgba(46,232,122,.28)) */
   .ico[data-id="clean"].on .ico-round,
-  .mchip[data-id="clean"].on { color: var(--led-purple); border-color: rgba(var(--led-purple-rgb), .85); background: rgba(var(--led-purple-rgb), .10); box-shadow: 0 0 12px rgba(var(--led-purple-rgb), .28), inset 0 0 8px rgba(var(--led-purple-rgb), .10); }
-  .ico[data-id="clean"].on .ico-lbl { color: var(--led-purple); text-shadow: 0 0 8px rgba(var(--led-purple-rgb), .28); }
+  .mchip[data-id="clean"].on { color: var(--led-green); border-color: rgba(var(--led-green-rgb), .85); background: rgba(var(--led-green-rgb), .10); box-shadow: 0 0 12px rgba(var(--led-green-rgb), .28), inset 0 0 8px rgba(var(--led-green-rgb), .10); }
+  .ico[data-id="clean"].on .ico-lbl { color: var(--led-green); text-shadow: 0 0 8px rgba(var(--led-green-rgb), .28); }
 
   /* 결로: 파랑 (#38BDF8 / glow rgba(56,189,248,.28)) */
   .ico[data-id="condense"].on .ico-round,
@@ -393,11 +393,11 @@
 
   /* 취침 / 살균: 밝은 흰 LED (generic .ico.on / .mchip.on, 위 모드 색과 겹치지 않음) */
 
-  /* 점검 / 필터 알람: 붉은색 */
-  .ico[data-id="check"].on .ico-round,
-  .ico[data-id="filter"].on .ico-round { color: var(--led-red); border-color: rgba(var(--led-red-rgb), .85); background: rgba(var(--led-red-rgb), .10); box-shadow: 0 0 12px rgba(var(--led-red-rgb), .38), inset 0 0 8px rgba(var(--led-red-rgb), .10); }
-  .ico[data-id="check"].on .ico-lbl,
-  .ico[data-id="filter"].on .ico-lbl { color: var(--led-red); text-shadow: 0 0 8px rgba(var(--led-red-rgb), .35); }
+  /* 점검 알람: 붉은색 / 필터 알람: 노란색 */
+  .ico[data-id="check"].on .ico-round { color: var(--led-red); border-color: rgba(var(--led-red-rgb), .85); background: rgba(var(--led-red-rgb), .10); box-shadow: 0 0 12px rgba(var(--led-red-rgb), .38), inset 0 0 8px rgba(var(--led-red-rgb), .10); }
+  .ico[data-id="check"].on .ico-lbl { color: var(--led-red); text-shadow: 0 0 8px rgba(var(--led-red-rgb), .35); }
+  .ico[data-id="filter"].on .ico-round { color: var(--led-yellow); border-color: rgba(var(--led-yellow-rgb), .85); background: rgba(var(--led-yellow-rgb), .10); box-shadow: 0 0 12px rgba(var(--led-yellow-rgb), .38), inset 0 0 8px rgba(var(--led-yellow-rgb), .10); }
+  .ico[data-id="filter"].on .ico-lbl { color: var(--led-yellow); text-shadow: 0 0 8px rgba(var(--led-yellow-rgb), .35); }
 
   /* 배지: 급기, 배기, 블루투스 (파랑) / 잠금 (빨강) */
   .bdg[data-id="supply"].on, .bdg[data-id="exhaust"].on, .bdg[data-id="link"].on { color: var(--led-blue); border-color: rgba(var(--led-blue-rgb), .7); background: rgba(var(--led-blue-rgb), .10); box-shadow: 0 0 10px rgba(var(--led-blue-rgb), .30); }
@@ -405,10 +405,19 @@
   .bdg[data-id="exhaust"].on.ind-yellow { color: var(--led-yellow); border-color: rgba(var(--led-yellow-rgb), .8); background: rgba(var(--led-yellow-rgb), .10); box-shadow: 0 0 10px rgba(var(--led-yellow-rgb), .30); }
   .bdg[data-id="lock"].on { color: var(--led-red); border-color: rgba(var(--led-red-rgb), .8); background: rgba(var(--led-red-rgb), .10); box-shadow: 0 0 10px rgba(var(--led-red-rgb), .32); }
 
-  /* filter alarm blink — GPU opacity pulse (red LED) */
+  /* filter / check alarm blink — GPU opacity pulse (2.2s) */
   .ico[data-id="filter"].on.blink .ico-round,
-  .ico[data-id="filter"].on.blink .ico-lbl { animation: filterAlarmBlink 2.2s ease-in-out infinite; will-change: opacity; }
+  .ico[data-id="filter"].on.blink .ico-lbl,
+  .ico[data-id="check"].on.blink .ico-round,
+  .ico[data-id="check"].on.blink .ico-lbl { animation: filterAlarmBlink 2.2s ease-in-out infinite; will-change: opacity; }
   @keyframes filterAlarmBlink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+
+  /* 건조 / 결로 ON 상태의 부드러운 숨쉬기 (2.2s ease-in-out, opacity 1 ↔ .45) */
+  .ico[data-id="dry"].on .ico-round,
+  .ico[data-id="dry"].on .ico-lbl,
+  .ico[data-id="condense"].on .ico-round,
+  .ico[data-id="condense"].on .ico-lbl { animation: modeBreath 2.2s ease-in-out infinite; will-change: opacity; }
+  @keyframes modeBreath { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
 
   /* keypad — graphite membrane keys on matte black */
   .keypad { position: relative; margin-top: 6px; padding: 25px 8px 6px; border-radius: 18px; background: linear-gradient(180deg, #1B1B1E 0%, #131315 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), inset 0 -1px 0 rgba(0, 0, 0, .5); }
@@ -582,18 +591,36 @@
   #recipeBody[data-rmode="cond"] { --rec-led: var(--led-blue-rgb); --rec-hex: var(--led-blue); }
   #recipeBody[data-rmode="ai"] { --rec-led: var(--led-yellow-rgb); --rec-hex: var(--led-yellow); }
   #recipeBody[data-rmode="auto"] { --rec-led: var(--led-green-rgb); --rec-hex: var(--led-green); }
-  .auto-row { margin-top: 5px; padding: 5px 6px 6px; border-radius: 11px; border: 1px solid var(--line); background: #0E0E10; }
-  .auto-row-head { display: flex; align-items: baseline; gap: 5px; margin: 0 2px 4px; min-width: 0; }
+  .auto-row { margin-top: 5px; padding: 6px 7px 7px; border-radius: 11px; border: 1px solid var(--line); background: #0E0E10; }
+  .auto-row-head { display: flex; align-items: baseline; gap: 5px; margin: 0 1px 5px; min-width: 0; }
   .auto-row-t { flex-shrink: 0; font-size: 12.5px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; white-space: nowrap; }
   .auto-row-s { min-width: 0; font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .auto-picks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
-  .auto-pick { min-height: 44px; padding: 0 2px; border-radius: 10px; border: 1.5px solid var(--line-2); background: #17171A; color: #8E8E97; font-family: inherit; font-size: 12px; font-weight: 800; letter-spacing: -0.02em; cursor: pointer; white-space: nowrap; transition: background .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .08s ease; }
-  .auto-pick:active { transform: scale(.96); }
-  .auto-pick.on { color: #FFFFFF; border-color: rgba(255, 255, 255, .65); background: rgba(255, 255, 255, .06); box-shadow: 0 0 9px rgba(255, 255, 255, .18); }
-  .auto-pick.on[data-m="전열"] { color: var(--led-orange); border-color: rgba(var(--led-orange-rgb), .85); background: rgba(var(--led-orange-rgb), .10); box-shadow: 0 0 10px rgba(var(--led-orange-rgb), .24); }
-  .auto-pick.on[data-m="바이패스"] { color: var(--led-teal); border-color: rgba(var(--led-teal-rgb), .85); background: rgba(var(--led-teal-rgb), .10); box-shadow: 0 0 10px rgba(var(--led-teal-rgb), .24); }
-  .auto-pick.on[data-m="배기"] { color: var(--led-yellow); border-color: rgba(var(--led-yellow-rgb), .85); background: rgba(var(--led-yellow-rgb), .10); box-shadow: 0 0 10px rgba(var(--led-yellow-rgb), .24); }
-  .auto-pick.on[data-m="급기"] { color: var(--led-blue); border-color: rgba(var(--led-blue-rgb), .85); background: rgba(var(--led-blue-rgb), .10); box-shadow: 0 0 10px rgba(var(--led-blue-rgb), .24); }
+  .auto-mode-row { display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: center; gap: 6px; margin: 0 1px 2px; min-width: 0; }
+  .auto-lbl { font-size: 11.5px; font-weight: 800; color: var(--muted); letter-spacing: -0.01em; white-space: nowrap; }
+  .auto-sel-wrap { position: relative; min-width: 0; }
+  .auto-sel-wrap::after { content: ""; position: absolute; right: 13px; top: 50%; width: 7px; height: 7px; border-right: 2px solid #A1A1AA; border-bottom: 2px solid #A1A1AA; transform: translateY(-68%) rotate(45deg); pointer-events: none; }
+  .auto-sel { display: block; width: 100%; min-width: 0; height: 44px; margin: 0; padding: 0 32px 0 11px; border-radius: 10px; border: 1.5px solid var(--line-2); background: #17171A; color: var(--text); font-family: inherit; font-size: 13px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; outline: none; cursor: pointer; -webkit-appearance: none; appearance: none; transition: border-color .15s ease, background .15s ease; }
+  .auto-sel:focus-visible { border-color: #F4F4F5; }
+  .auto-sel option { background: #17171A; color: #F4F4F5; }
+  .auto-sel[data-m^="전열"] { color: var(--led-orange); border-color: rgba(var(--led-orange-rgb), .65); background: rgba(var(--led-orange-rgb), .08); }
+  .auto-sel[data-m^="바이패스"] { color: var(--led-teal); border-color: rgba(var(--led-teal-rgb), .65); background: rgba(var(--led-teal-rgb), .08); }
+  .auto-fan-row { display: grid; grid-template-columns: 78px minmax(0, 1fr) 42px; align-items: center; gap: 5px; margin: 0 1px; min-width: 0; }
+  .auto-fan-lbl { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; }
+  .auto-fan-lbl.sa { color: var(--led-green); }
+  .auto-fan-lbl.ea { color: var(--led-blue); }
+  .auto-fan-na { padding: 1px 4px; border-radius: 999px; border: 1px solid var(--line-2); background: #1A1A1E; color: #A1A1AA; font-size: 9px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.4; }
+  .auto-range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; --led: var(--led-green-rgb); }
+  .auto-range.ea { --led: var(--led-blue-rgb); }
+  .auto-range::-webkit-slider-runnable-track { height: 8px; border-radius: 999px; background: linear-gradient(90deg, rgb(var(--led)) 0%, rgb(var(--led)) var(--fill, 50%), #27272A var(--fill, 50%), #27272A 100%); }
+  .auto-range::-moz-range-track { height: 8px; border-radius: 999px; background: #27272A; }
+  .auto-range::-moz-range-progress { height: 8px; border-radius: 999px; background: rgb(var(--led)); }
+  .auto-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; margin-top: -8px; border-radius: 50%; background: rgb(var(--led)); border: 3px solid #0A0A0B; box-shadow: 0 0 10px rgba(var(--led), .5), 0 2px 5px rgba(0, 0, 0, .6); }
+  .auto-range::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: rgb(var(--led)); border: 3px solid #0A0A0B; box-shadow: 0 0 10px rgba(var(--led), .5); }
+  .auto-fan-val { text-align: right; font-family: "JetBrains Mono", Pretendard, monospace; font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+  .auto-fan-val.sa { color: var(--led-green); text-shadow: 0 0 8px rgba(var(--led-green-rgb), .25); }
+  .auto-fan-val.ea { color: var(--led-blue); text-shadow: 0 0 8px rgba(var(--led-blue-rgb), .25); }
+  .auto-fan-row.off .auto-range { opacity: .35; }
+  .auto-fan-row.off .auto-fan-val { color: #8E8E97; text-shadow: none; }
   .rp-mode { display: flex; align-items: center; gap: 8px; margin: 0 2px 6px; min-width: 0; }
   .rp-mode-t { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; color: var(--rec-hex, var(--text)); letter-spacing: -0.02em; line-height: 1.2; white-space: nowrap; text-shadow: 0 0 8px rgba(var(--rec-led, var(--led-blue-rgb)), .28); }
   .rp-mode-t::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
@@ -1279,40 +1306,57 @@
     if (vt) vt.textContent = has ? VARIANT_TEXT[variant] : "";
   }
   const OLD_LOGIC_DEF = { condense: "결로모드", dry: "건조모드" };   /* 이전 JSON 로직 키 호환 */
+  /* AI모드의 서브 모드: AI모드 ON 상태에서는 결로/건조 둘 중 하나만 동시 점등(숨쉬기 깜빡임)할 수 있다 */
+  const AI_SUB_MODES = ["condense", "dry"];
   (function normalizeExclusiveModes() {
-    let kept = false;
+    let primary = null;
+    let sub = null;
     MODE_GROUP.forEach(id => {
       const on = id === "auto" ? S.auto : !!S.fn[id];
       if (!on) return;
-      if (!kept) { kept = true; return; }
+      if (AI_SUB_MODES.indexOf(id) >= 0) {
+        if (!sub) sub = id;
+        else if (id === "auto") S.auto = false; else S.fn[id] = false;
+        return;
+      }
+      if (!primary) { primary = id; return; }
       if (id === "auto") S.auto = false; else S.fn[id] = false;
     });
+    /* 결로/건조는 AI모드의 서브 모드이거나 단독일 때만 유지하고, 다른 주 모드와 함께면 해제한다 */
+    if (sub && primary && primary !== "ai") S.fn[sub] = false;
   })();
+
+  /* 현재 동작 중인 모드 id (AI모드 + 결로/건조 서브 모드가 켜져 있으면 동작 중인 서브 모드가 우선) */
+  function rcActiveModeId() {
+    if (S.auto) return "auto";
+    if (S.fn.ai) {
+      if (S.fn.condense) return "condense";
+      if (S.fn.dry) return "dry";
+      return "ai";
+    }
+    for (let i = 1; i < MODE_GROUP.length; i++) {
+      const id = MODE_GROUP[i];
+      if (S.fn[id]) return id;
+    }
+    return null;
+  }
 
   /* currently lit operating mode → per-mode fan state name (fallback 자동) */
   const MODE_FAN_NAME = { auto: "자동", preheat: "전열", bypass: "바이패스", clean: "청정", sleep: "취침", ai: "AI모드", condense: "결로모드", dry: "건조모드" };
   function rcFanMode() {
-    if (S.auto) return "자동";
-    for (let i = 1; i < MODE_GROUP.length; i++) {
-      const id = MODE_GROUP[i];
-      if (S.fn[id]) return MODE_FAN_NAME[id];
-    }
-    return "자동";
+    const id = rcActiveModeId();
+    return id ? MODE_FAN_NAME[id] : "자동";
   }
 
   /* 룸컨트롤러 우측 상단 배기/급기 표시등(LED 인디케이터) 상태 — 클릭 기능 없음
      - 전원 OFF면 둘 다 꺼짐
      - 활성 운전 모드(자동 포함)가 하나도 없으면 둘 다 꺼짐 (rcFanMode의 '자동' 폴백을 쓰지 않는다)
      - 전열/바이패스 3단(exhaust/supply)이면 해당 쪽만: 배기 = 노랑, 급기 = 파랑
-     - normal 이거나 그 외 모드(자동·AI모드·청정·취침·결로·건조)는 그 모드의 sb_fan_{모드}_{sa|ea} 상태를 따른다 */
+     - normal 이거나 그 외 모드(자동·AI모드·청정·취침·결로·건조)는 그 모드의 sb_fan_{모드}_{sa|ea} 상태를 따른다
+     - AI모드 + 결로/건조 서브 모드가 같이 켜져 있으면 동작 중인 서브 모드(결로모드/건조모드)의 팬 상태를 따른다 */
   function rcIndicatorState() {
     if (!S.power) return { exhaust: false, supply: false, yellow: false };
-    let modeId = S.auto ? "auto" : null;
-    if (!modeId) {
-      for (let i = 1; i < MODE_GROUP.length; i++) {
-        if (S.fn[MODE_GROUP[i]]) { modeId = MODE_GROUP[i]; break; }
-      }
-    }
+    const modeId = rcActiveModeId();
     if (!modeId) return { exhaust: false, supply: false, yellow: false };
     const variant = VARIANT_IDS.indexOf(modeId) >= 0 ? getVariant(modeId) : "normal";
     if (variant === "exhaust") return { exhaust: true, supply: false, yellow: true };
@@ -1684,7 +1728,7 @@
       const alarm = (it.id === "check" || it.id === "filter");
       const on = it.id === "auto" ? S.auto : !!S.fn[it.id];
       el.classList.toggle("on", alarm ? on : (on && S.power));
-      el.classList.toggle("blink", it.id === "filter" && on);
+      el.classList.toggle("blink", (it.id === "filter" || it.id === "check") && on);
       el.classList.toggle("gone", isHidden(it.id));
       const lblEl = el.querySelector(".ico-lbl");
       lblEl.textContent = lbl(it.id);
@@ -1882,8 +1926,18 @@
     if (S.lock) return;
     if (!S.power) return;
     pushUndo();
-    if (modeIsOn(id)) {
+    if (AI_SUB_MODES.indexOf(id) >= 0 && modeIsOn("ai")) {
+      /* AI모드 ON 상태: 결로/건조는 서브 모드로 동시 점등(숨쉬기 깜빡임) — AI모드는 그대로 두고 서브 모드만 토글 */
+      const on = !modeIsOn(id);
+      modeSet(id, on);
+      if (on) {
+        AI_SUB_MODES.forEach(m => { if (m !== id) modeSet(m, false); });
+        if (MODE_SYNC_NAME[id]) syncMode(MODE_SYNC_NAME[id]);
+      }
+    } else if (modeIsOn(id)) {
       modeSet(id, false);
+      /* AI모드를 끄면 함께 동작하던 결로/건조 서브 모드도 같이 해지 */
+      if (id === "ai") AI_SUB_MODES.forEach(m => { if (S.fn[m]) modeSet(m, false); });
     } else {
       MODE_GROUP.forEach(m => { if (m !== id) modeSet(m, false); });
       modeSet(id, true);
@@ -3304,7 +3358,8 @@
     "DC 6 댐퍼": ["dc", 5]
   };
   const RECIPE_NUM_KEYS = ["sb_recipe_base", "sb_recipe_run", "sb_recipe_cond_humi", "sb_recipe_cond_hold", "sb_recipe_ai_humi", "sb_recipe_ai_dew", "sb_recipe_ai_min", "sb_recipe_ai_max",
-    "sb_recipe_auto_low", "sb_recipe_auto_high", "sb_recipe_auto_low_mode", "sb_recipe_auto_mid_mode", "sb_recipe_auto_high_mode"];
+    "sb_recipe_auto_low", "sb_recipe_auto_high", "sb_recipe_auto_low_mode", "sb_recipe_auto_mid_mode", "sb_recipe_auto_high_mode",
+    "sb_recipe_auto_low_sa", "sb_recipe_auto_low_ea", "sb_recipe_auto_mid_sa", "sb_recipe_auto_mid_ea", "sb_recipe_auto_high_sa", "sb_recipe_auto_high_ea"];
   let recipeMode = ssGet("sb_recipe_tab") || "dry";
   if (["dry", "cond", "ai", "auto"].indexOf(recipeMode) < 0) recipeMode = "dry";
 
@@ -3439,9 +3494,13 @@
     if (isNaN(n) || n < 1 || n > 99) return fallback;
     return n;
   }
-  /* 오토모드 온도 기준 (실외 온도 구간별 전환 모드) — 기존 건조/결로/AI 저장값과 별도 키(sb_recipe_auto_*) 사용 */
-  const AUTO_MODE_OPTS = ["전열", "바이패스", "급기", "배기"];
-  const AUTO_DEF = { low: 5, high: 28, lowMode: "전열", midMode: "바이패스", highMode: "배기" };
+  /* 오토모드 온도 기준 (실외 온도 구간별 전환 모드 + FAN 속도) — 기존 건조/결로/AI 저장값과 별도 키(sb_recipe_auto_*) 사용 */
+  const AUTO_MODE_OPTS = ["전열", "전열 배기", "전열 급기", "바이패스", "바이패스 배기", "바이패스 급기"];
+  const AUTO_DEF = {
+    low: 5, high: 28,
+    lowMode: "전열", midMode: "바이패스", highMode: "바이패스 배기",
+    lowSa: 40, lowEa: 40, midSa: 60, midEa: 60, highSa: 80, highEa: 80
+  };
   function autoTemp(key, def) {
     const n = parseInt(lsGet(key), 10);
     if (isNaN(n)) return def;
@@ -3452,6 +3511,21 @@
   function autoModeOf(which) {
     const v = lsGet("sb_recipe_auto_" + which + "_mode");
     return AUTO_MODE_OPTS.indexOf(v) >= 0 ? v : AUTO_DEF[which + "Mode"];
+  }
+  function autoPct(v) {
+    const n = parseInt(v, 10);
+    if (isNaN(n)) return null;
+    return Math.min(99, Math.max(1, n));
+  }
+  function autoFanOf(which, side) {
+    const n = autoPct(lsGet("sb_recipe_auto_" + which + "_" + side));
+    return n === null ? AUTO_DEF[which + (side === "sa" ? "Sa" : "Ea")] : n;
+  }
+  /* 모드에 따른 FAN 방향: 배기/급기로 끝나면 해당 팬만 동작(exhaust/supply), 아니면 둘 다(both) */
+  function autoModeDir(m) {
+    if (/배기$/.test(m)) return "exhaust";
+    if (/급기$/.test(m)) return "supply";
+    return "both";
   }
   function autoStepTemp(which, delta) {
     const lo = autoLowVal();
@@ -3471,6 +3545,15 @@
     pushUndo();
     lsSet("sb_recipe_auto_" + which + "_mode", m);
     renderRecipe();
+    updateJson(true);
+  }
+  function setAutoFan(which, side, v) {
+    const n = autoPct(v);
+    if (n === null) return;
+    const key = "sb_recipe_auto_" + which + "_" + side;
+    if (lsGet(key) === String(n)) return;
+    pushUndo();
+    lsSet(key, String(n));
     updateJson(true);
   }
   function recipeOrdered(key) {
@@ -3506,9 +3589,9 @@
       "오토모드": {
         "저온_기준_°C": autoLowVal(),
         "고온_기준_°C": autoHighVal(),
-        "저온_시": autoModeOf("low"),
-        "적정_시": autoModeOf("mid"),
-        "고온_시": autoModeOf("high")
+        "저온_시": { "모드": autoModeOf("low"), "SA": autoFanOf("low", "sa"), "EA": autoFanOf("low", "ea") },
+        "적정_시": { "모드": autoModeOf("mid"), "SA": autoFanOf("mid", "sa"), "EA": autoFanOf("mid", "ea") },
+        "고온_시": { "모드": autoModeOf("high"), "SA": autoFanOf("high", "sa"), "EA": autoFanOf("high", "ea") }
       }
     };
   }
@@ -3588,8 +3671,21 @@
       v = parseInt(au["고온_기준_°C"], 10);
       if (!isNaN(v)) { lsSet("sb_recipe_auto_high", String(Math.min(45, Math.max(10, v)))); n++; }
       [["저온_시", "low"], ["적정_시", "mid"], ["고온_시", "high"]].forEach(pair => {
-        const m = String(au[pair[0]] == null ? "" : au[pair[0]]).trim();
-        if (AUTO_MODE_OPTS.indexOf(m) >= 0) { lsSet("sb_recipe_auto_" + pair[1] + "_mode", m); n++; }
+        const raw = au[pair[0]];
+        const z = pair[1];
+        if (typeof raw === "string") {
+          /* 이전 형식(문자열 모드만)도 계속 읽어들인다 */
+          const m = raw.trim();
+          if (AUTO_MODE_OPTS.indexOf(m) >= 0) { lsSet("sb_recipe_auto_" + z + "_mode", m); n++; }
+          return;
+        }
+        if (!raw || typeof raw !== "object") return;
+        const m = String(raw["모드"] == null ? "" : raw["모드"]).trim();
+        if (AUTO_MODE_OPTS.indexOf(m) >= 0) { lsSet("sb_recipe_auto_" + z + "_mode", m); n++; }
+        [["SA", "sa"], ["EA", "ea"]].forEach(sp => {
+          const pv = autoPct(raw[sp[0]]);
+          if (pv !== null) { lsSet("sb_recipe_auto_" + z + "_" + sp[1], String(pv)); n++; }
+        });
       });
     }
     return n;
@@ -3987,7 +4083,7 @@
     }
 
     if (recipeMode === "auto") {
-      body.appendChild(recipeModeHead("오토모드", "실외 온도 구간에 따라 모드 자동 전환"));
+      body.appendChild(recipeModeHead("오토모드", "실외 온도 구간에 따라 모드와 FAN 속도 자동 전환"));
       const lo = autoLowVal();
       const hi = autoHighVal();
       const tg = rcEl("div", "rp-grp");
@@ -4004,31 +4100,88 @@
 
       const mg = rcEl("div", "rp-grp");
       const mh = rcEl("div", "rp-grp-head");
-      mh.appendChild(rcEl("span", "rp-grp-t", "구간별 모드"));
+      mh.appendChild(rcEl("span", "rp-grp-t", "구간별 모드 · FAN 속도"));
+      mh.appendChild(rcEl("span", "rp-grp-s", "풍량 1~99%"));
       mg.appendChild(mh);
+      const fillOf = (v) => (((autoPct(v) || 1) - 1) / 98 * 100).toFixed(1) + "%";
       [
         ["low", "저온 시", lo + "°C 이하"],
         ["mid", "적정 시", lo + "~" + hi + "°C"],
         ["high", "고온 시", hi + "°C 이상"]
       ].forEach(def => {
+        const zone = def[0];
+        const cur = autoModeOf(zone);
+        const dir = autoModeDir(cur);
         const row = rcEl("div", "auto-row");
+        row.dataset.zone = zone;
+        row.dataset.dir = dir;
         const rh = rcEl("div", "auto-row-head");
         rh.appendChild(rcEl("span", "auto-row-t", def[1]));
         rh.appendChild(rcEl("span", "auto-row-s", def[2]));
         row.appendChild(rh);
-        const picks = rcEl("div", "auto-picks");
-        picks.setAttribute("role", "group");
-        picks.setAttribute("aria-label", def[1] + " 모드");
-        const cur = autoModeOf(def[0]);
+
+        const mrow = rcEl("div", "auto-mode-row");
+        const ml = rcEl("label", "auto-lbl", "모드");
+        ml.htmlFor = "autoMode_" + zone;
+        const selWrap = rcEl("div", "auto-sel-wrap");
+        const sel = document.createElement("select");
+        sel.className = "auto-sel";
+        sel.id = "autoMode_" + zone;
+        sel.dataset.zone = zone;
+        sel.dataset.m = cur;
+        sel.setAttribute("aria-label", def[1] + " 모드");
         AUTO_MODE_OPTS.forEach(m => {
-          const pb = rcEl("button", "auto-pick" + (cur === m ? " on" : ""), m);
-          pb.type = "button";
-          pb.dataset.m = m;
-          pb.setAttribute("aria-pressed", cur === m ? "true" : "false");
-          pb.addEventListener("click", () => setAutoMode(def[0], m));
-          picks.appendChild(pb);
+          const op = document.createElement("option");
+          op.value = m;
+          op.textContent = m;
+          if (m === cur) op.selected = true;
+          sel.appendChild(op);
         });
-        row.appendChild(picks);
+        sel.addEventListener("change", () => setAutoMode(zone, sel.value));
+        selWrap.appendChild(sel);
+        mrow.appendChild(ml);
+        mrow.appendChild(selWrap);
+        row.appendChild(mrow);
+
+        [["sa", "급기 SA"], ["ea", "배기 EA"]].forEach(f => {
+          const side = f[0];
+          const off = (side === "sa" && dir === "exhaust") || (side === "ea" && dir === "supply");
+          const pct = autoFanOf(zone, side);
+          const frow = rcEl("div", "auto-fan-row" + (off ? " off" : ""));
+          frow.dataset.side = side;
+          const fl = rcEl("span", "auto-fan-lbl " + side, f[1]);
+          if (off) fl.appendChild(rcEl("span", "auto-fan-na", "미사용"));
+          const rng = document.createElement("input");
+          rng.type = "range";
+          rng.className = "auto-range " + side;
+          rng.min = "1";
+          rng.max = "99";
+          rng.step = "1";
+          rng.value = String(pct);
+          rng.dataset.zone = zone;
+          rng.dataset.side = side;
+          rng.setAttribute("aria-label", def[1] + " " + f[1] + " 풍량 (%)");
+          rng.style.setProperty("--fill", fillOf(pct));
+          const rd = rcEl("span", "auto-fan-val " + side, pct + "%");
+          rng.addEventListener("input", () => {
+            const v = autoPct(rng.value);
+            if (v === null) return;
+            rd.textContent = v + "%";
+            rng.style.setProperty("--fill", fillOf(v));
+          });
+          rng.addEventListener("change", () => {
+            const v = autoPct(rng.value);
+            if (v === null) return;
+            rng.value = String(v);
+            rd.textContent = v + "%";
+            rng.style.setProperty("--fill", fillOf(v));
+            setAutoFan(zone, side, v);
+          });
+          frow.appendChild(fl);
+          frow.appendChild(rng);
+          frow.appendChild(rd);
+          row.appendChild(frow);
+        });
         mg.appendChild(row);
       });
       body.appendChild(mg);
