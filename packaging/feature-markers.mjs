@@ -20,6 +20,14 @@ export const REQUIRED_MARKERS = [
   ["되돌리기 스택", "const undoStack = [];"],
   ["레시피 1(건조)", "dry_ea3"],
   ["레시피 2(냉방)", "c2_ea3"],
+  ["데이터 설정 5번째 탭: 점검", 'data-rmode="check"'],
+  ["dry_config.h 젖음 기준", 'code: "DRY_WET_LEVEL"'],
+  ["dry_config.h k-NN k", 'code: "KNN_K"'],
+  ["점검 알람 정지 함수", "function setCheckAlarm(on)"],
+  ["AI 오류 폴백 함수", "function aiFallbackActive()"],
+  ["AI 상태 시뮬레이션", 'sdesc.id = "aiStateDesc"'],
+  ["오류시 안전규칙(JSON)", '"오류시_안전규칙": {'],
+  ["건조 설정 참조 안내", 'unote.id = "aiDryRefNote"'],
   ["서비스 워커 등록", 'navigator.serviceWorker.register("./sw.js")']
 ];
 
