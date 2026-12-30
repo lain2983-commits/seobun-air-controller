@@ -77,6 +77,7 @@
     this.uuid = normalizeUuid(info.uuid);
     this.service = null;
     this.value = null;
+    this._listeners = Object.create(null);
     this.properties = {
       broadcast: !!p.broadcast,
       read: !!p.read,
@@ -107,14 +108,39 @@
     return getBleClient().writeWithoutResponse(this._deviceId, this._serviceUuid, this.uuid, dv);
   };
 
+  WebBluetoothCharacteristic.prototype.addEventListener = function (type, listener) {
+    if (typeof listener !== "function") return;
+    if (!this._listeners[type]) this._listeners[type] = [];
+    if (this._listeners[type].indexOf(listener) === -1) this._listeners[type].push(listener);
+  };
+
+  WebBluetoothCharacteristic.prototype.removeEventListener = function (type, listener) {
+    var arr = this._listeners[type];
+    if (!arr) return;
+    var idx = arr.indexOf(listener);
+    if (idx !== -1) arr.splice(idx, 1);
+  };
+
+  WebBluetoothCharacteristic.prototype.dispatchEvent = function (event) {
+    var arr = this._listeners[event && event.type];
+    if (arr) {
+      arr.slice().forEach(function (fn) {
+        try { fn.call(this, event); } catch (e) {}
+      }, this);
+    }
+    var handler = this["on" + (event && event.type)];
+    if (typeof handler === "function") {
+      try { handler.call(this, event); } catch (e) {}
+    }
+    return true;
+  };
+
   WebBluetoothCharacteristic.prototype.startNotifications = function () {
     var self = this;
     return getBleClient().startNotifications(this._deviceId, this._serviceUuid, this.uuid, function (dataView) {
       var evt = { type: "characteristicvaluechanged", target: self };
       self.value = dataView;
-      if (typeof self.oncharacteristicvaluechanged === "function") {
-        self.oncharacteristicvaluechanged(evt);
-      }
+      self.dispatchEvent(evt);
     });
   };
 

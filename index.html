@@ -2905,7 +2905,10 @@
 
   function btStopNotify() {
     try {
-      if (BT.rxChar && BT.rxHandler) BT.rxChar.removeEventListener("characteristicvaluechanged", BT.rxHandler);
+      if (BT.rxChar && BT.rxHandler) {
+        if (typeof BT.rxChar.removeEventListener === "function") BT.rxChar.removeEventListener("characteristicvaluechanged", BT.rxHandler);
+        if (BT.rxChar.oncharacteristicvaluechanged === BT.rxHandler) BT.rxChar.oncharacteristicvaluechanged = null;
+      }
     } catch (e) {}
     try {
       if (BT.rxChar && typeof BT.rxChar.stopNotifications === "function") {
@@ -3033,7 +3036,8 @@
             if (BT.rxBuf.length > 2048) BT.rxBuf = "";
           } catch (e) {}
         };
-        ch.addEventListener("characteristicvaluechanged", BT.rxHandler);
+        if (typeof ch.addEventListener === "function") ch.addEventListener("characteristicvaluechanged", BT.rxHandler);
+        else ch.oncharacteristicvaluechanged = BT.rxHandler;
         BT.rxState = "waiting";
         renderBtRx();
         return ch;
