@@ -791,6 +791,23 @@
   .bt-actions { margin-top: 8px; }
   .bt-actions .btn { width: 100%; }
 
+  /* v16: BLE Notify 실시간 수신 카드 */
+  .bt-rx-main { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: #0E0E10; font-size: 13.5px; font-weight: 800; color: var(--muted); }
+  .bt-rx-dot { width: 8px; height: 8px; border-radius: 50%; background: #38383E; flex-shrink: 0; transition: background .2s ease, box-shadow .2s ease; }
+  .bt-rx-main.on { color: var(--led-blue); }
+  .bt-rx-main.on .bt-rx-dot { background: var(--led-blue); box-shadow: 0 0 8px rgba(var(--led-blue-rgb), .85); }
+  .bt-rx-main.alive { color: var(--led-green); }
+  .bt-rx-main.alive .bt-rx-dot { background: var(--led-green); box-shadow: 0 0 8px rgba(var(--led-green-rgb), .85); }
+  .bt-rx-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 6px; }
+  .bt-rx-grid[hidden] { display: none; }
+  .bt-rx-cell { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 6px 6px 5px; border-radius: 11px; border: 1px solid var(--line); background: #0E0E10; }
+  .bt-rx-lbl { font-size: 10.5px; font-weight: 700; color: var(--muted); line-height: 1.2; white-space: nowrap; }
+  .bt-rx-val { font-family: "JetBrains Mono", Pretendard, monospace; font-size: 13px; font-weight: 800; color: var(--led-blue); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 0 8px rgba(var(--led-blue-rgb), .25); }
+  .bt-rx-val.st-normal { color: var(--led-green); text-shadow: 0 0 8px rgba(var(--led-green-rgb), .25); }
+  .bt-rx-val.st-caution { color: var(--led-yellow); text-shadow: 0 0 8px rgba(var(--led-yellow-rgb), .25); }
+  .bt-rx-val.st-condense { color: var(--led-red); text-shadow: 0 0 8px rgba(var(--led-red-rgb), .25); }
+  .bt-rx-raw { margin-top: 6px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: #0B0B0D; font-family: "JetBrains Mono", Pretendard, monospace; font-size: 10.5px; font-weight: 600; color: var(--muted); line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 
   /* ---------- Bottom 4-tab bar ---------- */
   .tabbar { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 60; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; width: 100%; max-width: 520px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: #0B0B0D; border-top: 1px solid var(--line); border-radius: 20px 20px 0 0; box-shadow: 0 -10px 24px -20px rgba(0, 0, 0, .9); }
@@ -1174,6 +1191,24 @@
         </details>
       </div>
 
+      <div class="card slim" id="btRxCard">
+        <div class="card-head">
+          <span class="card-title">실시간 수신</span>
+          <span class="card-sub" id="btRxMeta"></span>
+        </div>
+        <div class="bt-rx-main" id="btRxMain">
+          <span class="bt-rx-dot" aria-hidden="true"></span>
+          <span id="btRxStatus">미연결</span>
+        </div>
+        <div class="bt-rx-grid" id="btRxGrid" hidden>
+          <div class="bt-rx-cell"><span class="bt-rx-lbl">온도</span><span class="bt-rx-val" id="btRxTemp">--</span></div>
+          <div class="bt-rx-cell"><span class="bt-rx-lbl">습도</span><span class="bt-rx-val" id="btRxRh">--</span></div>
+          <div class="bt-rx-cell"><span class="bt-rx-lbl">이슬점</span><span class="bt-rx-val" id="btRxDew">--</span></div>
+          <div class="bt-rx-cell"><span class="bt-rx-lbl">상태</span><span class="bt-rx-val" id="btRxCond">--</span></div>
+        </div>
+        <div class="bt-rx-raw" id="btRxRaw">-</div>
+      </div>
+
       <div class="card acc" data-noswipe>
         <details class="adv" id="jsonDetails">
           <summary class="adv-sum">
@@ -1472,6 +1507,7 @@
     "0000fff0-0000-1000-8000-00805f9b34fb",
     "0000ffe5-0000-1000-8000-00805f9b34fb"
   ];
+  const CHAR_UUID_TX = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";   /* ESP32 -> 앱 Notify */
   const BT = {
     supported: !!(navigator && navigator.bluetooth),
     busy: false,
@@ -1479,7 +1515,15 @@
     name: "",
     device: null,
     server: null,
-    characteristic: null
+    characteristic: null,
+    rxChar: null,
+    rxHandler: null,
+    rxBuf: "",
+    rxState: "idle",
+    rxData: null,
+    rxRaw: "",
+    rxTime: "",
+    rxCount: 0
   };
 
   let editMode = false;
@@ -2826,12 +2870,34 @@
     if (sendBtn) sendBtn.classList.toggle("bt-on", BT.connected && !!BT.characteristic);
     const recipeSendBtnEl = document.getElementById("recipeSend");
     if (recipeSendBtnEl) recipeSendBtnEl.classList.toggle("bt-on", BT.connected && !!BT.characteristic);
+    renderBtRx();
+  }
+
+  function btStopNotify() {
+    try {
+      if (BT.rxChar && BT.rxHandler) BT.rxChar.removeEventListener("characteristicvaluechanged", BT.rxHandler);
+    } catch (e) {}
+    try {
+      if (BT.rxChar && typeof BT.rxChar.stopNotifications === "function") {
+        const p = BT.rxChar.stopNotifications();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      }
+    } catch (e) {}
+    BT.rxChar = null;
+    BT.rxHandler = null;
+    BT.rxBuf = "";
   }
 
   function btDisconnected() {
+    btStopNotify();
     BT.connected = false;
     BT.server = null;
     BT.characteristic = null;
+    BT.rxState = "idle";
+    BT.rxData = null;
+    BT.rxRaw = "";
+    BT.rxTime = "";
+    BT.rxCount = 0;
     renderAll();
     renderBt();
   }
@@ -2855,6 +2921,147 @@
     }).catch(() => null);
   }
 
+  /* v16: BLE Notify 실시간 수신 (ESP32 -> 앱 20바이트 청크, 줄바꿈 끝맺음 JSON) */
+  function findNotifyCharacteristic(server) {
+    return server.getPrimaryServices().then(services => {
+      let chain = Promise.resolve([]);
+      services.forEach(svc => {
+        chain = chain.then(all => svc.getCharacteristics().then(chars => all.concat(chars)).catch(() => all));
+      });
+      return chain;
+    }).then(chars => {
+      let fallback = null;
+      for (let i = 0; i < chars.length; i++) {
+        const p = chars[i].properties || {};
+        if (!(p.notify || p.indicate)) continue;
+        if ((chars[i].uuid || "").toLowerCase() === CHAR_UUID_TX) return chars[i];
+        if (!fallback) fallback = chars[i];
+      }
+      return fallback;
+    }).catch(() => null);
+  }
+
+  function btRxClock(d) {
+    const p = n => (n < 10 ? "0" + n : "" + n);
+    return p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+  }
+
+  function btHandleRxLine(line) {
+    const text = String(line || "").trim();
+    if (!text) return;
+    BT.rxCount += 1;
+    BT.rxTime = btRxClock(new Date());
+    BT.rxRaw = text;
+    let obj = null;
+    try { obj = JSON.parse(text); } catch (e) { obj = null; }
+    if (obj && typeof obj === "object") {
+      if (typeof obj.temp === "number" || typeof obj.rh === "number" || typeof obj.dewpoint === "number" || typeof obj.state === "string") {
+        BT.rxState = "data";
+        BT.rxData = {
+          temp: typeof obj.temp === "number" ? obj.temp : null,
+          rh: typeof obj.rh === "number" ? obj.rh : null,
+          dewpoint: typeof obj.dewpoint === "number" ? obj.dewpoint : null,
+          state: typeof obj.state === "string" ? obj.state : ""
+        };
+      } else if (obj.sensor === "waiting_sht40" || obj.status === "alive") {
+        BT.rxState = "alive";
+        BT.rxData = null;
+      } else if (typeof obj.err === "string") {
+        BT.rxState = "err";
+        BT.rxData = null;
+      } else {
+        BT.rxState = "other";
+        BT.rxData = null;
+      }
+    } else {
+      BT.rxState = "other";
+      BT.rxData = null;
+    }
+    renderBtRx();
+  }
+
+  function btStartNotify(server) {
+    if (!server) return Promise.resolve(null);
+    return findNotifyCharacteristic(server).then(ch => {
+      if (!ch || !BT.connected) return null;
+      return Promise.resolve(ch.startNotifications()).then(() => {
+        if (!BT.connected) return null;
+        const decoder = (typeof TextDecoder !== "undefined") ? new TextDecoder("utf-8") : null;
+        BT.rxChar = ch;
+        BT.rxHandler = function (ev) {
+          try {
+            const dv = ev && ev.target ? ev.target.value : null;
+            if (!dv) return;
+            const bytes = new Uint8Array(dv.buffer, dv.byteOffset || 0, dv.byteLength);
+            BT.rxBuf += decoder ? decoder.decode(bytes, { stream: true }) : String.fromCharCode.apply(null, bytes);
+            let idx;
+            while ((idx = BT.rxBuf.indexOf("\n")) >= 0) {
+              const line = BT.rxBuf.slice(0, idx).replace(/\r+$/, "");
+              BT.rxBuf = BT.rxBuf.slice(idx + 1);
+              btHandleRxLine(line);
+            }
+            if (BT.rxBuf.length > 2048) BT.rxBuf = "";
+          } catch (e) {}
+        };
+        ch.addEventListener("characteristicvaluechanged", BT.rxHandler);
+        BT.rxState = "waiting";
+        renderBtRx();
+        return ch;
+      }).catch(() => null);
+    }).catch(() => null);
+  }
+
+  function btRxNum(v, unit) {
+    return (typeof v === "number" && isFinite(v)) ? v.toFixed(2) + unit : "--";
+  }
+
+  function renderBtRx() {
+    const main = document.getElementById("btRxMain");
+    const st = document.getElementById("btRxStatus");
+    const meta = document.getElementById("btRxMeta");
+    const grid = document.getElementById("btRxGrid");
+    const raw = document.getElementById("btRxRaw");
+    if (!main || !st) return;
+    main.classList.remove("on", "alive");
+    grid.hidden = true;
+    if (!BT.connected) {
+      st.textContent = "미연결";
+      meta.textContent = "";
+      raw.textContent = "-";
+      return;
+    }
+    if (BT.rxState === "data" && BT.rxData) {
+      const d = BT.rxData;
+      main.classList.add("on");
+      st.textContent = "수신 중";
+      grid.hidden = false;
+      document.getElementById("btRxTemp").textContent = btRxNum(d.temp, "°C");
+      document.getElementById("btRxRh").textContent = btRxNum(d.rh, "%");
+      document.getElementById("btRxDew").textContent = btRxNum(d.dewpoint, "°C");
+      const condEl = document.getElementById("btRxCond");
+      const key = String(d.state || "").toUpperCase();
+      const map = { NORMAL: ["정상", "st-normal"], CAUTION: ["주의", "st-caution"], CONDENSE: ["결로", "st-condense"] };
+      const m = map[key];
+      condEl.textContent = m ? m[0] : (d.state || "--");
+      condEl.classList.remove("st-normal", "st-caution", "st-condense");
+      if (m) condEl.classList.add(m[1]);
+    } else if (BT.rxState === "alive") {
+      main.classList.add("alive");
+      st.textContent = "보드 정상 (센서 대기)";
+    } else if (BT.rxState === "err") {
+      main.classList.add("on");
+      st.textContent = "센서 오류";
+    } else if (BT.rxState === "other") {
+      main.classList.add("on");
+      st.textContent = "수신됨";
+    } else {
+      main.classList.add("on");
+      st.textContent = "수신 대기 중";
+    }
+    meta.textContent = BT.rxTime ? (BT.rxTime + ", " + BT.rxCount + "회") : "";
+    raw.textContent = BT.rxRaw || "-";
+  }
+
   function btConnectFlow() {
     BT.busy = true;
     renderBt();
@@ -2873,12 +3080,21 @@
         BT.characteristic = ch || null;
         BT.connected = true;
         BT.busy = false;
+        BT.rxState = "waiting";
+        BT.rxData = null;
+        BT.rxRaw = "";
+        BT.rxTime = "";
+        BT.rxCount = 0;
+        BT.rxBuf = "";
         renderAll();
         renderBt();
+        return btStartNotify(BT.server);
       })
       .catch(() => {
+        btStopNotify();
         BT.busy = false;
         BT.connected = false;
+        BT.rxState = "idle";
         renderAll();
         renderBt();
       });
