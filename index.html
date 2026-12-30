@@ -291,7 +291,7 @@
   .ico.gone { visibility: hidden; pointer-events: none; }
 
   /* status badges — 2 x 3 LED indicator bank beside the gauge */
-  .lcd-badges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: 5px; width: clamp(138px, 42vw, 172px); }
+  .lcd-badges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: 5px; width: clamp(124px, 38vw, 172px); }
   .badge-row { display: contents; }
   .bdg { display: inline-flex; align-items: center; justify-content: center; gap: 2px; width: 100%; min-height: 40px; padding: 0 2px; border-radius: 10px; border: 1px solid var(--off-line); background: rgba(255, 255, 255, .015); color: var(--off-ink); font-family: inherit; font-size: clamp(11.5px, 3.1vw, 13px); font-weight: 800; line-height: 1; white-space: nowrap; cursor: pointer; overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: color .2s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease; }
   .bdg svg { width: 13px; height: 13px; flex-shrink: 0; }
@@ -317,16 +317,24 @@
   .fan-lv.on .fan-bar { background: linear-gradient(180deg, #00A8FF 0%, #2196F3 100%); border-color: #38BDF8; box-shadow: 0 0 8px rgba(0, 168, 255, .85), 0 0 2px rgba(0, 168, 255, .9); }
   .fan-lbl { font-size: 10px; font-weight: 700; color: #8E8E97; line-height: 1; letter-spacing: -0.01em; }
   .rc-cells { position: relative; flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 4px; }
-  .rc-cell { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; padding: 2px 4px 2px 6px; border-radius: 9px; border: 1px solid var(--sb, rgba(255, 255, 255, .08)); background: var(--sg, rgba(255, 255, 255, .028)); box-shadow: inset 0 0 10px var(--sb, rgba(255, 255, 255, .02)); overflow: hidden; transition: border-color .2s ease, background .2s ease, box-shadow .2s ease; }
+  .rc-cell { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; padding: 2px 2px 2px 4px; border-radius: 9px; border: 1px solid var(--sb, rgba(255, 255, 255, .08)); background: var(--sg, rgba(255, 255, 255, .028)); box-shadow: inset 0 0 10px var(--sb, rgba(255, 255, 255, .02)); overflow: hidden; transition: border-color .2s ease, background .2s ease, box-shadow .2s ease; }
   .rc-cell[data-sev="0"] { --sc: #2EE87A; }
   .rc-cell[data-sev="1"] { --sc: #FACC15; --sb: rgba(250, 204, 21, .55); --sg: rgba(250, 204, 21, .09); }
   .rc-cell[data-sev="2"] { --sc: #FB923C; --sb: rgba(251, 146, 60, .60); --sg: rgba(251, 146, 60, .10); }
   .rc-cell[data-sev="3"] { --sc: #FF4D5A; --sb: rgba(255, 77, 90, .68); --sg: rgba(255, 77, 90, .12); }
   .rc-k { font-size: 9.5px; font-weight: 800; color: #A1A1AA; letter-spacing: .02em; line-height: 1.1; white-space: nowrap; }
-  .rc-v { display: flex; align-items: baseline; gap: 2px; line-height: 1; white-space: nowrap; max-width: 100%; }
-  .rc-v b { font-family: "Barlow Condensed", "JetBrains Mono", Pretendard, sans-serif; font-size: 17px; font-weight: 700; color: #FFFFFF; letter-spacing: .01em; line-height: 1; text-shadow: 0 0 8px rgba(255, 255, 255, .14); }
-  .rc-v em { font-style: normal; font-size: 8.5px; font-weight: 700; color: #A1A1AA; letter-spacing: 0; }
+  .rc-v { display: flex; align-items: baseline; flex-wrap: nowrap; gap: 1px; line-height: 1; white-space: nowrap; max-width: 100%; min-width: 0; }
+  .rc-v b { font-family: "Barlow Condensed", "JetBrains Mono", Pretendard, sans-serif; font-size: 15px; font-weight: 700; color: #FFFFFF; letter-spacing: .01em; line-height: 1; text-shadow: 0 0 8px rgba(255, 255, 255, .14); white-space: nowrap; min-width: 0; }
+  .rc-v em { font-style: normal; font-size: 8.5px; font-weight: 700; color: #A1A1AA; letter-spacing: 0; white-space: nowrap; flex-shrink: 0; }
   .rc-s { font-size: 9.5px; font-weight: 800; color: var(--sc, #71717A); line-height: 1.1; white-space: nowrap; }
+  /* v18: 360px급 좁은 폰에서도 CO2 1000 ppm·24.3 °C가 잘리지 않게 상태 셀 폭 확보 */
+  @media (max-width: 380px) {
+    .lcd-panel { padding: 4px; gap: 3px; }
+    .fan-col { flex-basis: 22px; }
+    .lcd-badges { width: clamp(118px, 38vw, 172px); }
+    .bdg { font-size: 11px; }
+    .rc-v b { font-size: 14px; }
+  }
   .rc-hub { position: absolute; left: 50%; top: 50%; width: 24px; height: 24px; transform: translate(-50%, -50%); border-radius: 50%; z-index: 2; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 40%, #1C1C21 0%, #0B0B0D 72%); border: 1.5px solid rgba(255, 255, 255, .30); box-shadow: 0 0 0 3.5px #0C0C0E, 0 0 0 4.5px rgba(255, 255, 255, .08), 0 0 12px rgba(0, 0, 0, .9), inset 0 0 8px rgba(0, 0, 0, .8); pointer-events: none; }
   .rc-hub img { width: 15px; height: 15px; display: block; object-fit: contain; filter: brightness(0) invert(1) drop-shadow(0 0 4px rgba(255, 255, 255, .35)); transform-origin: center center; animation: fanSpin var(--fan-spd, 1.8s) linear infinite; will-change: transform; }
   @keyframes fanSpin { to { transform: rotate(-360deg); } }
