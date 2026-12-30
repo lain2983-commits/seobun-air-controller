@@ -307,45 +307,53 @@
   .bdg-pair .bdg { flex: 1 1 0; min-width: 0; padding: 0; }
   .bdg-ico svg { width: 17px; height: 17px; }
 
-  /* center gauge */
-  .gauge { position: relative; width: 100%; max-width: clamp(148px, 42vw, 186px); aspect-ratio: 1 / 1; margin: 0 auto; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-  .gauge .ring { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .ring .arc { fill: none; stroke: rgba(255, 255, 255, .09); stroke-width: 3.4; stroke-linecap: round; transition: stroke .25s ease, opacity .25s ease; }
-  .ring .arc.on { stroke: var(--led-blue); filter: drop-shadow(0 0 2px rgba(var(--led-blue-rgb), .65)); }
-  .g-core { position: absolute; inset: 9%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; text-align: center; color: var(--text); }
-  .g-label { max-width: 100%; font-size: clamp(11.5px, 3.2vw, 13px); font-weight: 800; letter-spacing: .05em; color: #A1A1AA; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .g-value { display: flex; align-items: baseline; justify-content: center; gap: 2px; line-height: 1; margin: 3px 0 3px; max-width: 100%; }
-  .g-value b { font-family: "DSEG7 Classic", "Barlow Condensed", Pretendard, sans-serif; font-weight: 700; font-size: clamp(26px, 7.0vw, 32px); color: #FFFFFF; text-shadow: 0 0 10px rgba(var(--led-blue-rgb), .28); letter-spacing: .02em; line-height: .95; }
-  .g-value em { font-style: normal; font-size: clamp(9px, 2.5vw, 10.5px); font-weight: 700; letter-spacing: .05em; color: #A1A1AA; line-height: 1; }
-  .qual { display: flex; gap: 2px; justify-content: center; max-width: 100%; overflow: hidden; }
-  .qual span { font-size: clamp(8.5px, 2.4vw, 10px); font-weight: 800; padding: 1.5px 3px; border-radius: 4px; color: #4A4A50; background: rgba(255, 255, 255, .04); line-height: 1.2; white-space: nowrap; }
-  .qual span.on { color: #0A0A0B; background: #F4F4F5; }
-  .g-sub { max-width: 100%; font-size: clamp(11px, 3vw, 12px); font-weight: 700; color: #8E8E97; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .fanblade { width: clamp(22px, 6.2vw, 26px); height: clamp(22px, 6.2vw, 26px); margin-top: 2px; filter: brightness(0) invert(1) drop-shadow(0 0 4px rgba(var(--led-blue-rgb), .45)); }
-  .fanblade img { width: 100%; height: 100%; display: block; object-fit: contain; transform-origin: center center; animation: fanSpin var(--fan-spd, 1.8s) linear infinite; will-change: transform; }
+  /* ===== v17: 룸컨트롤러 사각 LCD 패널 (풍량 바 + 2x2 상태 셀 + R 원형 허브) ===== */
+  .lcd-panel { position: relative; width: 100%; height: 130px; box-sizing: border-box; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .10); background: linear-gradient(180deg, #131316 0%, #0C0C0E 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), inset 0 0 14px rgba(0, 0, 0, .55); padding: 5px; display: flex; gap: 4px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .fan-col { flex: 0 0 26px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 2px 0 2px; }
+  .fan-lv { display: flex; align-items: center; justify-content: center; gap: 3px; height: 30px; }
+  .fan-n { font-family: "Barlow Condensed", Pretendard, sans-serif; font-size: 10.5px; font-weight: 700; color: #52525B; line-height: 1; width: 8px; text-align: center; transition: color .2s ease; }
+  .fan-bar { display: block; width: 8px; height: 26px; border-radius: 5px; background: #222228; border: 1px solid #2E2E36; box-sizing: border-box; transition: background .2s ease, border-color .2s ease, box-shadow .2s ease; }
+  .fan-lv.on .fan-n { color: #00A8FF; text-shadow: 0 0 6px rgba(0, 168, 255, .6); }
+  .fan-lv.on .fan-bar { background: linear-gradient(180deg, #00A8FF 0%, #2196F3 100%); border-color: #38BDF8; box-shadow: 0 0 8px rgba(0, 168, 255, .85), 0 0 2px rgba(0, 168, 255, .9); }
+  .fan-lbl { font-size: 10px; font-weight: 700; color: #8E8E97; line-height: 1; letter-spacing: -0.01em; }
+  .rc-cells { position: relative; flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .rc-cell { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; padding: 2px 4px 2px 6px; border-radius: 9px; border: 1px solid var(--sb, rgba(255, 255, 255, .08)); background: var(--sg, rgba(255, 255, 255, .028)); box-shadow: inset 0 0 10px var(--sb, rgba(255, 255, 255, .02)); overflow: hidden; transition: border-color .2s ease, background .2s ease, box-shadow .2s ease; }
+  .rc-cell[data-sev="0"] { --sc: #2EE87A; }
+  .rc-cell[data-sev="1"] { --sc: #FACC15; --sb: rgba(250, 204, 21, .55); --sg: rgba(250, 204, 21, .09); }
+  .rc-cell[data-sev="2"] { --sc: #FB923C; --sb: rgba(251, 146, 60, .60); --sg: rgba(251, 146, 60, .10); }
+  .rc-cell[data-sev="3"] { --sc: #FF4D5A; --sb: rgba(255, 77, 90, .68); --sg: rgba(255, 77, 90, .12); }
+  .rc-k { font-size: 9.5px; font-weight: 800; color: #A1A1AA; letter-spacing: .02em; line-height: 1.1; white-space: nowrap; }
+  .rc-v { display: flex; align-items: baseline; gap: 2px; line-height: 1; white-space: nowrap; max-width: 100%; }
+  .rc-v b { font-family: "Barlow Condensed", "JetBrains Mono", Pretendard, sans-serif; font-size: 17px; font-weight: 700; color: #FFFFFF; letter-spacing: .01em; line-height: 1; text-shadow: 0 0 8px rgba(255, 255, 255, .14); }
+  .rc-v em { font-style: normal; font-size: 8.5px; font-weight: 700; color: #A1A1AA; letter-spacing: 0; }
+  .rc-s { font-size: 9.5px; font-weight: 800; color: var(--sc, #71717A); line-height: 1.1; white-space: nowrap; }
+  .rc-hub { position: absolute; left: 50%; top: 50%; width: 24px; height: 24px; transform: translate(-50%, -50%); border-radius: 50%; z-index: 2; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 40%, #1C1C21 0%, #0B0B0D 72%); border: 1.5px solid rgba(255, 255, 255, .30); box-shadow: 0 0 0 3.5px #0C0C0E, 0 0 0 4.5px rgba(255, 255, 255, .08), 0 0 12px rgba(0, 0, 0, .9), inset 0 0 8px rgba(0, 0, 0, .8); pointer-events: none; }
+  .rc-hub img { width: 15px; height: 15px; display: block; object-fit: contain; filter: brightness(0) invert(1) drop-shadow(0 0 4px rgba(255, 255, 255, .35)); transform-origin: center center; animation: fanSpin var(--fan-spd, 1.8s) linear infinite; will-change: transform; }
   @keyframes fanSpin { to { transform: rotate(-360deg); } }
-  .lcd.off .g-core { opacity: .32; }
-  .lcd.off .g-value b { text-shadow: none; }
-  .lcd.off .fanblade { filter: brightness(0) invert(1); }
-  .lcd.off .fanblade img { animation-play-state: paused; }
+  .lcd.off .fan-col { opacity: .55; }
+  .lcd.off .rc-hub img { animation-play-state: paused; }
+  .lcd.off .rc-hub { opacity: .6; }
+
+  /* v17: 결로 상태 슬림 바 (AC1~DC6 LED 행 바로 위) */
+  .cond-bar { display: flex; align-items: center; justify-content: center; gap: 6px; width: max-content; min-width: 190px; height: 22px; margin: 5px auto 0; padding: 0 16px; box-sizing: border-box; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .08); background: rgba(255, 255, 255, .03); font-size: 11px; font-weight: 800; line-height: 1; --cc: #71717A; transition: border-color .2s ease, background .2s ease; }
+  .cond-bar[data-st="normal"] { --cc: #2EE87A; border-color: rgba(46, 232, 122, .35); }
+  .cond-bar[data-st="caution"] { --cc: #FB923C; border-color: rgba(251, 146, 60, .45); background: rgba(251, 146, 60, .07); }
+  .cond-bar[data-st="condense"] { --cc: #FF4D5A; border-color: rgba(255, 77, 90, .55); background: rgba(255, 77, 90, .09); box-shadow: 0 0 10px rgba(255, 77, 90, .25); }
+  .cond-dot { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--cc); box-shadow: 0 0 7px var(--cc); transition: background .2s ease, box-shadow .2s ease; }
+  .cond-bar[data-st="idle"] .cond-dot { background: #52525B; box-shadow: none; }
+  .cond-k { color: #A1A1AA; font-weight: 700; }
+  .cond-v { color: var(--cc); text-shadow: 0 0 6px var(--cc); }
+  .cond-bar[data-st="idle"] .cond-v { text-shadow: none; }
 
   /* 예약 배지: 꺼짐예약 amber, 켜짐예약 cyan */
   .bdg[data-id="toff"].on { color: #F59E0B; border-color: rgba(245, 158, 11, .8); background: rgba(245, 158, 11, .10); box-shadow: 0 0 10px rgba(245, 158, 11, .30); }
   .bdg[data-id="ton"].on { color: #38BDF8; border-color: rgba(56, 189, 248, .8); background: rgba(56, 189, 248, .10); box-shadow: 0 0 10px rgba(56, 189, 248, .30); }
-
-  /* 게이지 안쪽 예약 표시: 꺼짐예약/켜짐예약이 잡혀 있을 때만 표시(꺼져 있으면 숨김), 690 ppm·습도 줄과 겹치지 않는 하단 여백에 배치 */
-  .g-resv { position: absolute; left: 50%; bottom: 1px; transform: translateX(-50%); z-index: 2; display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 18px; padding: 0 8px; border-radius: 999px; border: 1px solid rgba(245, 158, 11, .9); background: #0B0B0D; color: #FBBF24; font-family: Pretendard, sans-serif; font-size: 10.5px; font-weight: 900; letter-spacing: 0; line-height: 1; white-space: nowrap; box-shadow: 0 0 10px rgba(245, 158, 11, .38); pointer-events: none; }
-  .g-resv[hidden] { display: none; }
-  .g-resv .g-resv-v { font-family: "JetBrains Mono", Pretendard, sans-serif; font-size: 9.5px; font-weight: 800; }
-  .g-resv.ton { border-color: rgba(56, 189, 248, .9); color: #38BDF8; box-shadow: 0 0 10px rgba(56, 189, 248, .38); }
-  .g-resv.both { border-color: rgba(226, 232, 240, .85); color: #E2E8F0; box-shadow: 0 0 10px rgba(226, 232, 240, .30); }
 
   /* edit mode outlines */
   .panel.editing .ico.gone, .panel.editing .bdg.gone { visibility: visible; pointer-events: auto; opacity: .45; }
   .panel.editing .ico .ico-round { outline: 1.5px dashed rgba(255, 255, 255, .6); outline-offset: 3px; }
   .panel.editing .ico .ico-lbl { color: #FFFFFF; }
   .panel.editing .bdg:not(.bdg-ind) { outline: 1.5px dashed rgba(255, 255, 255, .6); outline-offset: 3px; }
-  .panel.editing .g-label { outline: 1.5px dashed rgba(255, 255, 255, .6); outline-offset: 3px; border-radius: 4px; }
 
   /* ===== UNIFIED MODE LED ACCENT COLORS (Tab1 tiles + Tab2/3/4 mode chips) ===== */
   /* 자동(AUTO): 초록 */
@@ -1002,24 +1010,20 @@
         <div class="lcd" id="lcd">
           <div class="lcd-top">
             <div class="lcd-gauge">
-              <div class="gauge" id="gauge" role="button" tabindex="0" aria-label="계기 표시. 탭하면 표시 항목이 바뀝니다.">
-              <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
-                <circle class="arc" data-i="0" cx="60" cy="60" r="53" pathLength="100" stroke-dasharray="20 80" transform="rotate(-81 60 60)"/>
-                <circle class="arc" data-i="1" cx="60" cy="60" r="53" pathLength="100" stroke-dasharray="20 80" transform="rotate(9 60 60)"/>
-                <circle class="arc" data-i="2" cx="60" cy="60" r="53" pathLength="100" stroke-dasharray="20 80" transform="rotate(99 60 60)"/>
-                <circle class="arc" data-i="3" cx="60" cy="60" r="53" pathLength="100" stroke-dasharray="20 80" transform="rotate(189 60 60)"/>
-                <circle cx="60" cy="60" r="43" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="1"/>
-              </svg>
-              <div class="g-core">
-                <div class="g-label" id="gLabel">CO2</div>
-                <div class="g-value"><b id="gVal">690</b><em id="gUnit">ppm</em></div>
-                <div class="qual" id="gQual">
-                  <span data-i="0">좋음</span><span data-i="1">보통</span><span data-i="2">나쁨</span><span data-i="3">매우나쁨</span>
+              <div class="lcd-panel" id="rcLcd" role="group" aria-label="실내 공기 상태와 풍량">
+                <div class="fan-col" id="fanCol" role="img" aria-label="풍량 2단">
+                  <div class="fan-lv" data-lv="3"><span class="fan-n">3</span><i class="fan-bar"></i></div>
+                  <div class="fan-lv" data-lv="2"><span class="fan-n">2</span><i class="fan-bar"></i></div>
+                  <div class="fan-lv" data-lv="1"><span class="fan-n">1</span><i class="fan-bar"></i></div>
+                  <span class="fan-lbl">풍량</span>
                 </div>
-                <div class="g-sub" id="gSub">습도 46%</div>
-                <div class="fanblade" id="fanBlade"><img src="seobun-o-spin.png" alt="" aria-hidden="true" draggable="false"></div>
-              </div>
-              <div class="g-resv" id="gResv" hidden aria-live="polite"><span class="g-resv-k">예약</span><span class="g-resv-v" id="gResvVal"></span></div>
+                <div class="rc-cells" id="rcCells">
+                  <div class="rc-cell" id="rcCo2" data-sev="0"><span class="rc-k">CO2</span><span class="rc-v"><b id="rcCo2Val">690</b><em>ppm</em></span><span class="rc-s" id="rcCo2St">좋음</span></div>
+                  <div class="rc-cell" id="rcTemp" data-sev="n"><span class="rc-k">온도</span><span class="rc-v"><b id="rcTempVal">--.-</b><em>°C</em></span><span class="rc-s" id="rcTempSt">대기</span></div>
+                  <div class="rc-cell" id="rcRh" data-sev="0"><span class="rc-k">습도</span><span class="rc-v"><b id="rcRhVal">46</b><em>%</em></span><span class="rc-s" id="rcRhSt">정상</span></div>
+                  <div class="rc-cell" id="rcDew" data-sev="n"><span class="rc-k">이슬점</span><span class="rc-v"><b id="rcDewVal">--.-</b><em>°C</em></span><span class="rc-s" id="rcDewSt">대기</span></div>
+                  <div class="rc-hub" aria-hidden="true"><img id="rcHubImg" src="seobun-o-spin.png" alt="" draggable="false"></div>
+                </div>
               </div>
             </div>
 
@@ -1028,6 +1032,9 @@
               <div class="badge-row" id="badgeRight"></div>
             </div>
           </div>
+
+          <!-- v17: 결로 상태 슬림 한 줄 바 (BLE state 연동) -->
+          <div class="cond-bar" id="condBar" data-st="idle" role="status"><span class="cond-dot"></span><span class="cond-k">결로 상태</span><span class="cond-v" id="condVal">대기</span></div>
 
           <!-- v14: 댐퍼 현황 LED 바 8칸 (AC1, AC2, DC1~DC6, 위 라벨 + 아래 세로 LED 바, 읽기 전용) -->
           <div class="dm-leds" id="dmLeds" role="group" aria-label="댐퍼 현황"></div>
@@ -2107,63 +2114,86 @@
     return "";
   }
 
+  /* v17: 사각 LCD 패널 (풍량 바, 2x2 상태 셀, 결로 상태 바) 렌더링 */
+  function rcSetCell(id, valTxt, stTxt, sev) {
+    const cell = document.getElementById(id);
+    if (!cell) return;
+    const b = cell.querySelector(".rc-v b");
+    const st = cell.querySelector(".rc-s");
+    if (b) b.textContent = valTxt;
+    if (st) st.textContent = stTxt;
+    cell.dataset.sev = (sev === null || sev === undefined) ? "n" : String(sev);
+    cell.setAttribute("aria-label", cell.querySelector(".rc-k").textContent + " " + valTxt + (cell.querySelector(".rc-v em") ? cell.querySelector(".rc-v em").textContent : "") + " " + stTxt);
+  }
+  function rcFmt1(v) { return (Math.round(v * 10) / 10).toFixed(1); }
+  function rcBleData() {
+    return (BT.connected && BT.rxState === "data" && BT.rxData) ? BT.rxData : null;
+  }
   function renderGauge() {
-    ensureMetric();
-    const m = METRIC_BY_ID[curMetric];
-    const gauge = document.getElementById("gauge");
-    const valEl = document.getElementById("gVal");
-    const unitEl = document.getElementById("gUnit");
-    const qualEl = document.getElementById("gQual");
-    const subEl = document.getElementById("gSub");
-    const fanEl = document.getElementById("fanBlade");
-    const lcd = document.getElementById("lcd");
-
-    document.getElementById("gLabel").textContent = lbl(curMetric);
-
-    if (curMetric === "fan") {
-      valEl.textContent = FAN_NAMES[S.fan - 1];
-      unitEl.textContent = "단계";
-    } else {
-      valEl.textContent = String(VAL[curMetric]);
-      unitEl.textContent = m.unit;
+    const fanCol = document.getElementById("fanCol");
+    if (fanCol) {
+      const lv = Math.min(3, S.fan);
+      $$(".fan-lv", fanCol).forEach(el => el.classList.toggle("on", S.power && parseInt(el.dataset.lv, 10) <= lv));
+      fanCol.setAttribute("aria-label", "풍량 " + lv + "단" + (S.power ? "" : " 정지"));
     }
 
-    if (m.qual === null) {
-      qualEl.style.display = "none";
+    const d = rcBleData();
+
+    /* CO2 (시뮬레이션 값 VAL.co2) */
+    const co2 = VAL.co2;
+    let co2St = "좋음", co2Sev = 0;
+    if (co2 > 1500) { co2St = "매우나쁨"; co2Sev = 3; }
+    else if (co2 > 1000) { co2St = "나쁨"; co2Sev = 2; }
+    else if (co2 > 700) { co2St = "보통"; co2Sev = 1; }
+    rcSetCell("rcCo2", String(co2), co2St, co2Sev);
+
+    /* 온도: BLE 수신 시 temp, 미수신 시 --.- 대기 */
+    if (d && typeof d.temp === "number" && isFinite(d.temp)) {
+      const t = d.temp;
+      const st = t < 18 ? "낮음" : (t > 26 ? "높음" : "적정");
+      rcSetCell("rcTemp", rcFmt1(t), st, st === "적정" ? 0 : 2);
     } else {
-      qualEl.style.display = "flex";
-      $$("span", qualEl).forEach((sp, i) => sp.classList.toggle("on", i === m.qual));
+      rcSetCell("rcTemp", "--.-", "대기", null);
     }
 
-    subEl.textContent = subText(curMetric);
+    /* 습도: BLE 수신 시 rh, 미수신 시 기존 표시값(VAL.humi) 유지 */
+    const rh = (d && typeof d.rh === "number" && isFinite(d.rh)) ? d.rh : VAL.humi;
+    let rhSt = "정상", rhSev = 0;
+    if (rh >= 80) { rhSt = "결로"; rhSev = 3; }
+    else if (rh >= 60 || rh < 30) { rhSt = "주의"; rhSev = 2; }
+    rcSetCell("rcRh", String(Math.round(rh)), rhSt, rhSev);
 
-    $$(".arc", gauge).forEach((a, i) => a.classList.toggle("on", S.power && S.fan > i));
+    /* 이슬점: BLE 수신 시 dewpoint, 미수신 시 --.- 대기 */
+    if (d && typeof d.dewpoint === "number" && isFinite(d.dewpoint)) {
+      const dp = d.dewpoint;
+      const st = dp >= 20 ? "결로" : (dp >= 15 ? "주의" : "정상");
+      rcSetCell("rcDew", rcFmt1(dp), st, st === "결로" ? 3 : (st === "주의" ? 2 : 0));
+    } else {
+      rcSetCell("rcDew", "--.-", "대기", null);
+    }
 
-    fanEl.style.setProperty("--fan-spd", FAN_SPEED[S.fan - 1]);
-
-    /* 예약(타이머)이 잡혀 있을 때만 게이지 안쪽에 '예약' 배지 표시 */
-    const resvEl = document.getElementById("gResv");
-    if (resvEl) {
-      const rOff = S.tOff > 0, rOn = S.tOn > 0;
-      const showResv = rOff || rOn;
-      resvEl.hidden = !showResv;
-      resvEl.classList.toggle("ton", rOn && !rOff);
-      resvEl.classList.toggle("both", rOff && rOn);
-      if (showResv) {
-        const parts = [];
-        if (rOff) parts.push(S.tOff + "H");
-        if (rOn) parts.push(S.tOn + "H");
-        document.getElementById("gResvVal").textContent = parts.join(", ");
-        const a = [];
-        if (rOff) a.push("꺼짐 예약 " + S.tOff + "시간");
-        if (rOn) a.push("켜짐 예약 " + S.tOn + "시간");
-        resvEl.setAttribute("aria-label", "예약 " + a.join(", "));
-      } else {
-        document.getElementById("gResvVal").textContent = "";
-        resvEl.setAttribute("aria-label", "예약 없음");
+    /* 결로 상태 바: BLE state NORMAL/CAUTION/CONDENSE, 미수신 시 대기 */
+    const bar = document.getElementById("condBar");
+    const cv = document.getElementById("condVal");
+    if (bar && cv) {
+      let stt = "idle", txt = "대기";
+      if (d) {
+        const key = String(d.state || "").toUpperCase();
+        if (key === "NORMAL") { stt = "normal"; txt = "정상"; }
+        else if (key === "CAUTION") { stt = "caution"; txt = "주의"; }
+        else if (key === "CONDENSE") { stt = "condense"; txt = "결로"; }
       }
+      bar.dataset.st = stt;
+      cv.textContent = txt;
+      bar.setAttribute("aria-label", "결로 상태 " + txt);
     }
-    lcd.classList.toggle("off", !S.power);
+
+    /* 허브 정품 마크 회전 속도 (풍량 연동) */
+    const hub = document.getElementById("rcHubImg");
+    if (hub) hub.style.setProperty("--fan-spd", FAN_SPEED[S.fan - 1]);
+
+    const lcd = document.getElementById("lcd");
+    if (lcd) lcd.classList.toggle("off", !S.power);
   }
 
   function renderAll() {
@@ -3028,6 +3058,7 @@
       st.textContent = "미연결";
       meta.textContent = "";
       raw.textContent = "-";
+      renderGauge();
       return;
     }
     if (BT.rxState === "data" && BT.rxData) {
@@ -3060,6 +3091,7 @@
     }
     meta.textContent = BT.rxTime ? (BT.rxTime + ", " + BT.rxCount + "회") : "";
     raw.textContent = BT.rxRaw || "-";
+    renderGauge();
   }
 
   function btConnectFlow() {
@@ -5389,11 +5421,6 @@
   buildIcons();
   buildBadges();
   buildDamperLeds();
-
-  bindPress(document.getElementById("gauge"), {
-    click: () => { if (editMode) openEdit(curMetric); else nextMetric(); },
-    long: () => openEdit(curMetric)
-  });
 
   document.getElementById("kPower").addEventListener("click", togglePower);
   document.getElementById("kUp").addEventListener("click", () => stepFan(1));
