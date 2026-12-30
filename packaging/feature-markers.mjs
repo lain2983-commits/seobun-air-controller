@@ -49,7 +49,14 @@ export const REQUIRED_MARKERS = [
   ["v14 데이터 설정 배기 FAN", 'id="setFanEA"'],
   ["v13 건조중 예외규칙(JSON)", '"건조중_예외규칙": {'],
   ["v13 운전여부 코드(JSON)", '"운전여부_코드": {'],
-  ["서비스 워커 등록", 'navigator.serviceWorker.register("./sw.js")']
+  ["서비스 워커 등록", 'navigator.serviceWorker.register("./sw.js")'],
+  ["v19 4센서 결로 스트립", 'id="s4Strip"'],
+  ["v19 4센서 평가", "function s4Eval()"],
+  ["v19 AI 결로 감시 규칙", "function aiCondState(ev)"],
+  ["v19 4센서 실시간 수신", 'id="btRxSensors"'],
+  ["v19 BLE 4센서 파싱", "function btParseSensor(o)"],
+  ["v19 4센서 기준 JSON", '"결로감시_4센서": buildS4Config()'],
+  ["v19 AI 결로 JSON", '"AI_결로모드"']
 ];
 
 export function checkMarkers(html, label) {

@@ -319,6 +319,7 @@
   .rc-cells { position: relative; flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 4px; }
   .rc-cell { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; padding: 2px 2px 2px 4px; border-radius: 9px; border: 1px solid var(--sb, rgba(255, 255, 255, .08)); background: var(--sg, rgba(255, 255, 255, .028)); box-shadow: inset 0 0 10px var(--sb, rgba(255, 255, 255, .02)); overflow: hidden; transition: border-color .2s ease, background .2s ease, box-shadow .2s ease; }
   .rc-cell[data-sev="0"] { --sc: #2EE87A; }
+  .rc-cell[data-sev="d"] { --sc: #38BDF8; --sb: rgba(56, 189, 248, .50); --sg: rgba(56, 189, 248, .09); }
   .rc-cell[data-sev="1"] { --sc: #FACC15; --sb: rgba(250, 204, 21, .55); --sg: rgba(250, 204, 21, .09); }
   .rc-cell[data-sev="2"] { --sc: #FB923C; --sb: rgba(251, 146, 60, .60); --sg: rgba(251, 146, 60, .10); }
   .rc-cell[data-sev="3"] { --sc: #FF4D5A; --sb: rgba(255, 77, 90, .68); --sg: rgba(255, 77, 90, .12); }
@@ -342,16 +343,48 @@
   .lcd.off .rc-hub img { animation-play-state: paused; }
   .lcd.off .rc-hub { opacity: .6; }
 
-  /* v17: 결로 상태 슬림 바 (AC1~DC6 LED 행 바로 위) */
-  .cond-bar { display: flex; align-items: center; justify-content: center; gap: 6px; width: max-content; min-width: 190px; height: 22px; margin: 5px auto 0; padding: 0 16px; box-sizing: border-box; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .08); background: rgba(255, 255, 255, .03); font-size: 11px; font-weight: 800; line-height: 1; --cc: #71717A; transition: border-color .2s ease, background .2s ease; }
-  .cond-bar[data-st="normal"] { --cc: #2EE87A; border-color: rgba(46, 232, 122, .35); }
-  .cond-bar[data-st="caution"] { --cc: #FB923C; border-color: rgba(251, 146, 60, .45); background: rgba(251, 146, 60, .07); }
-  .cond-bar[data-st="condense"] { --cc: #FF4D5A; border-color: rgba(255, 77, 90, .55); background: rgba(255, 77, 90, .09); box-shadow: 0 0 10px rgba(255, 77, 90, .25); }
-  .cond-dot { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--cc); box-shadow: 0 0 7px var(--cc); transition: background .2s ease, box-shadow .2s ease; }
-  .cond-bar[data-st="idle"] .cond-dot { background: #52525B; box-shadow: none; }
-  .cond-k { color: #A1A1AA; font-weight: 700; }
-  .cond-v { color: var(--cc); text-shadow: 0 0 6px var(--cc); }
-  .cond-bar[data-st="idle"] .cond-v { text-shadow: none; }
+  /* v19: 4센서 결로 감시 스트립 (OA·SA·EA·RA, 2×2) — AC1~DC6 LED 행 바로 위 */
+  .s4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-top: 5px; }
+  .s4-card { position: relative; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 4px 5px 5px 7px; border-radius: 10px; --sc: #71717A; --sb: rgba(255, 255, 255, .08); --sg: rgba(255, 255, 255, .025); border: 1px solid var(--sb); background: var(--sg); overflow: hidden; transition: border-color .2s ease, background .2s ease, box-shadow .2s ease; }
+  .s4-card[data-st="dry"] { --sc: #38BDF8; --sb: rgba(56, 189, 248, .50); --sg: rgba(56, 189, 248, .08); }
+  .s4-card[data-st="normal"] { --sc: #2EE87A; --sb: rgba(46, 232, 122, .36); --sg: rgba(46, 232, 122, .05); }
+  .s4-card[data-st="caution"] { --sc: #FB923C; --sb: rgba(251, 146, 60, .58); --sg: rgba(251, 146, 60, .09); }
+  .s4-card[data-st="condense"] { --sc: #FF4D5A; --sb: rgba(255, 77, 90, .68); --sg: rgba(255, 77, 90, .12); }
+  .s4-card.trip { border-color: #FF4D5A; box-shadow: 0 0 10px rgba(255, 77, 90, .40), inset 0 0 10px rgba(255, 77, 90, .16); }
+  .s4-top { display: flex; align-items: center; gap: 4px; min-width: 0; }
+  .s4-k { font-size: 12px; font-weight: 900; color: #E4E4E7; letter-spacing: .03em; line-height: 1; }
+  .s4-ai { display: none; padding: 1px 4px; border-radius: 4px; background: #FF4D5A; color: #1C0507; font-size: 8.5px; font-weight: 900; line-height: 1.25; letter-spacing: .02em; }
+  .s4-card.trip .s4-ai { display: inline-block; }
+  .s4-st { margin-left: auto; display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 999px; border: 1px solid var(--sb); background: rgba(255, 255, 255, .025); font-size: 10px; font-weight: 800; color: var(--sc); line-height: 1.1; white-space: nowrap; }
+  .s4-st::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--sc); box-shadow: 0 0 5px var(--sc); }
+  .s4-card[data-st="idle"] .s4-st::before { background: #52525B; box-shadow: none; }
+  .s4-vals { display: flex; align-items: flex-end; gap: 7px; min-width: 0; }
+  .s4-col { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .s4-l { font-size: 8.5px; font-weight: 700; color: #8E8E97; line-height: 1; white-space: nowrap; }
+  .s4-val { display: flex; align-items: baseline; gap: 1px; line-height: 1; white-space: nowrap; }
+  .s4-val b { font-family: "Barlow Condensed", "JetBrains Mono", Pretendard, sans-serif; font-size: 12px; font-weight: 700; color: #FFFFFF; letter-spacing: .01em; line-height: 1; }
+  .s4-col:first-child .s4-val b { font-size: 15px; }
+  .s4-val em { font-style: normal; font-size: 8px; font-weight: 700; color: #A1A1AA; line-height: 1; }
+  .s4-card[data-st="idle"] .s4-val b { color: #71717A; }
+  @media (max-width: 380px) {
+    .s4-card { padding: 4px 4px 4px 5px; }
+    .s4-vals { gap: 5px; }
+    .s4-col:first-child .s4-val b { font-size: 14px; }
+    .s4-val b { font-size: 11px; }
+  }
+
+  /* v19: AI모드 결로 감시 (4센서) */
+  .s4-toggles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-bottom: 6px; }
+  .s4-tg { min-height: 46px; border-radius: 12px; border: 1.5px solid var(--line-2); background: #0E0E10; color: #8E8E97; font-family: inherit; font-size: 13px; font-weight: 900; letter-spacing: .03em; cursor: pointer; transition: background .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease, transform .08s ease; }
+  .s4-tg:active { transform: scale(.97); }
+  .s4-tg.on { border-color: rgba(255, 77, 90, .75); background: rgba(255, 77, 90, .12); color: #FF7A85; box-shadow: 0 0 10px rgba(255, 77, 90, .18); }
+  .ai-cond-live { display: flex; align-items: center; gap: 7px; min-height: 42px; margin-top: 6px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: #0E0E10; font-size: 12.5px; font-weight: 800; color: var(--muted); }
+  .ai-cond-live .acl-dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: #52525B; }
+  .ai-cond-live .acl-t { white-space: nowrap; }
+  .ai-cond-live .acl-v { margin-left: auto; font-family: "JetBrains Mono", Pretendard, monospace; font-size: 11.5px; color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ai-cond-live[data-on="1"] { border-color: rgba(255, 77, 90, .65); background: rgba(255, 77, 90, .10); color: #FF7A85; box-shadow: 0 0 10px rgba(255, 77, 90, .20); }
+  .ai-cond-live[data-on="1"] .acl-dot { background: #FF4D5A; box-shadow: 0 0 7px #FF4D5A; }
+  .chk-seg.s3 button { font-size: 11px; letter-spacing: -0.02em; }
 
   /* 예약 배지: 꺼짐예약 amber, 켜짐예약 cyan */
   .bdg[data-id="toff"].on { color: #F59E0B; border-color: rgba(245, 158, 11, .8); background: rgba(245, 158, 11, .10); box-shadow: 0 0 10px rgba(245, 158, 11, .30); }
@@ -823,6 +856,19 @@
   .bt-rx-val.st-caution { color: var(--led-yellow); text-shadow: 0 0 8px rgba(var(--led-yellow-rgb), .25); }
   .bt-rx-val.st-condense { color: var(--led-red); text-shadow: 0 0 8px rgba(var(--led-red-rgb), .25); }
   .bt-rx-raw { margin-top: 6px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: #0B0B0D; font-family: "JetBrains Mono", Pretendard, monospace; font-size: 10.5px; font-weight: 600; color: var(--muted); line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* v19: 4센서 실시간 수신 행 */
+  .bt-rx-head, .bt-rx-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 42px; align-items: center; gap: 2px; }
+  .bt-rx-head { margin-top: 6px; padding: 0 8px; font-size: 9.5px; font-weight: 700; color: #8E8E97; line-height: 1.3; }
+  .bt-rx-head span:nth-child(n+2), .bt-rx-row .br-c:nth-child(n+2) { text-align: right; }
+  .bt-rx-head[hidden], .bt-rx-sensors[hidden] { display: none; }
+  .bt-rx-sensors { display: flex; flex-direction: column; gap: 3px; margin-top: 3px; }
+  .bt-rx-row { padding: 5px 8px; border-radius: 10px; border: 1px solid var(--line); background: #0E0E10; font-family: "JetBrains Mono", Pretendard, monospace; font-size: 11px; font-weight: 700; color: #D4D4D8; line-height: 1.2; white-space: nowrap; overflow: hidden; }
+  .bt-rx-row .br-n { font-family: Pretendard, sans-serif; font-size: 12px; font-weight: 900; color: #E4E4E7; letter-spacing: .02em; text-align: left; }
+  .bt-rx-row .br-s { font-family: Pretendard, sans-serif; font-size: 11px; font-weight: 800; color: #71717A; }
+  .bt-rx-row[data-st="dry"] .br-s { color: #38BDF8; }
+  .bt-rx-row[data-st="normal"] .br-s { color: #2EE87A; }
+  .bt-rx-row[data-st="caution"] .br-s { color: #FB923C; }
+  .bt-rx-row[data-st="condense"] .br-s { color: #FF4D5A; }
 
 
   /* ---------- Bottom 4-tab bar ---------- */
@@ -1041,8 +1087,41 @@
             </div>
           </div>
 
-          <!-- v17: 결로 상태 슬림 한 줄 바 (BLE state 연동) -->
-          <div class="cond-bar" id="condBar" data-st="idle" role="status"><span class="cond-dot"></span><span class="cond-k">결로 상태</span><span class="cond-v" id="condVal">대기</span></div>
+          <!-- v19: 4센서 결로 감시 (OA·SA·EA·RA) -->
+          <div class="s4" id="s4Strip" role="group" aria-label="결로 감시 4센서">
+            <div class="s4-card" data-s="OA" data-st="idle">
+              <div class="s4-top"><span class="s4-k">OA</span><span class="s4-ai">AI</span><span class="s4-st"><span class="s4-st-t">대기</span></span></div>
+              <div class="s4-vals">
+                <div class="s4-col"><span class="s4-l">온도</span><span class="s4-val"><b class="s4-tv">--.-</b><em>°C</em></span></div>
+                <div class="s4-col"><span class="s4-l">습도</span><span class="s4-val"><b class="s4-rv">--</b><em>%</em></span></div>
+                <div class="s4-col"><span class="s4-l">이슬점</span><span class="s4-val"><b class="s4-dv">--.-</b><em>°C</em></span></div>
+              </div>
+            </div>
+            <div class="s4-card" data-s="SA" data-st="idle">
+              <div class="s4-top"><span class="s4-k">SA</span><span class="s4-ai">AI</span><span class="s4-st"><span class="s4-st-t">대기</span></span></div>
+              <div class="s4-vals">
+                <div class="s4-col"><span class="s4-l">온도</span><span class="s4-val"><b class="s4-tv">--.-</b><em>°C</em></span></div>
+                <div class="s4-col"><span class="s4-l">습도</span><span class="s4-val"><b class="s4-rv">--</b><em>%</em></span></div>
+                <div class="s4-col"><span class="s4-l">이슬점</span><span class="s4-val"><b class="s4-dv">--.-</b><em>°C</em></span></div>
+              </div>
+            </div>
+            <div class="s4-card" data-s="EA" data-st="idle">
+              <div class="s4-top"><span class="s4-k">EA</span><span class="s4-ai">AI</span><span class="s4-st"><span class="s4-st-t">대기</span></span></div>
+              <div class="s4-vals">
+                <div class="s4-col"><span class="s4-l">온도</span><span class="s4-val"><b class="s4-tv">--.-</b><em>°C</em></span></div>
+                <div class="s4-col"><span class="s4-l">습도</span><span class="s4-val"><b class="s4-rv">--</b><em>%</em></span></div>
+                <div class="s4-col"><span class="s4-l">이슬점</span><span class="s4-val"><b class="s4-dv">--.-</b><em>°C</em></span></div>
+              </div>
+            </div>
+            <div class="s4-card" data-s="RA" data-st="idle">
+              <div class="s4-top"><span class="s4-k">RA</span><span class="s4-ai">AI</span><span class="s4-st"><span class="s4-st-t">대기</span></span></div>
+              <div class="s4-vals">
+                <div class="s4-col"><span class="s4-l">온도</span><span class="s4-val"><b class="s4-tv">--.-</b><em>°C</em></span></div>
+                <div class="s4-col"><span class="s4-l">습도</span><span class="s4-val"><b class="s4-rv">--</b><em>%</em></span></div>
+                <div class="s4-col"><span class="s4-l">이슬점</span><span class="s4-val"><b class="s4-dv">--.-</b><em>°C</em></span></div>
+              </div>
+            </div>
+          </div>
 
           <!-- v14: 댐퍼 현황 LED 바 8칸 (AC1, AC2, DC1~DC6, 위 라벨 + 아래 세로 LED 바, 읽기 전용) -->
           <div class="dm-leds" id="dmLeds" role="group" aria-label="댐퍼 현황"></div>
@@ -1215,12 +1294,8 @@
           <span class="bt-rx-dot" aria-hidden="true"></span>
           <span id="btRxStatus">미연결</span>
         </div>
-        <div class="bt-rx-grid" id="btRxGrid" hidden>
-          <div class="bt-rx-cell"><span class="bt-rx-lbl">온도</span><span class="bt-rx-val" id="btRxTemp">--</span></div>
-          <div class="bt-rx-cell"><span class="bt-rx-lbl">습도</span><span class="bt-rx-val" id="btRxRh">--</span></div>
-          <div class="bt-rx-cell"><span class="bt-rx-lbl">이슬점</span><span class="bt-rx-val" id="btRxDew">--</span></div>
-          <div class="bt-rx-cell"><span class="bt-rx-lbl">상태</span><span class="bt-rx-val" id="btRxCond">--</span></div>
-        </div>
+        <div class="bt-rx-head" id="btRxHead" hidden><span>센서</span><span>온도</span><span>습도</span><span>이슬점</span><span>상태</span></div>
+        <div class="bt-rx-sensors" id="btRxSensors" hidden></div>
         <div class="bt-rx-raw" id="btRxRaw">-</div>
       </div>
 
@@ -1536,10 +1611,117 @@
     rxBuf: "",
     rxState: "idle",
     rxData: null,
+    rxSensors: null,
     rxRaw: "",
     rxTime: "",
     rxCount: 0
   };
+
+  /* ============================================================
+     v19: 4센서 결로 감시 (OA, SA, EA, RA)
+     ============================================================ */
+  const S4_NAMES = ["OA", "SA", "EA", "RA"];
+  const S4_DEF = { dry: 30, caution: 60, condense: 80, dew: 2.0 };
+  const S4_ST_LABEL = { dry: "건조", normal: "정상", caution: "주의", condense: "결로", idle: "대기" };
+  const S4_RESET_KEYS = ["sb_ai_cond_sensors", "sb_ai_cond_mode"];
+  S4_NAMES.forEach(name => { S4_RESET_KEYS.push("sb_s4_" + name + "_dry", "sb_s4_" + name + "_caution", "sb_s4_" + name + "_condense", "sb_s4_" + name + "_dew"); });
+  function s4Cfg(name) {
+    return {
+      dry: checkInt("sb_s4_" + name + "_dry", S4_DEF.dry, 0, 60),
+      caution: checkInt("sb_s4_" + name + "_caution", S4_DEF.caution, 20, 95),
+      condense: checkInt("sb_s4_" + name + "_condense", S4_DEF.condense, 30, 99),
+      dew: checkFloat("sb_s4_" + name + "_dew", S4_DEF.dew, 0, 10)
+    };
+  }
+  function aiCondSensors() {
+    const raw = lsGet("sb_ai_cond_sensors");
+    if (raw === null) return S4_NAMES.slice();
+    return S4_NAMES.filter(n => raw.split(",").indexOf(n) >= 0);
+  }
+  function aiCondMode() {
+    const v = lsGet("sb_ai_cond_mode");
+    return (v === "AND" || v === "AVG") ? v : "OR";
+  }
+  function s4Eval() {
+    const data = (BT.connected && BT.rxState === "data" && BT.rxSensors) ? BT.rxSensors : null;
+    const out = {};
+    S4_NAMES.forEach(name => {
+      const d = data ? data[name] : null;
+      const cfg = s4Cfg(name);
+      const t = (d && typeof d.t === "number" && isFinite(d.t)) ? d.t : null;
+      const rh = (d && typeof d.rh === "number" && isFinite(d.rh)) ? d.rh : null;
+      const dp = (d && typeof d.dp === "number" && isFinite(d.dp)) ? d.dp : null;
+      const has = !!(t !== null || rh !== null || dp !== null);
+      let st = "idle";
+      if (has) {
+        const dewHit = (t !== null && dp !== null && cfg.dew > 0 && (t - dp) <= cfg.dew);
+        if (rh !== null && rh >= cfg.condense) st = "condense";
+        else if (dewHit) st = "condense";
+        else if (rh === null) st = "normal";
+        else if (rh >= cfg.caution) st = "caution";
+        else if (rh < cfg.dry) st = "dry";
+        else st = "normal";
+      }
+      out[name] = { t: t, rh: rh, dp: dp, st: st, cfg: cfg, has: has };
+    });
+    return out;
+  }
+  function aiCondState(ev) {
+    const e = ev || s4Eval();
+    const sel = aiCondSensors();
+    const mode = aiCondMode();
+    const present = sel.filter(n => e[n].has);
+    const hit = sel.filter(n => e[n].st === "condense");
+    let active = false;
+    let names = [];
+    if (present.length) {
+      if (mode === "OR") {
+        active = hit.length > 0;
+        names = hit;
+      } else if (mode === "AND") {
+        active = present.length === sel.length && hit.length === sel.length;
+        names = hit;
+      } else {
+        const rhPres = present.filter(n => e[n].rh !== null);
+        if (rhPres.length) {
+          let sum = 0, th = 0;
+          rhPres.forEach(n => { sum += e[n].rh; th += e[n].cfg.condense; });
+          const avg = sum / rhPres.length;
+          active = avg >= (th / rhPres.length);
+          names = ["평균 " + Math.round(avg) + "%"];
+        }
+      }
+    }
+    return { active: active, hit: hit, names: names, sel: sel, mode: mode, ev: e };
+  }
+  function s4RefreshLive() { renderGauge(); }
+  function renderS4(ev, ai) {
+    S4_NAMES.forEach(name => {
+      const card = document.querySelector('.s4-card[data-s="' + name + '"]');
+      if (!card) return;
+      const e = ev[name];
+      card.dataset.st = e.st;
+      card.classList.toggle("trip", !!(ai && ai.active && e.st === "condense" && ai.sel.indexOf(name) >= 0));
+      const tv = card.querySelector(".s4-tv");
+      const rv = card.querySelector(".s4-rv");
+      const dv = card.querySelector(".s4-dv");
+      const stt = card.querySelector(".s4-st-t");
+      if (tv) tv.textContent = e.t !== null ? rcFmt1(e.t) : "--.-";
+      if (rv) rv.textContent = e.rh !== null ? String(Math.round(e.rh)) : "--";
+      if (dv) dv.textContent = e.dp !== null ? rcFmt1(e.dp) : "--.-";
+      if (stt) stt.textContent = S4_ST_LABEL[e.st] || "대기";
+      card.setAttribute("aria-label", name + " " + (S4_ST_LABEL[e.st] || "대기"));
+    });
+  }
+  function renderAiCondLive(ai) {
+    const box = document.getElementById("aiCondLive");
+    if (!box) return;
+    box.dataset.on = ai.active ? "1" : "0";
+    const tEl = box.querySelector(".acl-t");
+    const vEl = box.querySelector(".acl-v");
+    if (tEl) tEl.textContent = ai.active ? "결로모드 실행" : "대기";
+    if (vEl) vEl.textContent = ai.active ? (ai.names || []).join(" ") : "";
+  }
 
   let editMode = false;
 
@@ -1957,6 +2139,7 @@
         let aib = false;
         let fbCls = false;
         if (fbAll) { fbCls = warnShow; }
+        else if (isOn && aiCondState().active) { glyph = "l-drop"; text = "AI 결로"; aib = true; }
         else if (isOn && st === "learn") { glyph = "l-ai-brain"; text = "AI 학습"; aib = true; }
         else if (isOn && st === "predict") { glyph = "l-ai-wave"; text = "AI 예측"; aib = true; }
         setIcoGlyph(el, glyph);
@@ -2134,9 +2317,6 @@
     cell.setAttribute("aria-label", cell.querySelector(".rc-k").textContent + " " + valTxt + (cell.querySelector(".rc-v em") ? cell.querySelector(".rc-v em").textContent : "") + " " + stTxt);
   }
   function rcFmt1(v) { return (Math.round(v * 10) / 10).toFixed(1); }
-  function rcBleData() {
-    return (BT.connected && BT.rxState === "data" && BT.rxData) ? BT.rxData : null;
-  }
   function renderGauge() {
     const fanCol = document.getElementById("fanCol");
     if (fanCol) {
@@ -2145,7 +2325,10 @@
       fanCol.setAttribute("aria-label", "풍량 " + lv + "단" + (S.power ? "" : " 정지"));
     }
 
-    const d = rcBleData();
+    const ev = s4Eval();
+    const ai = aiCondState(ev);
+    const pri = ev.OA.has ? ev.OA : (ev.SA.has ? ev.SA : (ev.EA.has ? ev.EA : (ev.RA.has ? ev.RA : null)));
+    const sevOf = (st) => st === "condense" ? 3 : (st === "caution" ? 2 : (st === "dry" ? "d" : (st === "normal" ? 0 : null)));
 
     /* CO2 (시뮬레이션 값 VAL.co2) */
     const co2 = VAL.co2;
@@ -2155,46 +2338,31 @@
     else if (co2 > 700) { co2St = "보통"; co2Sev = 1; }
     rcSetCell("rcCo2", String(co2), co2St, co2Sev);
 
-    /* 온도: BLE 수신 시 temp, 미수신 시 --.- 대기 */
-    if (d && typeof d.temp === "number" && isFinite(d.temp)) {
-      const t = d.temp;
+    /* 온도: BLE 수신 시 OA(없으면 첫 수신 센서) 온도, 미수신 시 --.- 대기 */
+    if (pri && pri.t !== null) {
+      const t = pri.t;
       const st = t < 18 ? "낮음" : (t > 26 ? "높음" : "적정");
       rcSetCell("rcTemp", rcFmt1(t), st, st === "적정" ? 0 : 2);
     } else {
       rcSetCell("rcTemp", "--.-", "대기", null);
     }
 
-    /* 습도: BLE 수신 시 rh, 미수신 시 기존 표시값(VAL.humi) 유지 */
-    const rh = (d && typeof d.rh === "number" && isFinite(d.rh)) ? d.rh : VAL.humi;
-    let rhSt = "정상", rhSev = 0;
-    if (rh >= 80) { rhSt = "결로"; rhSev = 3; }
-    else if (rh >= 60 || rh < 30) { rhSt = "주의"; rhSev = 2; }
-    rcSetCell("rcRh", String(Math.round(rh)), rhSt, rhSev);
+    /* 습도: BLE 수신 시 4센서 기준 적용, 미수신 시 기존 표시값(VAL.humi) 유지 */
+    const rh = (pri && pri.rh !== null) ? pri.rh : VAL.humi;
+    const rhSt = pri ? (S4_ST_LABEL[pri.st] || "정상") : "정상";
+    rcSetCell("rcRh", String(Math.round(rh)), rhSt, pri ? sevOf(pri.st) : 0);
 
     /* 이슬점: BLE 수신 시 dewpoint, 미수신 시 --.- 대기 */
-    if (d && typeof d.dewpoint === "number" && isFinite(d.dewpoint)) {
-      const dp = d.dewpoint;
-      const st = dp >= 20 ? "결로" : (dp >= 15 ? "주의" : "정상");
-      rcSetCell("rcDew", rcFmt1(dp), st, st === "결로" ? 3 : (st === "주의" ? 2 : 0));
+    if (pri && pri.dp !== null) {
+      rcSetCell("rcDew", rcFmt1(pri.dp), S4_ST_LABEL[pri.st] || "대기", sevOf(pri.st));
     } else {
       rcSetCell("rcDew", "--.-", "대기", null);
     }
 
-    /* 결로 상태 바: BLE state NORMAL/CAUTION/CONDENSE, 미수신 시 대기 */
-    const bar = document.getElementById("condBar");
-    const cv = document.getElementById("condVal");
-    if (bar && cv) {
-      let stt = "idle", txt = "대기";
-      if (d) {
-        const key = String(d.state || "").toUpperCase();
-        if (key === "NORMAL") { stt = "normal"; txt = "정상"; }
-        else if (key === "CAUTION") { stt = "caution"; txt = "주의"; }
-        else if (key === "CONDENSE") { stt = "condense"; txt = "결로"; }
-      }
-      bar.dataset.st = stt;
-      cv.textContent = txt;
-      bar.setAttribute("aria-label", "결로 상태 " + txt);
-    }
+    /* v19: 4센서 스트립 + AI 결로 감시 상태 */
+    renderS4(ev, ai);
+    renderAiCondLive(ai);
+    renderIcons();
 
     /* 허브 정품 마크 회전 속도 (풍량 연동) */
     const hub = document.getElementById("rcHubImg");
@@ -2936,6 +3104,7 @@
     BT.characteristic = null;
     BT.rxState = "idle";
     BT.rxData = null;
+    BT.rxSensors = null;
     BT.rxRaw = "";
     BT.rxTime = "";
     BT.rxCount = 0;
@@ -2987,6 +3156,30 @@
     return p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
   }
 
+  function btRxNumOf(v) {
+    if (typeof v === "number") return isFinite(v) ? v : null;
+    if (typeof v === "string" && v.trim() !== "") {
+      const n = parseFloat(v);
+      return isFinite(n) ? n : null;
+    }
+    return null;
+  }
+  function btCalcDewpoint(t, rh) {
+    const a = 17.62, b = 243.12;
+    const s = Math.min(100, Math.max(1, rh));
+    const g = Math.log(s / 100) + (a * t) / (b + t);
+    return (b * g) / (a - g);
+  }
+  function btParseSensor(o) {
+    if (!o || typeof o !== "object" || Array.isArray(o)) return null;
+    const t = btRxNumOf(o.t != null ? o.t : (o.temp != null ? o.temp : o.temperature));
+    const rh = btRxNumOf(o.rh != null ? o.rh : (o.humidity != null ? o.humidity : o.hum));
+    let dp = btRxNumOf(o.dp != null ? o.dp : (o.dewpoint != null ? o.dewpoint : (o.dew != null ? o.dew : null)));
+    if (dp === null && t !== null && rh !== null) dp = Math.round(btCalcDewpoint(t, rh) * 100) / 100;
+    if (t === null && rh === null && dp === null) return null;
+    return { t: t, rh: rh, dp: dp };
+  }
+
   function btHandleRxLine(line) {
     const text = String(line || "").trim();
     if (!text) return;
@@ -2995,28 +3188,39 @@
     BT.rxRaw = text;
     let obj = null;
     try { obj = JSON.parse(text); } catch (e) { obj = null; }
-    if (obj && typeof obj === "object") {
-      if (typeof obj.temp === "number" || typeof obj.rh === "number" || typeof obj.dewpoint === "number" || typeof obj.state === "string") {
-        BT.rxState = "data";
-        BT.rxData = {
-          temp: typeof obj.temp === "number" ? obj.temp : null,
-          rh: typeof obj.rh === "number" ? obj.rh : null,
-          dewpoint: typeof obj.dewpoint === "number" ? obj.dewpoint : null,
-          state: typeof obj.state === "string" ? obj.state : ""
-        };
-      } else if (obj.sensor === "waiting_sht40" || obj.status === "alive") {
-        BT.rxState = "alive";
-        BT.rxData = null;
-      } else if (typeof obj.err === "string") {
-        BT.rxState = "err";
-        BT.rxData = null;
+    let sensors = null;
+    if (obj && typeof obj === "object" && !Array.isArray(obj)) {
+      if (obj.sensors && typeof obj.sensors === "object" && !Array.isArray(obj.sensors)) {
+        sensors = {};
+        S4_NAMES.forEach(n => {
+          const raw = obj.sensors[n] !== undefined ? obj.sensors[n] : obj.sensors[n.toLowerCase()];
+          const p = btParseSensor(raw);
+          if (p) sensors[n] = p;
+        });
+        if (!Object.keys(sensors).length) sensors = null;
       } else {
-        BT.rxState = "other";
-        BT.rxData = null;
+        const single = (typeof obj.sensor === "string" && S4_NAMES.indexOf(obj.sensor.toUpperCase()) >= 0) ? obj.sensor.toUpperCase() : "OA";
+        const p = btParseSensor(obj);
+        if (p) { sensors = {}; sensors[single] = p; }
       }
+    }
+    if (sensors) {
+      BT.rxState = "data";
+      BT.rxSensors = sensors;
+      const pri = sensors.OA || sensors.SA || sensors.EA || sensors.RA;
+      BT.rxData = { temp: pri.t, rh: pri.rh, dewpoint: pri.dp, state: "" };
+    } else if (obj && (obj.sensor === "waiting_sht40" || obj.status === "alive")) {
+      BT.rxState = "alive";
+      BT.rxData = null;
+      BT.rxSensors = null;
+    } else if (obj && typeof obj.err === "string") {
+      BT.rxState = "err";
+      BT.rxData = null;
+      BT.rxSensors = null;
     } else {
       BT.rxState = "other";
       BT.rxData = null;
+      BT.rxSensors = null;
     }
     renderBtRx();
   }
@@ -3054,18 +3258,20 @@
   }
 
   function btRxNum(v, unit) {
-    return (typeof v === "number" && isFinite(v)) ? v.toFixed(2) + unit : "--";
+    return (typeof v === "number" && isFinite(v)) ? v.toFixed(1) + unit : "--";
   }
 
   function renderBtRx() {
     const main = document.getElementById("btRxMain");
     const st = document.getElementById("btRxStatus");
     const meta = document.getElementById("btRxMeta");
-    const grid = document.getElementById("btRxGrid");
+    const head = document.getElementById("btRxHead");
+    const box = document.getElementById("btRxSensors");
     const raw = document.getElementById("btRxRaw");
     if (!main || !st) return;
     main.classList.remove("on", "alive");
-    grid.hidden = true;
+    if (head) head.hidden = true;
+    if (box) box.hidden = true;
     if (!BT.connected) {
       st.textContent = "미연결";
       meta.textContent = "";
@@ -3073,21 +3279,31 @@
       renderGauge();
       return;
     }
-    if (BT.rxState === "data" && BT.rxData) {
-      const d = BT.rxData;
+    if (BT.rxState === "data" && BT.rxSensors) {
+      const ev = s4Eval();
       main.classList.add("on");
       st.textContent = "수신 중";
-      grid.hidden = false;
-      document.getElementById("btRxTemp").textContent = btRxNum(d.temp, "°C");
-      document.getElementById("btRxRh").textContent = btRxNum(d.rh, "%");
-      document.getElementById("btRxDew").textContent = btRxNum(d.dewpoint, "°C");
-      const condEl = document.getElementById("btRxCond");
-      const key = String(d.state || "").toUpperCase();
-      const map = { NORMAL: ["정상", "st-normal"], CAUTION: ["주의", "st-caution"], CONDENSE: ["결로", "st-condense"] };
-      const m = map[key];
-      condEl.textContent = m ? m[0] : (d.state || "--");
-      condEl.classList.remove("st-normal", "st-caution", "st-condense");
-      if (m) condEl.classList.add(m[1]);
+      if (head) head.hidden = false;
+      if (box) {
+        box.hidden = false;
+        box.innerHTML = "";
+        S4_NAMES.forEach(n => {
+          if (!BT.rxSensors[n]) return;
+          const e = ev[n];
+          const row = document.createElement("div");
+          row.className = "bt-rx-row";
+          row.dataset.st = e.st;
+          row.dataset.s = n;
+          const vals = [n, btRxNum(e.t, "°C"), btRxNum(e.rh, "%"), btRxNum(e.dp, "°C"), S4_ST_LABEL[e.st] || "대기"];
+          vals.forEach((txt, i) => {
+            const c = document.createElement("span");
+            c.className = "br-c" + (i === 0 ? " br-n" : (i === 4 ? " br-s" : ""));
+            c.textContent = txt;
+            row.appendChild(c);
+          });
+          box.appendChild(row);
+        });
+      }
     } else if (BT.rxState === "alive") {
       main.classList.add("alive");
       st.textContent = "보드 정상 (센서 대기)";
@@ -3126,6 +3342,7 @@
         BT.busy = false;
         BT.rxState = "waiting";
         BT.rxData = null;
+        BT.rxSensors = null;
         BT.rxRaw = "";
         BT.rxTime = "";
         BT.rxCount = 0;
@@ -3192,6 +3409,15 @@
   let jsonMsgKind = "";
   const undoStack = [];
   const UNDO_MAX = 20;
+
+  function buildS4Config() {
+    const o = {};
+    S4_NAMES.forEach(name => {
+      const c = s4Cfg(name);
+      o[name] = { "건조_미만": c.dry, "주의_이상": c.caution, "결로_이상": c.condense, "노점차_이하": c.dew };
+    });
+    return o;
+  }
 
   function buildConfig() {
     const vsp = {};
@@ -3275,6 +3501,8 @@
       "로직_레시피": buildRecipe(),
       "AI_동작모드": aiOpModeLabel(),
       "AI_상태": aiStatusLabel(),
+      "결로감시_4센서": buildS4Config(),
+      "AI_결로모드": { "대상_센서": aiCondSensors(), "조합": aiCondMode() },
       "오류시_동작": "전열_폴백_정지금지",
       "dry_config": buildDryConfig(),
       "점검_조건": buildCheckConfig(),
@@ -3822,6 +4050,31 @@
       const smap = { "대기": "idle", "학습": "learn", "학습 중": "learn", "예측": "predict", "예측 중": "predict", "오류폴백": "fallback", "오류 폴백": "fallback", "idle": "idle", "learn": "learn", "predict": "predict", "fallback": "fallback" };
       if (smap[t]) { lsSet("sb_ai_state", smap[t]); n++; }
     }
+    const s4c = obj["결로감시_4센서"];
+    if (s4c && typeof s4c === "object" && !Array.isArray(s4c)) {
+      S4_NAMES.forEach(name => {
+        const row = s4c[name];
+        if (!row || typeof row !== "object") return;
+        let v = parseInt(row["건조_미만"], 10);
+        if (!isNaN(v)) { lsSet("sb_s4_" + name + "_dry", String(Math.min(60, Math.max(0, v)))); n++; }
+        v = parseInt(row["주의_이상"], 10);
+        if (!isNaN(v)) { lsSet("sb_s4_" + name + "_caution", String(Math.min(95, Math.max(20, v)))); n++; }
+        v = parseInt(row["결로_이상"], 10);
+        if (!isNaN(v)) { lsSet("sb_s4_" + name + "_condense", String(Math.min(99, Math.max(30, v)))); n++; }
+        const dw = parseFloat(row["노점차_이하"]);
+        if (!isNaN(dw)) { lsSet("sb_s4_" + name + "_dew", String(Math.round(Math.min(10, Math.max(0, dw)) * 10) / 10)); n++; }
+      });
+    }
+    const aic = obj["AI_결로모드"];
+    if (aic && typeof aic === "object" && !Array.isArray(aic)) {
+      if (Array.isArray(aic["대상_센서"])) {
+        const rawSel = aic["대상_센서"].map(x => String(x).trim().toUpperCase());
+        lsSet("sb_ai_cond_sensors", S4_NAMES.filter(x => rawSel.indexOf(x) >= 0).join(","));
+        n++;
+      }
+      const cm = String(aic["조합"] == null ? "" : aic["조합"]).trim().toUpperCase();
+      if (cm === "OR" || cm === "AND" || cm === "AVG") { lsSet("sb_ai_cond_mode", cm); n++; }
+    }
     const chk = obj["점검_조건"];
     if (chk && typeof chk === "object" && !Array.isArray(chk)) {
       [["팬_구속_사용", "sb_check_fan_stall_on"], ["모터_보호_사용", "sb_check_motor_on"], ["젖음_고착_판정", "sb_check_wet_stuck"], ["SHT40_단선_전열폴백", "sb_check_sht40_fallback"], ["CO2_무응답_전열폴백", "sb_check_co2_fallback"], ["보조센서_경고_표시", "sb_check_warn_show"]].forEach(pair => {
@@ -4160,9 +4413,20 @@
 
   const RECIPE_NUM_KEYS = ["sb_recipe_base", "sb_recipe_run", "sb_recipe_cond_humi", "sb_recipe_cond_hold", "sb_recipe_ai_humi", "sb_recipe_ai_dew", "sb_recipe_ai_min", "sb_recipe_ai_max",
     "sb_recipe_auto_low", "sb_recipe_auto_high", "sb_recipe_auto_low_mode", "sb_recipe_auto_mid_mode", "sb_recipe_auto_high_mode",
-    "sb_recipe_auto_low_sa", "sb_recipe_auto_low_ea", "sb_recipe_auto_mid_sa", "sb_recipe_auto_mid_ea", "sb_recipe_auto_high_sa", "sb_recipe_auto_high_ea"].concat(V12_RESET_KEYS);
+    "sb_recipe_auto_low_sa", "sb_recipe_auto_low_ea", "sb_recipe_auto_mid_sa", "sb_recipe_auto_mid_ea", "sb_recipe_auto_high_sa", "sb_recipe_auto_high_ea"].concat(V12_RESET_KEYS, S4_RESET_KEYS);
   let recipeMode = ssGet("sb_recipe_tab") || "dry";
   if (["dry", "cond", "ai", "auto", "check"].indexOf(recipeMode) < 0) recipeMode = "dry";
+  let s4EditSensor = ssGet("sb_s4_edit") || "OA";
+  if (S4_NAMES.indexOf(s4EditSensor) < 0) s4EditSensor = "OA";
+  function s4VarDefs(name) {
+    const p = "sb_s4_" + name + "_";
+    return [
+      { key: p + "dry", label: "건조 미만", unit: "%", def: S4_DEF.dry, min: 0, max: 60, step: 5, after: s4RefreshLive },
+      { key: p + "caution", label: "주의 이상", unit: "%", def: S4_DEF.caution, min: 20, max: 95, step: 5, after: s4RefreshLive },
+      { key: p + "condense", label: "결로 이상", unit: "%", def: S4_DEF.condense, min: 30, max: 99, step: 5, after: s4RefreshLive },
+      { key: p + "dew", label: "노점차 이하", unit: "°C", def: S4_DEF.dew, min: 0, max: 10, step: 0.5, float: true, after: s4RefreshLive }
+    ];
+  }
 
   function recipeDefaults(key) {
     return RECIPE_DEF[key].map((s, i) => ({ id: s.id, title: s.title, value: s.value, kind: s.kind, custom: false, step: i + 1 }));
@@ -4841,6 +5105,7 @@
       inp.value = fmtVar(def, def.def);
       updateJson(true);
       if (def.rerender) renderRecipe();
+      if (def.after) def.after();
       return;
     }
     const v = def.float ? parseFloat(raw) : parseInt(raw, 10);
@@ -4848,11 +5113,13 @@
     varSetValue(def, inp, v);
     updateJson(true);
     if (def.rerender) renderRecipe();
+    if (def.after) def.after();
   }
   function stepVar(def, dir, inp) {
     varSetValue(def, inp, varGet(def) + dir * (def.step || 1));
     updateJson(true);
     if (def.rerender) renderRecipe();
+    if (def.after) def.after();
   }
   function nvCard(def) {
     const card = rcEl("div", "nv-card");
@@ -4971,6 +5238,21 @@
       const times = rcEl("div", "nv-grid");
       COND_START_VARS.forEach(def => times.appendChild(nvCard(def)));
       body.appendChild(times);
+
+      /* v19: 4센서 결로 기준 (OA·SA·EA·RA 각각) */
+      const s4g = rcEl("div", "rp-grp");
+      const s4h = rcEl("div", "rp-grp-head");
+      s4h.appendChild(rcEl("span", "rp-grp-t", "4센서 기준"));
+      s4g.appendChild(s4h);
+      s4g.appendChild(chkSegRow("", S4_NAMES.map(n => [n, n]), s4EditSensor, (v) => {
+        s4EditSensor = v;
+        ssSet("sb_s4_edit", v);
+        renderRecipe();
+      }, "s4", true));
+      const s4grid = rcEl("div", "nv-grid");
+      s4VarDefs(s4EditSensor).forEach(def => s4grid.appendChild(nvCard(def)));
+      s4g.appendChild(s4grid);
+      body.appendChild(s4g);
 
       const g1 = rcEl("div", "rp-grp");
       const h1 = rcEl("div", "rp-grp-head");
@@ -5109,6 +5391,50 @@
         updateJson(true);
       }, "yellow", true));
       body.appendChild(og);
+
+      /* v19: 결로 감시 (4센서) — 대상 센서 + 조합(OR/AND/AVG) + 실시간 상태 */
+      const cg = rcEl("div", "rp-grp");
+      const ch = rcEl("div", "rp-grp-head");
+      ch.appendChild(rcEl("span", "rp-grp-t", "결로 감시 (4센서)"));
+      cg.appendChild(ch);
+      const selBox = rcEl("div", "s4-toggles");
+      const selNow = aiCondSensors();
+      S4_NAMES.forEach(name => {
+        const on = selNow.indexOf(name) >= 0;
+        const b = rcEl("button", "s4-tg" + (on ? " on" : ""), name);
+        b.type = "button";
+        b.dataset.s = name;
+        b.dataset.tg = name;
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+        b.addEventListener("click", () => {
+          const cur = aiCondSensors();
+          const i = cur.indexOf(name);
+          if (i >= 0) cur.splice(i, 1); else cur.push(name);
+          pushUndo();
+          lsSet("sb_ai_cond_sensors", S4_NAMES.filter(x => cur.indexOf(x) >= 0).join(","));
+          renderRecipe();
+          renderAll();
+          updateJson(true);
+        });
+        selBox.appendChild(b);
+      });
+      cg.appendChild(selBox);
+      cg.appendChild(chkSegRow("", [["OR", "OR 하나라도"], ["AND", "AND 모두"], ["AVG", "AVG 평균"]], aiCondMode(), (v) => {
+        pushUndo();
+        lsSet("sb_ai_cond_mode", v);
+        renderRecipe();
+        renderAll();
+        updateJson(true);
+      }, "red s3", true));
+      const liveBox = rcEl("div", "ai-cond-live");
+      liveBox.id = "aiCondLive";
+      liveBox.dataset.on = "0";
+      liveBox.appendChild(rcEl("span", "acl-dot", ""));
+      liveBox.appendChild(rcEl("span", "acl-t", "대기"));
+      liveBox.appendChild(rcEl("span", "acl-v", ""));
+      cg.appendChild(liveBox);
+      body.appendChild(cg);
+      renderAiCondLive(aiCondState());
 
       /* 예측 기준값 */
       const aig = rcEl("div", "rp-grp");
