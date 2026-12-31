@@ -138,7 +138,27 @@ export const REQUIRED_MARKERS = [
   ["v24 결로 해제 히스테리시스", 'function aiCondReleaseHold(ev)'],
   ["v24 결로 교대 틱", 'function condTick()'],
   ["v24 결로 교대 JSON", '"결로_교대_운행": {'],
-  ["v24 결로 교대 JSON 적용", 'lsSet("sb_cond_cyc_in_min", String(Math.min(120, Math.max(1, v))));']
+  ["v24 결로 교대 JSON 적용", 'lsSet("sb_cond_cyc_in_min", String(Math.min(120, Math.max(1, v))));'],
+  ["v25 계통도 회색 칸 v23 색 복구 (카드 배경)", "linear-gradient(180deg, #111722 0%, #0b1017 100%)"],
+  ["v25 계통도 회색 칸 v23 색 복구 (4센서 카드)", ".sc .sc-bg { fill: #131c28; stroke: #64748b;"],
+  ["v25 계통도 회색 칸 v23 색 복구 (케이싱)", 'fill="#0b1017" stroke="#566b85" stroke-width="1.8"'],
+  ["v25 계통도 회색 칸 v23 색 복구 (중앙 마름모)", 'fill="#172233" stroke="#7c8ea6"'],
+  ["v25 계통도 회색 칸 v23 색 복구 (CO2·풍량 박스)", 'id="co2Rect" width="82" height="35" rx="6.5" fill="#111a28"'],
+  ["v25 유입 건조 라벨", 'dryStage === "inflow" ? "유입 건조"'],
+  ["v25 차단 건조 라벨", 'dryStage === "block" ? "차단 건조"'],
+  ["v25 AI모드 감시 레이어 (전열·바이패스 유지)", "function aiBlockedByMode()"],
+  ["v25 AI모드 전용 댐퍼 설정 제거 (DMODES)", 'const DMODES = ["자동", "전열", "바이패스", "청정", "취침", "결로모드", "건조모드"];'],
+  ["v25 AI모드 댐퍼 설정 탭 제거", '["dmodePills2", ["취침", "결로모드", "건조모드"]]'],
+  ["v25 AI모드 댐퍼는 실제 운전 모드 설정을 따름", 'if (activeId === "ai") return S.fn.bypass ? "바이패스" : "전열";'],
+  ["v25 실제 k-NN 기록 키", 'const KNN_RECORDS_KEY = "sb_knn_records";'],
+  ["v25 실제 k-NN 샘플 기록", "function knnRecord(label, ev)"],
+  ["v25 실제 k-NN 예측", "function knnRisk()"],
+  ["v25 실제 k-NN 상태 전환", "function knnStateNow()"],
+  ["v25 AI 학습 라벨", '{ glyph = "l-ai-brain"; text = "AI 학습"; aib = true; }'],
+  ["v25 AI 예측 라벨", '{ glyph = "l-ai-wave"; text = "AI 예측"; aib = true; }'],
+  ["v25 k-NN 실시간 상태 표시", 'klBox.id = "knnLive"'],
+  ["v25 k-NN 초기화 실제 삭제", "lsDel(KNN_RECORDS_KEY);"],
+  ["v25 AI_학습 JSON 기록 수", '"학습_기록_수": knnRecords().length']
 ];
 
 export function checkMarkers(html, label) {

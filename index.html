@@ -344,12 +344,12 @@
   }
 
   /* ===== v23: 메인화면 라이브 SVG 계통도 + 7개 일렬 아이콘 바 ===== */
-  .schem-card { background: linear-gradient(180deg, #1c2738 0%, #16202e 100%); border: 1.3px solid #31445c; border-radius: 14px; padding: 5px 3px 5px; margin-bottom: 8px; }
+  .schem-card { background: linear-gradient(180deg, #111722 0%, #0b1017 100%); border: 1.3px solid #263244; border-radius: 14px; padding: 5px 3px 5px; margin-bottom: 8px; }
   .schem { display: block; width: 100%; height: auto; }
   .schem text { font-family: Pretendard, "Noto Sans CJK KR", -apple-system, BlinkMacSystemFont, sans-serif; }
 
   /* 4센서 카드: 테두리·이름·배지 색 = 실시간 결로 상태 색 */
-  .sc .sc-bg { fill: #1f2b3d; stroke: #7c8fa8; stroke-width: 1.5; transition: stroke .25s ease, filter .25s ease; }
+  .sc .sc-bg { fill: #131c28; stroke: #64748b; stroke-width: 1.5; transition: stroke .25s ease, filter .25s ease; }
   .sc .sc-k { font-size: 12.5px; font-weight: 800; fill: #94a3b8; transition: fill .25s ease; }
   .sc .sc-bd { fill: rgba(148, 163, 184, .12); stroke: #64748b; stroke-width: 1; transition: fill .25s ease, stroke .25s ease; }
   .sc .sc-st { font-size: 8px; font-weight: 800; fill: #94a3b8; transition: fill .25s ease; }
@@ -494,6 +494,11 @@
   .ai-cond-live .acl-v { margin-left: auto; font-family: "JetBrains Mono", Pretendard, monospace; font-size: 11.5px; color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ai-cond-live[data-on="1"] { border-color: rgba(255, 77, 90, .65); background: rgba(255, 77, 90, .10); color: #FF7A85; box-shadow: 0 0 10px rgba(255, 77, 90, .20); }
   .ai-cond-live[data-on="1"] .acl-dot { background: #FF4D5A; box-shadow: 0 0 7px #FF4D5A; }
+  /* v25: k-NN 학습 상태 (AI 학습 노랑 / AI 예측 초록) */
+  .ai-cond-live[data-state="learn"] { border-color: rgba(250, 204, 21, .65); background: rgba(250, 204, 21, .10); color: #FACC15; box-shadow: 0 0 10px rgba(250, 204, 21, .20); }
+  .ai-cond-live[data-state="learn"] .acl-dot { background: #FACC15; box-shadow: 0 0 7px #FACC15; }
+  .ai-cond-live[data-state="predict"] { border-color: rgba(46, 232, 122, .65); background: rgba(46, 232, 122, .10); color: #2EE87A; box-shadow: 0 0 10px rgba(46, 232, 122, .20); }
+  .ai-cond-live[data-state="predict"] .acl-dot { background: #2EE87A; box-shadow: 0 0 7px #2EE87A; }
   .chk-seg.s3 button { font-size: 11px; letter-spacing: -0.02em; }
 
   /* 예약 배지: 꺼짐예약 amber, 켜짐예약 cyan */
@@ -555,6 +560,7 @@
   .mchip[data-id="dry"].on { color: var(--led-dry); border-color: rgba(var(--led-dry-rgb), .95); background: rgba(var(--led-dry-rgb), .16); box-shadow: 0 0 14px rgba(var(--led-dry-rgb), .50), inset 0 0 8px rgba(var(--led-dry-rgb), .18); }
   .ico[data-id="dry"].on .ico-lbl { color: var(--led-dry); text-shadow: 0 0 8px rgba(var(--led-dry-rgb), .40); }
   .ico[data-id="dry"].tm .ico-lbl { font-size: 10.5px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .ico[data-id="dry"].tm[data-stage="inflow"] .ico-lbl, .ico[data-id="dry"].tm[data-stage="block"] .ico-lbl { font-size: 9.5px; letter-spacing: -0.04em; }
   @media (min-height: 790px) {
     .ico[data-id="dry"].tm .ico-lbl { font-size: 11.5px; }
   }
@@ -1228,7 +1234,7 @@
               <line x1="76" y1="6" x2="76" y2="244" stroke="#1e293b" stroke-dasharray="3 3" stroke-width="1"/>
               <line x1="288" y1="6" x2="288" y2="244" stroke="#1e293b" stroke-dasharray="3 3" stroke-width="1"/>
 
-              <rect x="92" y="18" width="180" height="224" rx="10" fill="#182331" stroke="#566b85" stroke-width="1.8"/>
+              <rect x="92" y="18" width="180" height="224" rx="10" fill="#0b1017" stroke="#566b85" stroke-width="1.8"/>
               <line x1="226" y1="60" x2="226" y2="198" stroke="#4b5f78" stroke-width="1.2"/>
               <line x1="226" y1="123" x2="272" y2="123" stroke="#4b5f78" stroke-width="1.2"/>
 
@@ -1237,11 +1243,11 @@
 
               <!-- 좌측 EA/OA 관통형 덕트 칼라 (날개 없음) -->
               <g transform="translate(86,82)">
-                <rect x="-8" y="-16" width="16" height="32" rx="2.5" fill="#182331" stroke="#fb923c" stroke-width="1.5"/>
+                <rect x="-8" y="-16" width="16" height="32" rx="2.5" fill="#0b1017" stroke="#fb923c" stroke-width="1.5"/>
                 <line x1="-8" y1="0" x2="8" y2="0" stroke="#fb923c" stroke-width="1.8"/>
               </g>
               <g transform="translate(86,164)">
-                <rect x="-8" y="-16" width="16" height="32" rx="2.5" fill="#182331" stroke="#38bdf8" stroke-width="1.5"/>
+                <rect x="-8" y="-16" width="16" height="32" rx="2.5" fill="#0b1017" stroke="#38bdf8" stroke-width="1.5"/>
                 <line x1="-8" y1="0" x2="8" y2="0" stroke="#38bdf8" stroke-width="1.8"/>
               </g>
 
@@ -1300,13 +1306,13 @@
 
               <!-- 중앙 마름모 전열소자 + 밝은 흰색 회전 회사 마크 -->
               <g transform="translate(174,123) rotate(45)">
-                <rect x="-32" y="-32" width="64" height="64" rx="4" fill="#263750" stroke="#8ea2bc" stroke-width="1.7"/>
+                <rect x="-32" y="-32" width="64" height="64" rx="4" fill="#172233" stroke="#7c8ea6" stroke-width="1.7"/>
                 <line x1="-18" y1="-32" x2="-18" y2="32" stroke="#334155" stroke-width="1"/>
                 <line x1="-6" y1="-32" x2="-6" y2="32" stroke="#334155" stroke-width="1"/>
                 <line x1="6" y1="-32" x2="6" y2="32" stroke="#334155" stroke-width="1"/>
                 <line x1="18" y1="-32" x2="18" y2="32" stroke="#334155" stroke-width="1"/>
               </g>
-              <circle cx="174" cy="123" r="17" fill="#1a2840" stroke="#a8b8cc" stroke-width="1.4"/>
+              <circle cx="174" cy="123" r="17" fill="#0f172a" stroke="#94a3b8" stroke-width="1.4"/>
               <g class="he-rot"><image href="seobun-o-spin.png" x="161" y="110" width="26" height="26" style="filter: brightness(0) invert(1);"/></g>
 
               <g class="damper" id="dmDC1" data-st="close" transform="translate(249,123)">
@@ -1322,7 +1328,7 @@
 
               <!-- CO₂ / 풍량 3단 -->
               <g id="co2Box" transform="translate(97,201)">
-                <rect id="co2Rect" width="82" height="35" rx="6.5" fill="#1b2638" stroke="#38bdf8" stroke-width="1.3"/>
+                <rect id="co2Rect" width="82" height="35" rx="6.5" fill="#111a28" stroke="#38bdf8" stroke-width="1.3"/>
                 <text x="7" y="13.5" font-size="7.4" font-weight="800" fill="#94a3b8">CO₂</text>
                 <rect id="co2Bg" x="26" y="5.5" width="21" height="11" rx="3" fill="#fff"/>
                 <text id="co2Badge" x="36.5" y="13.5" text-anchor="middle" font-size="6.8" font-weight="800" fill="#0f172a">좋음</text>
@@ -1332,7 +1338,7 @@
                 <rect id="co2Fill" x="7" y="24" width="18" height="4.5" rx="2" fill="#38bdf8"/>
               </g>
               <g id="vspBox" transform="translate(185,201)">
-                <rect class="vsp-bg" width="82" height="35" rx="6.5" fill="#1b2638" stroke="#2dd4bf" stroke-width="1.3"/>
+                <rect class="vsp-bg" width="82" height="35" rx="6.5" fill="#111a28" stroke="#2dd4bf" stroke-width="1.3"/>
                 <text class="vsp-t" x="11" y="14" font-size="7.6" font-weight="800" fill="#5eead4">풍량</text>
                 <text id="vspTxt" x="11" y="26.5" font-size="9.5" font-weight="800" fill="#ffffff">2단</text>
                 <rect class="vb" data-lv="1" x="38" y="19" width="10" height="9" rx="2" fill="#1e293b"/>
@@ -1808,42 +1814,57 @@
     if (modeId === "condense") return COND_VARIANT_MODE[getCondVariant()];
     return MODE_FAN_NAME[modeId];
   }
-  /* AI모드의 서브 모드: AI모드 ON 상태에서는 결로/건조 둘 중 하나만 동시 점등(숨쉬기 깜빡임)할 수 있다 */
+  /* v25: AI모드는 전열/바이패스 같은 일반 운전 위에 얹히는 감시 레이어
+     - 일반 운전(전열/바이패스)을 켜 둔 채 AI모드를 켜면 그 운전을 유지한 채 AI가 감시한다
+     - 아무 운전 모드도 없을 때 AI모드를 켜면 기본 전열로 시작한다
+     - 청정/취침은 AI모드를 차단한다 (켜지면 AI 감시 중단, 켜져 있는 동안 AI 결로 트리거 무시)
+     - 결로/건조는 AI모드의 서브 모드이거나 단독일 때만 유지한다 */
   const AI_SUB_MODES = ["condense", "dry"];
+  function aiBlockedByMode() { return !!(S.fn.clean || S.fn.sleep); }
   (function normalizeExclusiveModes() {
     let primary = null;
     let sub = null;
-    MODE_GROUP.forEach(id => {
+    /* 일반 운전 모드(자동·전열·바이패스·청정·취침)는 서로 배타 */
+    ["auto", "preheat", "bypass", "clean", "sleep"].forEach(id => {
       const on = id === "auto" ? S.auto : !!S.fn[id];
       if (!on) return;
-      if (AI_SUB_MODES.indexOf(id) >= 0) {
-        if (!sub) sub = id;
-        else if (id === "auto") S.auto = false; else S.fn[id] = false;
-        return;
-      }
       if (!primary) { primary = id; return; }
       if (id === "auto") S.auto = false; else S.fn[id] = false;
     });
-    /* 결로/건조는 AI모드의 서브 모드이거나 단독일 때만 유지하고, 다른 주 모드와 함께면 해제한다 */
-    if (sub && primary && primary !== "ai") S.fn[sub] = false;
+    AI_SUB_MODES.forEach(id => {
+      if (!S.fn[id]) return;
+      if (!sub) sub = id; else S.fn[id] = false;
+    });
+    if (primary === "clean" || primary === "sleep" || primary === "auto") S.fn.ai = false;   /* 청정·취침·자동은 AI모드와 함께 동작하지 않는다 */
+    if (S.fn.ai) {
+      if (!primary) { S.fn.preheat = true; primary = "preheat"; }   /* 기본 전열로 시작 */
+    } else if (sub && primary) {
+      S.fn[sub] = false;
+    }
   })();
 
-  /* 현재 동작 중인 모드 id (AI모드 + 결로/건조 서브 모드가 켜져 있으면 동작 중인 서브 모드가 우선) */
+  /* 현재 실제로 동작 중인 모드 id (AI모드 활성 중에는 결로 > 건조 > 전열/바이패스 순으로 실제 운전 모드를 따른다) */
   function rcActiveModeId() {
     /* v12: AI 오류 폴백 · 보조센서 단선 시 전열 모드로 안전 폴백 (정지 안 함) */
     if (aiFallbackActive()) return "preheat";
     if (S.auto) return "auto";
     if (S.fn.ai) {
-      if (S.fn.condense) return "condense";
-      if (S.fn.dry) return "dry";
+      if (S.fn.condense || aiCondDrive()) return "condense";
+      if (S.fn.dry || dryCondTimerOn()) return "dry";
+      if (S.fn.preheat) return "preheat";
+      if (S.fn.bypass) return "bypass";
       return "ai";
     }
+    if (S.fn.condense) return "condense";
     for (let i = 1; i < MODE_GROUP.length; i++) {
       const id = MODE_GROUP[i];
+      if (id === "ai" || AI_SUB_MODES.indexOf(id) >= 0) continue;
       if (S.fn[id]) return id;
     }
+    if (S.fn.dry) return "dry";
     return null;
   }
+  function dryCondTimerOn() { return DRY_TM.active && DRY_TM.src === "condense"; }
 
   /* currently lit operating mode → per-mode fan state name (fallback 자동) */
   const MODE_FAN_NAME = { auto: "자동", preheat: "전열", bypass: "바이패스", clean: "청정", sleep: "취침", ai: "AI모드", condense: "결로모드", dry: "건조모드" };
@@ -2039,7 +2060,7 @@
       if (!aiCondReleaseHold()) aiCondAutoDismissed = false;
       return false;
     }
-    if (!S.power || aiFallbackActive() || !S.fn.ai) { condDriveReset(); return false; }
+    if (!S.power || aiFallbackActive() || !S.fn.ai || aiBlockedByMode()) { condDriveReset(); return false; }
     const ev = s4Eval();
     const now = Date.now();
     if (!COND_DRV.on) {
@@ -2072,7 +2093,7 @@
   }
   function condTick() {
     if (!COND_DRV.on) { if (condTickId) { clearInterval(condTickId); condTickId = null; } return; }
-    if (!S.power || aiFallbackActive() || !S.fn.ai) { condDriveReset(); renderAll(); return; }
+    if (!S.power || aiFallbackActive() || !S.fn.ai || aiBlockedByMode()) { condDriveReset(); renderAll(); return; }
     const prevStage = COND_DRV.stage;
     const drive = aiCondDrive();
     if (!drive) { renderAll(); return; }
@@ -2224,7 +2245,8 @@
      ============================================================ */
   const VSP_MODES = ["자동", "전열", "바이패스", "청정", "취침", "AI모드", "결로모드", "건조모드"];
   const VSP_SENSOR_MODES = ["AI모드", "결로모드", "건조모드"];
-  const DMODES = ["자동", "전열", "바이패스", "청정", "취침", "AI모드", "결로모드", "건조모드"];
+  /* v25: AI모드는 전용 댐퍼 설정이 없다 — 실제 운전 모드(전열·바이패스·결로·건조)의 댐퍼 설정을 따른다 */
+  const DMODES = ["자동", "전열", "바이패스", "청정", "취침", "결로모드", "건조모드"];
   const DMODE_ALIAS = { "건조모드": "건조" };   /* 이전 버전 저장 키 sb_dpos_건조_* 호환 */
   const VSP_DEF = { "자동": [60, 60], "전열": [60, 60], "바이패스": [40, 40], "청정": [70, 70], "취침": [30, 30], "AI모드": [50, 50], "결로모드": [55, 55], "건조모드": [65, 65] };
   const MODE_META = {
@@ -2243,7 +2265,6 @@
     "바이패스": [1, 1],
     "청정": [0, 0],
     "취침": [1, 1],
-    "AI모드": [1, 1],
     "결로모드": [1, 0],
     "건조모드": [0, 1],
     "결로1단계": [1, 0],
@@ -2255,7 +2276,6 @@
     "바이패스": [0, 0, 2, 2, 0, 0],
     "청정": [0, 0, 0, 0, 0, 0],
     "취침": [1, 1, 0, 0, 0, 0],
-    "AI모드": [1, 1, 0, 0, 0, 0],
     "결로모드": [1, 0, 0, 0, 0, 0],
     "건조모드": [0, 1, 0, 0, 0, 0],
     "결로1단계": [0, 0, 0, 0, 0, 0],
@@ -2267,6 +2287,7 @@
   let vspMode = lsGet("sb_cur_vsp_mode");
   if (VSP_MODES.indexOf(vspMode) < 0) vspMode = "전열";
   let dmode = lsGet("sb_cur_dmode");
+  if (dmode === "AI모드") dmode = "전열";   /* v25: AI모드 전용 댐퍼 탭 제거 — 저장돼 있던 선택은 전열로 */
   if (DMODES.indexOf(dmode) < 0) dmode = "청정";
 
   function clampPct(v) {
@@ -2317,6 +2338,7 @@
     return STEP_DEF[i];
   }
   function getPosRaw(mode, i) {
+    if (mode === "AI모드") mode = S.fn.bypass ? "바이패스" : "전열";   /* v25: AI모드 전용 댐퍼 설정 없음 — 실제 운전 모드 설정을 따른다 */
     let v = lsGet("sb_dpos_" + mode + "_" + i);
     if (v !== "0" && v !== "1" && v !== "2") {
       const legacy = DMODE_ALIAS[mode];
@@ -2374,6 +2396,7 @@
     else lsSet("sb_ac_name_" + i, t);
   }
   function getAcPosRaw(mode, i) {
+    if (mode === "AI모드") mode = S.fn.bypass ? "바이패스" : "전열";   /* v25: AI모드 전용 댐퍼 설정 없음 — 실제 운전 모드 설정을 따른다 */
     let v = lsGet("sb_acpos_" + mode + "_" + i);
     /* 결로 1단계 / 2단계: 전용 키가 없으면 결로모드 키로 대체 (읽기만, 저장 안 함) */
     if (v !== "0" && v !== "1" && (mode === "결로1단계" || mode === "결로2단계")) {
@@ -2423,7 +2446,7 @@
       ["vspModePills", ["자동", "전열", "바이패스", "청정"]],
       ["vspLogicPills", ["취침", "AI모드", "결로모드", "건조모드"]],
       ["dmodePills", ["자동", "전열", "바이패스", "청정"]],
-      ["dmodePills2", ["취침", "AI모드", "결로모드", "건조모드"]]
+      ["dmodePills2", ["취침", "결로모드", "건조모드"]]
     ];
     rows.forEach(pair => {
       const box = document.getElementById(pair[0]);
@@ -2609,6 +2632,7 @@
       let on = it.id === "auto" ? S.auto : !!S.fn[it.id];
       if (condDrive && (it.id === "condense" || it.id === "dry")) on = true;   /* v22: 결로 조건 충족 → 결로·건조 동시 점등 */
       if (dryTmOn && it.id === "dry") on = true;                               /* v23: 건조 타이머 동작 중에는 결로 해제 후에도 건조 점등 유지 */
+      if ((it.id === "preheat" || it.id === "bypass") && (condDrive || dryCondTimerOn())) on = false;   /* v25: 결로·건조가 동작 중이면 기본 운전(전열·바이패스)은 잠시 대기 — 건조가 끝나면 다시 점등 */
       if (it.id === "ai" && fbAll) on = true;            /* 폴백 중에도 AI모드 타일에 경고 표시 */
       if (it.id === "preheat" && fbAll) on = true;       /* 폴백 → 전열 모드 자동 활성화 */
       if (fbAll && (it.id === "dry" || it.id === "condense")) on = false;   /* v21: 폴백 중에는 결로/건조 서브 모드를 켜진 것으로 표시하지 않음 */
@@ -2617,20 +2641,23 @@
       el.classList.toggle("gone", isHidden(it.id));
       const lblEl = el.querySelector(".ico-lbl");
       if (it.id === "ai") {
-        /* v12: AI 상태에 따른 아이콘·라벨·블링크: 대기(고정 ON) / 학습 중(사람 머리) / 예측 중(파형) / 오류 폴백(경고 테두리) */
+        /* v25: 실제 k-NN 상태 표시 — 기록<K 또는 결로 학습 중 → AI 학습 / 기록>=K 평소 감시 → AI 예측 / 오류 폴백(경고 테두리) */
         const isOn = (S.fn.ai || fbAll) && S.power;
-        const st = aiState();
+        const ks = knnStateNow();
         let glyph = "l-ai";
         let text = lbl(it.id);
         let aib = false;
         let fbCls = false;
         if (fbAll) { fbCls = warnShow; }
-        else if (isOn && st === "learn") { glyph = "l-ai-brain"; text = "AI 학습"; aib = true; }
-        else if (isOn && st === "predict") { glyph = "l-ai-wave"; text = "AI 예측"; aib = true; }
+        else if (isOn) {
+          if (ks === "predict") { glyph = "l-ai-wave"; text = "AI 예측"; aib = true; }
+          else if (ks === "learn") { glyph = "l-ai-brain"; text = "AI 학습"; aib = true; }
+        }
         setIcoGlyph(el, glyph);
         lblEl.textContent = text;
         el.classList.toggle("aiblink", aib);
         el.classList.toggle("fallback", fbCls);
+        el.setAttribute("aria-label", isOn ? aiTileAria() : text);
       } else if (it.id === "condense") {
         /* v20: 결로 한 번 누르면 유입, 다시 누르면 차단 */
         /* v22: AI모드 자동 점등이면 조건에 맞춘 단계(유입/차단) 표시, 수동으로 켜 둔 결로는 수동 단계 유지
@@ -2641,10 +2668,15 @@
         lblEl.textContent = stage ? (lbl(it.id) + " " + COND_VARIANT_LABEL[stage]) : lbl(it.id);
         if (READONLY_ICO[it.id]) el.setAttribute("aria-label", "결로 상태 표시 " + (stage ? (COND_VARIANT_LABEL[stage] + " " + (on && S.power ? "점등" : "꺼짐")) : "꺼짐"));
       } else if (it.id === "dry") {
-        /* v23: 타이머 동작 중에는 건조 버튼 라벨에 남은 시간(MM:SS)을 표시 */
+        /* v23: 타이머 동작 중에는 건조 버튼 라벨에 남은 시간(MM:SS)을 표시
+           v25: 결로 유입/차단과 함께 진행되는 건조는 '유입 건조' / '차단 건조' + 타이머,
+                결로 해제 후 건조만 남으면 '건조' + 타이머 유지 */
+        const dryStage = (on && S.power) ? (S.fn.condense ? getCondVariant() : condStage) : null;
+        const dryName = dryStage === "inflow" ? "유입 건조" : (dryStage === "block" ? "차단 건조" : lbl(it.id));
+        el.dataset.stage = dryStage || "off";
         el.classList.toggle("tm", dryTmOn);
-        lblEl.textContent = dryTmOn ? (lbl(it.id) + " " + dryTimerFmt(dryTimerRemainSec())) : lbl(it.id);
-        if (READONLY_ICO[it.id]) el.setAttribute("aria-label", "건조 상태 표시 " + (dryTmOn ? ("동작 중 " + dryTimerFmt(dryTimerRemainSec())) : ((on && S.power) ? "켜짐" : "꺼짐")));
+        lblEl.textContent = dryTmOn ? (dryName + " " + dryTimerFmt(dryTimerRemainSec())) : dryName;
+        if (READONLY_ICO[it.id]) el.setAttribute("aria-label", "건조 상태 표시 " + (dryTmOn ? (dryName + " 동작 중 " + dryTimerFmt(dryTimerRemainSec())) : ((on && S.power) ? (dryName + " 켜짐") : "꺼짐")));
       } else {
         lblEl.textContent = lbl(it.id);
       }
@@ -2784,11 +2816,14 @@
     if (v && v.trim()) return v.trim().slice(0, 8);
     return (kind === "ac" ? "AC" : "DC") + (i + 1);
   }
+  /* v25: AI모드에는 전용 댐퍼 설정이 없다 — AI모드가 활성 중이면 실제로 동작 중인 모드
+     (결로 유입/차단, 건조, 전열, 바이패스)의 댐퍼 설정을 그대로 따른다 */
   function schemMode() {
     const activeId = rcActiveModeId();
     if (!activeId) return null;
-    /* AI모드 자동 결로 점등 중에는 표시된 단계(결로 유입 2단계 / 결로 차단 1단계)의 댐퍼 상태를 따른다 */
-    if (activeId === "ai" && aiCondDrive()) return COND_VARIANT_MODE[condDriveStage() || getCondVariant()];
+    /* AI 자동 결로 중에는 표시된 단계(결로 유입 2단계 / 결로 차단 1단계)의 댐퍼 상태를 따른다 */
+    if (activeId === "condense" && !S.fn.condense && aiCondDrive()) return COND_VARIANT_MODE[condDriveStage() || getCondVariant()];
+    if (activeId === "ai") return S.fn.bypass ? "바이패스" : "전열";
     return activeIndicatorMode(activeId);
   }
   /* v24: 3단계 댐퍼(DC3·DC4)는 0=닫힘(90도) / 1=열림(0도) / 2=바이패스(45도, 중간),
@@ -2929,6 +2964,8 @@
 
   function renderGauge() {
     dryCondTimerSync();
+    knnSync();
+    renderKnnLive();
     const ev = s4Eval();
     const ai = aiCondState(ev);
     renderS4(ev, ai);
@@ -2995,8 +3032,30 @@
       updateJson();
       return;
     }
-    if (aiCondDrive()) aiCondAutoDismissed = true;   /* v22: 결로 조건 자동 점등 중에 모드를 직접 누르면 수동 조작을 우선 */
+    if (id !== "ai" && aiCondDrive()) aiCondAutoDismissed = true;   /* v22: 결로 조건 자동 점등 중에 다른 모드를 직접 누르면 수동 조작을 우선 (v25: AI모드 토글은 감시 온오프이므로 스스로 해제하지 않는다) */
     pushUndo();
+    if (id === "ai") {
+      /* v25: AI모드는 일반 운전(전열/바이패스) 위에 얹히는 감시 레이어
+         - 끄면 결로/건조 서브 모드와 감시만 해지하고 켜져 있던 전열/바이패스는 유지
+         - 켜면 켜져 있던 전열/바이패스를 그대로 두고 감시만 얹고, 아무 운전도 없으면 기본 전열로 시작
+         - 청정/취침 중에는 AI모드가 동작하지 않으므로 끄고 전열 + AI모드로 전환 */
+      if (modeIsOn("ai")) {
+        modeSet("ai", false);
+        AI_SUB_MODES.forEach(m => { if (S.fn[m]) modeSet(m, false); });
+      } else {
+        if (aiBlockedByMode() || S.auto) {
+          MODE_GROUP.forEach(m => { if (m !== "ai") modeSet(m, false); });
+          S.fn.clean = false; lsSet("sb_rc_fn_clean", "0");
+          S.fn.sleep = false; lsSet("sb_rc_fn_sleep", "0");
+          S.auto = false; lsSet("sb_rc_auto", "0");
+        }
+        if (!S.fn.preheat && !S.fn.bypass) { modeSet("preheat", true); syncMode("전열"); }
+        modeSet("ai", true);
+      }
+      renderAll();
+      updateJson();
+      return;
+    }
     if (AI_SUB_MODES.indexOf(id) >= 0 && modeIsOn("ai")) {
       /* AI모드 ON 상태: 결로/건조는 서브 모드로 동시 점등(숨쉬기 깜빡임) — AI모드는 그대로 두고 서브 모드만 토글 */
       const on = !modeIsOn(id);
@@ -3026,7 +3085,9 @@
     if (aiFallbackActive()) { clearFallbackSim(); renderRecipe(); renderCheckConfig(); }   /* v21: 폴백 중 모드를 누르면 폴백 시뮬레이션을 해제하고 선택한 모드로 전환 */
     pushUndo();
     if (!modeIsOn(id)) {
-      MODE_GROUP.forEach(m => { if (m !== id) modeSet(m, false); });
+      /* v25: AI모드 감시 중에 전열/바이패스를 바꾸면 AI모드는 그대로 두고 기본 운전만 바꾼다 */
+      const keepAi = modeIsOn("ai") && !aiBlockedByMode();
+      MODE_GROUP.forEach(m => { if (m !== id && !(keepAi && m === "ai")) modeSet(m, false); });
       modeSet(id, true);
       if (MODE_SYNC_NAME[id]) syncMode(MODE_SYNC_NAME[id]);
     } else {
@@ -4156,7 +4217,12 @@
       "AI_학습": {
         "학습기록_초기화_명령": "knn_clear",
         "초기화_횟수": knnClearCount(),
-        "초기화_상태": knnClearStateLabel()
+        "초기화_상태": knnClearStateLabel(),
+        "상태": aiStatusLabel(),
+        "학습_기록_수": knnRecords().length,
+        "최대_기록": knnMax(),
+        "비교_K": knnK(),
+        "결로_위험도_%": knnRisk()
       },
       "풍량": vsp,
       "팬": fan,
@@ -4958,8 +5024,8 @@
   const KNN_VARS = [
     { code: "KNN_RULE_HUMID_RH", key: "sb_cfg_knn_rule_humid_rh", label: "공장 규칙 습도", unit: "%", def: 95, min: 50, max: 99, step: 1 },
     { code: "KNN_RULE_HUMID_MIN", key: "sb_cfg_knn_rule_humid_min", label: "공장 규칙 지속 시간", unit: "분", def: 20, min: 5, max: 60, step: 1 },
-    { code: "KNN_K", key: "sb_cfg_knn_k", label: "비교 사례 수 k", unit: "건", def: 5, min: 1, max: 15, step: 1 },
-    { code: "KNN_MAX_RECORDS", key: "sb_cfg_knn_max_records", label: "학습 기록 최대", unit: "건", def: 200, min: 20, max: 200, step: 10 },
+    { code: "KNN_K", key: "sb_cfg_knn_k", label: "비교 사례 수 k", unit: "건", def: 5, min: 1, max: 15, step: 1, after: knnLiveRefresh },
+    { code: "KNN_MAX_RECORDS", key: "sb_cfg_knn_max_records", label: "학습 기록 최대", unit: "건", def: 200, min: 20, max: 200, step: 10, after: knnLiveRefresh },
     { code: "KNN_MIN_RECORDS", key: "sb_cfg_knn_min_records", label: "k-NN 시작 건수", unit: "건", def: 30, min: 5, max: 100, step: 5 }
   ];
   /* v13: 측정 주기 / 끄기 직전, 건조 중 저장 주기 (초 단위 숫자 입력 + −/+ 카드) */
@@ -5049,7 +5115,14 @@
   }
   /* 화면 표시용 AI 상태: 보조센서 단선 시뮬 중이면 오류폴백으로 본다 */
   function aiEffectiveState() { return sensorFallbackWanted() ? "fallback" : aiState(); }
-  function aiStatusLabel() { return AI_STATE_LABEL[aiEffectiveState()]; }
+  /* v25: AI 상태는 실제 k-NN 상태(학습/예측), 센서·오류 폴백이면 오류폴백, AI모드 꺼짐이면 대기 */
+  function aiStatusLabel() {
+    if (sensorFallbackWanted() || aiState() === "fallback") return AI_STATE_LABEL.fallback;
+    const st = knnStateNow();
+    if (st === "predict") return AI_STATE_LABEL.predict;
+    if (st === "learn") return AI_STATE_LABEL.learn;
+    return AI_STATE_LABEL.idle;
+  }
   function setAiState(st, opts) {
     if (AI_STATES.indexOf(st) < 0) return;
     lsSet("sb_ai_state", st);
@@ -5059,6 +5132,122 @@
     }
     if (!opts || !opts.quiet) { renderAll(); updateJson(true); }
   }
+  /* ============================================================
+     v25: 실제 경량 on-device k-NN 학습 (localStorage 영속)
+     - 실측 센서 벡터 [OA_T, OA_RH, SA_T, SA_RH, RA_T, RA_RH, EA_T, EA_RH] (결측은 null)
+     - 결로(1)/정상(0) 상태 전환이 일어날 때마다 샘플을 sb_knn_records 에 저장 (최대 KNN_MAX_RECORDS)
+     - 예측: 유클리드 거리(가용 채널 정규화) 최근접 K개 투표 → 결로 위험도 %
+     - 기록<K 또는 결로 상태 전환 직후 샘플 기록 순간은 AI 학습, 기록>=K 평소 감시는 AI 예측
+     - 청정/취침 중에는 AI 감시·학습·예측을 하지 않는다 */
+  const KNN_RECORDS_KEY = "sb_knn_records";
+  const KNN_COOLDOWN_MS = 3000;   /* 같은 라벨 중복 과적재 방지 쿨다운 */
+  const KNN_PULSE_MS = 1500;      /* 샘플 기록 직후 AI 학습 표시 시간 */
+  const KNN = { prevDrive: null, lastAt: 0, lastLabel: null, pulseUntil: 0, pulseTm: null };
+  function knnK() { return checkInt("sb_cfg_knn_k", 5, 1, 15); }
+  function knnMax() { return checkInt("sb_cfg_knn_max_records", 200, 20, 200); }
+  function knnRecords() {
+    try {
+      const a = JSON.parse(lsGet(KNN_RECORDS_KEY) || "[]");
+      return Array.isArray(a) ? a.filter(r => r && Array.isArray(r.v) && (r.y === 0 || r.y === 1)) : [];
+    } catch (e) { return []; }
+  }
+  function knnSave(recs) { try { lsSet(KNN_RECORDS_KEY, JSON.stringify(recs)); } catch (e) {} }
+  function knnVector(ev) {
+    const e = ev || s4Eval();
+    const v = [];
+    ["OA", "SA", "RA", "EA"].forEach(n => {
+      const c = e && e[n];
+      v.push(c && typeof c.t === "number" && isFinite(c.t) ? c.t : null);
+      v.push(c && typeof c.rh === "number" && isFinite(c.rh) ? c.rh : null);
+    });
+    return v;
+  }
+  function knnHasData(v) { return v.some(x => x !== null); }
+  function knnRecord(label, ev) {
+    const now = Date.now();
+    if (KNN.lastLabel === label && now - KNN.lastAt < KNN_COOLDOWN_MS) return false;
+    const v = knnVector(ev);
+    if (!knnHasData(v)) return false;
+    const recs = knnRecords();
+    recs.push({ t: now, y: label, v: v });
+    const max = knnMax();
+    while (recs.length > max) recs.shift();
+    knnSave(recs);
+    KNN.lastAt = now;
+    KNN.lastLabel = label;
+    KNN.pulseUntil = now + KNN_PULSE_MS;   /* 결로 상태 전환 직후 샘플 기록 순간 → AI 학습 표시 */
+    clearTimeout(KNN.pulseTm);
+    KNN.pulseTm = setTimeout(() => { renderIcons(); renderKnnLive(); }, KNN_PULSE_MS + 60);
+    return true;
+  }
+  /* 결로/정상 상태 전환 동기화: AI 감시 중에만, 청정/취침/오류 폴백/정지 중에는 기록하지 않는다 */
+  function knnSync() {
+    if (!S.power || aiFallbackActive() || !S.fn.ai || aiBlockedByMode()) { KNN.prevDrive = null; return; }
+    const drive = aiCondDrive();
+    const ev = s4Eval();
+    if (KNN.prevDrive === null) {
+      /* 감시 시작: 기록이 아직 없으면 현재 정상 상태를 첫 기준 샘플로 기록 */
+      if (!drive && knnRecords().length === 0) knnRecord(0, ev);
+    } else if (drive && !KNN.prevDrive) {
+      knnRecord(1, ev);
+    } else if (!drive && KNN.prevDrive) {
+      knnRecord(0, ev);
+    }
+    KNN.prevDrive = drive;
+  }
+  function knnRisk() {
+    const recs = knnRecords();
+    if (!recs.length) return null;
+    const v = knnVector(s4Eval());
+    if (!knnHasData(v)) return null;
+    const dists = [];
+    recs.forEach(r => {
+      let sum = 0, n = 0;
+      for (let i = 0; i < 8; i++) {
+        const a = v[i], b = r.v[i];
+        if (a === null || b === null || b === undefined) continue;
+        const scale = (i % 2 === 0) ? 40 : 100;   /* 온도 40℃·습도 100% 폭 기준 정규화 */
+        const d = (a - b) / scale;
+        sum += d * d; n++;
+      }
+      if (n > 0) dists.push({ d: Math.sqrt(sum / n), y: r.y });
+    });
+    if (!dists.length) return null;
+    dists.sort((a, b) => a.d - b.d);
+    const k = Math.min(knnK(), dists.length);
+    let votes = 0;
+    for (let i = 0; i < k; i++) votes += dists[i].y ? 1 : 0;
+    return Math.round(votes / k * 100);
+  }
+  /* v25: AI 타일 상태 — learn(AI 학습) / predict(AI 예측) / off */
+  function knnStateNow() {
+    if (!S.power || !S.fn.ai || aiBlockedByMode() || aiFallbackActive()) return "off";
+    const n = knnRecords().length;
+    if (COND_DRV.on || n < knnK() || Date.now() < KNN.pulseUntil) return "learn";
+    return "predict";
+  }
+  function knnStateLabel() { const st = knnStateNow(); return st === "predict" ? "AI 예측" : (st === "learn" ? "AI 학습" : "대기"); }
+  function aiTileAria() {
+    const stTxt = knnStateNow() === "predict" ? "AI 예측" : "AI 학습";
+    if (COND_DRV.on) return "결로 감지 중 " + stTxt;
+    return (S.fn.bypass ? "바이패스" : "전열") + " 중 AI 감시, " + stTxt;
+  }
+  function renderKnnLive() {
+    const box = document.getElementById("knnLive");
+    if (!box) return;
+    const st = knnStateNow();
+    const n = knnRecords().length;
+    box.dataset.state = st;
+    const sEl = document.getElementById("knnStateTxt");
+    if (sEl) sEl.textContent = knnStateLabel();
+    const rEl = document.getElementById("knnRiskTxt");
+    const risk = knnRisk();
+    if (rEl) rEl.textContent = risk === null ? "결로 위험도 --" : ("결로 위험도 " + risk + "%");
+    const cEl = document.getElementById("knnRecTxt");
+    if (cEl) cEl.textContent = "학습 기록 " + n + " / " + knnMax() + "건";
+  }
+  function knnLiveRefresh() { renderKnnLive(); renderIcons(); }
+
   /* v13: 학습 기록 초기화 (knn_clear) — 센서 교체·위치 변경 시 기록 삭제.
      alert/confirm 없이 화면 안 2탭 확인 → 실행. BLE 연결 시 knn_clear 명령을 전송하고,
      미연결 시에는 로컬 카운터와 안내 상태만 반영한다. */
@@ -5072,6 +5261,14 @@
     const n = knnClearCount() + 1;
     lsSet("sb_knn_clear_count", String(n));
     lsSet("sb_knn_clear_state", "local");
+    /* v25: 실제 학습 기록(sb_knn_records) 삭제 */
+    lsDel(KNN_RECORDS_KEY);
+    KNN.lastAt = 0;
+    KNN.lastLabel = null;
+    KNN.pulseUntil = 0;
+    clearTimeout(KNN.pulseTm);
+    renderKnnLive();
+    renderIcons();
     if (BT.connected && BT.characteristic) {
       try {
         btSendText(JSON.stringify(KNN_CLEAR_CMD)).then(() => {
@@ -6202,6 +6399,29 @@
       aiCyc.appendChild(aiHysGrid);
       body.appendChild(aiCyc);
 
+      /* v25: 실제 k-NN 학습 상태 (실시간) — AI 학습 / AI 예측, 결로 위험도 %, 학습 기록 N / 최대건 */
+      const klg = rcEl("div", "rp-grp");
+      klg.id = "knnLiveGrp";
+      const klh = rcEl("div", "rp-grp-head");
+      klh.appendChild(rcEl("span", "rp-grp-t", "k-NN 학습 상태"));
+      klg.appendChild(klh);
+      const klBox = rcEl("div", "ai-cond-live");
+      klBox.id = "knnLive";
+      klBox.dataset.state = "off";
+      klBox.appendChild(rcEl("span", "acl-dot", ""));
+      const klSt = rcEl("span", "acl-t", "대기");
+      klSt.id = "knnStateTxt";
+      klBox.appendChild(klSt);
+      const klRisk = rcEl("span", "acl-v", "결로 위험도 --");
+      klRisk.id = "knnRiskTxt";
+      klBox.appendChild(klRisk);
+      klg.appendChild(klBox);
+      const klRec = rcEl("div", "it-cap", "학습 기록 0 / 200건");
+      klRec.id = "knnRecTxt";
+      klg.appendChild(klRec);
+      body.appendChild(klg);
+      renderKnnLive();
+
       /* 예측 기준값 */
       const aig = rcEl("div", "rp-grp");
       const aih = rcEl("div", "rp-grp-head");
@@ -6253,15 +6473,15 @@
       }
       body.appendChild(clg);
 
-      /* AI 상태 시뮬레이션 (대기 / 학습 중 / 예측 중 / 오류 폴백) */
+      /* AI 오류 폴백 시뮬레이션 — 학습/예측은 실제 k-NN 상태로 자동 전환되므로 여기서는 오류 폴백만 시험한다 */
       const sg = rcEl("div", "rp-grp");
       const sh = rcEl("div", "rp-grp-head");
       sh.appendChild(rcEl("span", "rp-grp-t", "AI 상태 시뮬레이션"));
       sg.appendChild(sh);
-      sg.appendChild(chkSegRow("", [["idle", "대기"], ["learn", "학습 중"], ["predict", "예측 중"], ["fallback", "오류 폴백"]], aiEffectiveState(), (v) => {
+      sg.appendChild(chkSegRow("", [["idle", "정상"], ["fallback", "오류 폴백"]], aiEffectiveState() === "fallback" ? "fallback" : "idle", (v) => {
         pushUndo();
         lsSet("sb_check_sensor_sim", "none");   /* 보조센서 시뮬레이션이 켜져 있으면 해제 */
-        setAiState(v, { quiet: true });
+        setAiState(v === "fallback" ? "fallback" : "idle", { quiet: true });
         renderRecipe();
         renderAll();
         updateJson(true);
