@@ -3,11 +3,20 @@
  * prepare 단계(빌드 전)와 APK 검증 단계(빌드 후)에서 함께 사용한다.
  */
 export const REQUIRED_MARKERS = [
-  ["탭: 룸 컨트롤러", 'id="tabRc"'],
+  ["탭: 메인화면(룸 컨트롤러)", 'id="tabRc"'],
   ["탭: 풍량 설정", 'id="tabVsp"'],
   ["탭: 댐퍼 설정", 'id="tabDc"'],
-  ["탭: 데이터 설정", 'id="tabSet"'],
-  ["v20 탭: 설정", 'id="tabCfg"'],
+  ["탭: 조건 설정(데이터 설정)", 'id="tabSet"'],
+  ["v20 탭: 장비 설정", 'id="tabCfg"'],
+  ["v21 탭 이름 메인화면", "<span>메인화면</span>"],
+  ["v21 탭 이름 조건 설정", "<span>조건 설정</span>"],
+  ["v21 탭 이름 장비 설정", "<span>장비 설정</span>"],
+  ["v21 원형 CO2 게이지", 'id="gauge"'],
+  ["v21 4센서 상태 색 강조", ".s4-card[data-st=\"condense\"]"],
+  ["v21 4센서 값 색상", ".s4-col:first-child .s4-val b"],
+  ["v21 아이콘 토글 타일", "function itileBtn(o)"],
+  ["v21 폴백 잠금 해제", "function clearFallbackSim()"],
+  ["v21 제어 데이터 원래대로 통합", 'id="jsonRevert"'],
   ["v20 설정 탭 패널", 'id="panel-cfg"'],
   ["v20 점검 설정 영역(설정 탭)", 'id="checkBody"'],
   ["v20 장비 상세 설정", 'id="devDetails"'],
