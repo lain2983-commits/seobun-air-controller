@@ -9,7 +9,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -90,4 +90,58 @@ if (androidHome) {
 }
 
 rmSync(tmp, { recursive: true, force: true });
+
+/* 4) MainActivity: 화면 상시 켜짐 (v22: FLAG_KEEP_SCREEN_ON 항상 적용) */
+const cfg = JSON.parse(readFileSync(join(here, "capacitor.config.json"), "utf8"));
+const pkgParts = String(cfg.appId || "com.seobun.aircontroller").split(".");
+const mainActivitySrcPath = join(here, "android", "app", "src", "main", "java", ...pkgParts, "MainActivity.java");
+if (!existsSync(mainActivitySrcPath)) throw new Error("MainActivity.java를 찾지 못했습니다: " + mainActivitySrcPath);
+const mainActivitySrc = readFileSync(mainActivitySrcPath, "utf8");
+if (!mainActivitySrc.includes("FLAG_KEEP_SCREEN_ON") || !/getWindow\(\)\.addFlags\(\s*WindowManager\.LayoutParams\.FLAG_KEEP_SCREEN_ON\s*\)/.test(mainActivitySrc)) {
+  throw new Error("MainActivity.java에 화면 상시 켜짐(getWindow().addFlags(FLAG_KEEP_SCREEN_ON))이 없습니다.");
+}
+console.log("MainActivity.java 화면 상시 켜짐(FLAG_KEEP_SCREEN_ON) 확인");
+
+/* APK 안 dex에서도 MainActivity의 onCreate + addFlags를 확인 (dexdump, SDK가 있을 때만) */
+const dexHome = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT;
+if (dexHome) {
+  let dexdump = null;
+  try {
+    const buildTools = join(dexHome, "build-tools");
+    const versions = run("ls", [buildTools]).split(/\r?\n/).filter(Boolean).sort();
+    for (const v of versions.reverse()) {
+      const p = join(buildTools, v, "dexdump");
+      if (existsSync(p)) { dexdump = p; break; }
+    }
+  } catch (e) {}
+  if (dexdump) {
+    const dexTmp = mkdtempSync(join(tmpdir(), "apk-dex-"));
+    try {
+      run("unzip", ["-q", apk, "classes*.dex", "-d", dexTmp]);
+      const dexFiles = readdirSync(dexTmp).filter((f) => /\.dex$/.test(f));
+      const desc = "L" + pkgParts.join("/") + "/MainActivity;";
+      let foundClass = false;
+      let foundKeep = false;
+      for (const f of dexFiles) {
+        let out = "";
+        try { out = run(dexdump, ["-d", join(dexTmp, f)]); } catch (e) { continue; }
+        const at = out.indexOf("Class descriptor  : '" + desc + "'");
+        if (at < 0) continue;
+        foundClass = true;
+        const rest = out.slice(at + 10);
+        const next = rest.indexOf("Class descriptor  : '");
+        const body = next >= 0 ? rest.slice(0, next) : rest;
+        if (body.includes("'onCreate'") && body.includes("addFlags") && /0x80|128/.test(body)) foundKeep = true;
+      }
+      if (!foundClass) throw new Error("APK dex에서 MainActivity 클래스를 찾지 못했습니다.");
+      if (!foundKeep) throw new Error("APK dex의 MainActivity에 onCreate의 FLAG_KEEP_SCREEN_ON(0x80) addFlags가 없습니다.");
+      console.log("APK dex MainActivity: onCreate + addFlags(0x80 = FLAG_KEEP_SCREEN_ON) 확인");
+    } finally {
+      rmSync(dexTmp, { recursive: true, force: true });
+    }
+  }
+}
+
+const distDir = join(here, "dist");
+void distDir;
 console.log("APK 검증 통과");

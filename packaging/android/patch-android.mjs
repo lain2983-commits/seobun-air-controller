@@ -161,4 +161,41 @@ for (const file of walk(resDir, [])) {
   splashCount++;
 }
 console.log("스플래시 배경 단색 처리:", splashCount, "개");
+
+/* ---------- 6) MainActivity: 화면 자동 꺼짐 방지(상시 켜짐) ----------
+ * v22: 앱 화면이 항상 켜져 있도록 WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON을
+ * onCreate에서 무조건 적용한다. ON/OFF 버튼이나 설정은 만들지 않는다. */
+const javaDir = join(appMain, "java");
+const javaFiles = existsSync(javaDir) ? walk(javaDir, []) : [];
+const mainActivityPath = javaFiles.find((f) => f.endsWith("MainActivity.java"));
+if (!mainActivityPath) throw new Error("MainActivity.java를 찾지 못했습니다: " + javaDir);
+let mainActivity = readFileSync(mainActivityPath, "utf8");
+if (!mainActivity.includes("FLAG_KEEP_SCREEN_ON")) {
+  if (!mainActivity.includes("import android.os.Bundle;")) {
+    mainActivity = mainActivity.replace(
+      /(package [^\n]+\n)/,
+      "$1\nimport android.os.Bundle;\nimport android.view.WindowManager;\n"
+    );
+  }
+  const KEEP_SCREEN_ON =
+    "    @Override\n" +
+    "    public void onCreate(Bundle savedInstanceState) {\n" +
+    "        super.onCreate(savedInstanceState);\n" +
+    "        /* v22: 화면 자동 꺼짐 방지 — 항상 켜짐, ON/OFF 버튼 없음 */\n" +
+    "        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);\n" +
+    "    }\n";
+  if (/public class MainActivity extends BridgeActivity\s*\{\s*\}/.test(mainActivity)) {
+    mainActivity = mainActivity.replace(
+      /public class MainActivity extends BridgeActivity\s*\{\s*\}/,
+      "public class MainActivity extends BridgeActivity {\n" + KEEP_SCREEN_ON + "}"
+    );
+  } else {
+    const close = mainActivity.lastIndexOf("}");
+    mainActivity = mainActivity.slice(0, close) + "\n" + KEEP_SCREEN_ON + mainActivity.slice(close);
+  }
+  writeFileSync(mainActivityPath, mainActivity, "utf8");
+  console.log("MainActivity.java 화면 상시 켜짐(FLAG_KEEP_SCREEN_ON) 적용");
+} else {
+  console.log("MainActivity.java 화면 상시 켜짐 이미 적용됨");
+}
 console.log("Android 프로젝트 패치 완료");

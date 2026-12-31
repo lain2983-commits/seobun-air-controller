@@ -37,6 +37,9 @@
     --led-orange-rgb: 251, 146, 60;
     --led-yellow: #FACC15;
     --led-yellow-rgb: 250, 204, 21;
+    /* v22: 건조 타일 호박색 (결로 유입 파랑·결로 차단 빨강과 겹치지 않는 따뜻한 색) */
+    --led-amber: #FFB020;
+    --led-amber-rgb: 255, 176, 32;
     /* v12: 룸컨트롤러 우측 상단 배기/급기 표시등 네온 색 */
     --led-neon-yellow: #FFE600;
     --led-neon-yellow-rgb: 255, 230, 0;
@@ -337,7 +340,7 @@
 
   /* v19/v21: 4센서 결로 감시 스트립 (OA·SA·EA·RA, 2×2) — AC1~DC6 LED 행 바로 위 */
   .s4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-top: 4px; }
-  .s4-card { position: relative; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 4px 5px 5px 7px; border-radius: 10px; --sc: #71717A; --sb: rgba(255, 255, 255, .08); --sg: rgba(255, 255, 255, .025); border: 1px solid var(--sb); background: var(--sg); overflow: hidden; transition: border-color .2s ease, background .2s ease, box-shadow .2s ease; }
+  .s4-card { position: relative; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 4px 5px 5px 7px; border-radius: 10px; --sc: #A1A1AA; --sb: rgba(255, 255, 255, .08); --sg: rgba(255, 255, 255, .025); border: 1px solid var(--sb); background: var(--sg); overflow: hidden; transition: border-color .2s ease, background .2s ease, box-shadow .2s ease; }
   .s4-card[data-st="dry"] { --sc: #38BDF8; --sb: rgba(56, 189, 248, .55); --sg: rgba(56, 189, 248, .10); }
   .s4-card[data-st="normal"] { --sc: #2EE87A; --sb: rgba(46, 232, 122, .42); --sg: rgba(46, 232, 122, .06); }
   .s4-card[data-st="caution"] { --sc: #FB923C; --sb: rgba(251, 146, 60, .62); --sg: rgba(251, 146, 60, .11); }
@@ -352,19 +355,18 @@
   .s4-card[data-st="idle"] .s4-st::before { background: #52525B; box-shadow: none; }
   .s4-vals { display: flex; align-items: flex-end; gap: 7px; min-width: 0; }
   .s4-col { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-  .s4-l { font-size: 8.5px; font-weight: 700; color: #8E8E97; line-height: 1; white-space: nowrap; }
+  /* v22: 온도·습도·이슬점 라벨과 단위·수치를 같은 고대비 색으로 통일 (흐린 회색 제거, 세 값 크기·굵기 동일) */
+  .s4-l { font-size: 9.5px; font-weight: 800; color: #F4F4F5; line-height: 1; white-space: nowrap; }
   .s4-val { display: flex; align-items: baseline; gap: 1px; line-height: 1; white-space: nowrap; }
   .s4-val b { font-family: "Barlow Condensed", "JetBrains Mono", Pretendard, sans-serif; font-size: 14px; font-weight: 700; color: var(--sc, #FFFFFF); letter-spacing: .01em; line-height: 1; text-shadow: 0 0 7px rgba(255, 255, 255, .10); }
-  .s4-col:first-child .s4-val b { font-size: 17px; }
-  .s4-val em { font-style: normal; font-size: 8px; font-weight: 700; color: #A1A1AA; line-height: 1; }
-  .s4-card[data-st="idle"] .s4-val b { color: #71717A; text-shadow: none; }
-  .s4-card[data-st="idle"] .s4-val em { color: #52525B; }
+  .s4-val em { font-style: normal; font-size: 9px; font-weight: 800; color: #F4F4F5; line-height: 1; }
+  .s4-card[data-st="idle"] .s4-val b { color: #E4E4E7; text-shadow: none; }
   @media (max-width: 380px) {
     .s4-card { padding: 4px 4px 4px 5px; }
     .s4-vals { gap: 5px; }
-    .s4-l { font-size: 8px; }
+    .s4-l { font-size: 9px; }
     .s4-val b { font-size: 13px; }
-    .s4-col:first-child .s4-val b { font-size: 15.5px; }
+    .s4-val em { font-size: 8.5px; }
     .s4-st { font-size: 9.5px; padding: 1px 5px; }
   }
 
@@ -384,10 +386,9 @@
     .s4-card { padding: 5px 6px 6px 8px; gap: 3px; }
     .s4-k { font-size: 14px; }
     .s4-st { padding: 2px 7px; font-size: 11px; }
-    .s4-l { font-size: 9.5px; }
+    .s4-l { font-size: 10.5px; }
     .s4-val b { font-size: 16px; }
-    .s4-col:first-child .s4-val b { font-size: 21px; }
-    .s4-val em { font-size: 9px; }
+    .s4-val em { font-size: 10px; }
     .dm-leds { margin-top: 5px; padding: 4px 3px; }
     .dm-led-dot { height: 16px; }
     .icon-grid { margin-top: 6px; padding-top: 8px; gap: 6px 4px; }
@@ -460,16 +461,18 @@
   .mchip[data-id="clean"].on { color: var(--led-green); border-color: rgba(var(--led-green-rgb), .85); background: rgba(var(--led-green-rgb), .10); box-shadow: 0 0 12px rgba(var(--led-green-rgb), .28), inset 0 0 8px rgba(var(--led-green-rgb), .10); }
   .ico[data-id="clean"].on .ico-lbl { color: var(--led-green); text-shadow: 0 0 8px rgba(var(--led-green-rgb), .28); }
 
-  /* 결로: 파랑 (#38BDF8 / glow rgba(56,189,248,.28)) */
+  /* 결로: 유입(2단계) = 파랑 (#38BDF8), 차단(1단계) = 빨강 경고 (#FF4D5A) — v22 상태별 색·아이콘 구분 */
   .ico[data-id="condense"].on .ico-round,
-  .mchip[data-id="condense"].on { color: var(--led-blue); border-color: rgba(var(--led-blue-rgb), .85); background: rgba(var(--led-blue-rgb), .10); box-shadow: 0 0 12px rgba(var(--led-blue-rgb), .28), inset 0 0 8px rgba(var(--led-blue-rgb), .10); }
-  .ico[data-id="condense"].on .ico-lbl { color: var(--led-blue); text-shadow: 0 0 8px rgba(var(--led-blue-rgb), .28); }
+  .mchip[data-id="condense"].on { color: var(--led-blue); border-color: rgba(var(--led-blue-rgb), .9); background: rgba(var(--led-blue-rgb), .14); box-shadow: 0 0 13px rgba(var(--led-blue-rgb), .42), inset 0 0 8px rgba(var(--led-blue-rgb), .14); }
+  .ico[data-id="condense"].on .ico-lbl { color: var(--led-blue); text-shadow: 0 0 8px rgba(var(--led-blue-rgb), .36); }
+  .ico[data-id="condense"][data-stage="block"].on .ico-round { color: var(--led-red); border-color: rgba(var(--led-red-rgb), .95); background: rgba(var(--led-red-rgb), .20); box-shadow: 0 0 16px rgba(var(--led-red-rgb), .62), inset 0 0 10px rgba(var(--led-red-rgb), .26); }
+  .ico[data-id="condense"][data-stage="block"].on .ico-lbl { color: var(--led-red); text-shadow: 0 0 9px rgba(var(--led-red-rgb), .45); }
 
-  /* 건조 / 히터: 붉은색 (#FF4D5A / glow rgba(255,77,90,.28)) */
+  /* 건조: 호박색 (#FFB020) — 결로 유입(파랑)·차단(빨강)과 겹치지 않는 따뜻한 색, 히터는 빨강 유지 */
   .ico[data-id="dry"].on .ico-round,
-  .ico[data-id="heater"].on .ico-round,
-  .mchip[data-id="dry"].on { color: var(--led-red); border-color: rgba(var(--led-red-rgb), .85); background: rgba(var(--led-red-rgb), .10); box-shadow: 0 0 12px rgba(var(--led-red-rgb), .28), inset 0 0 8px rgba(var(--led-red-rgb), .10); }
-  .ico[data-id="dry"].on .ico-lbl,
+  .mchip[data-id="dry"].on { color: var(--led-amber); border-color: rgba(var(--led-amber-rgb), .92); background: rgba(var(--led-amber-rgb), .14); box-shadow: 0 0 13px rgba(var(--led-amber-rgb), .40), inset 0 0 8px rgba(var(--led-amber-rgb), .14); }
+  .ico[data-id="dry"].on .ico-lbl { color: var(--led-amber); text-shadow: 0 0 8px rgba(var(--led-amber-rgb), .36); }
+  .ico[data-id="heater"].on .ico-round { color: var(--led-red); border-color: rgba(var(--led-red-rgb), .85); background: rgba(var(--led-red-rgb), .10); box-shadow: 0 0 12px rgba(var(--led-red-rgb), .28), inset 0 0 8px rgba(var(--led-red-rgb), .10); }
   .ico[data-id="heater"].on .ico-lbl { color: var(--led-red); text-shadow: 0 0 8px rgba(var(--led-red-rgb), .28); }
 
   /* 취침 / 살균: 밝은 흰 LED (generic .ico.on / .mchip.on, 위 모드 색과 겹치지 않음) */
@@ -957,6 +960,7 @@
   .chk-seg.yellow button.on { background: var(--led-yellow); color: #1C1603; }
   .chk-seg.red button.on { background: var(--led-red); color: #1C0507; }
   .chk-seg.orange button.on { background: var(--led-orange); color: #1C0E03; }
+  .chk-seg.blue button.on { background: var(--led-blue); color: #041820; }
   .chk-sec-desc { margin: 4px 2px 0; font-size: 11px; font-weight: 600; color: var(--muted); line-height: 1.5; }
   .chk-note { margin: 5px 0 0; padding: 8px 10px; border-radius: 11px; border: 1px dashed var(--line-2); background: #0E0E10; font-size: 11.5px; font-weight: 600; color: #C7C7CE; line-height: 1.5; }
   .chk-note b { font-weight: 800; color: var(--rec-hex, var(--led-yellow)); }
@@ -1068,6 +1072,8 @@
   <symbol id="g-filter" viewBox="0 0 24 24"><rect x="3.4" y="4.8" width="17.2" height="14.4" rx="2.6"/><path d="M3.4 9.6h17.2M3.4 14.4h17.2M9.1 4.8v14.4M14.9 4.8v14.4"/></symbol>
   <symbol id="l-ai" viewBox="0 0 24 24"><circle cx="5" cy="17" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="19" cy="17" r="2"/><path d="M6 15.5 11 8M13 8l5 7.5M7 17h10"/></symbol>
   <symbol id="l-drop" viewBox="0 0 24 24"><path d="M12 3.6c3.2 4 5.2 6.6 5.2 9.3a5.2 5.2 0 0 1-10.4 0c0-2.7 2-5.3 5.2-9.3z"/></symbol>
+  <symbol id="l-drop-in" viewBox="0 0 24 24"><path d="M9.6 4.4c2.6 3.3 4.2 5.4 4.2 7.6a4.2 4.2 0 0 1-8.4 0c0-2.2 1.6-4.3 4.2-7.6z"/><path d="M14.6 15h6m0 0-2.4-2.4M20.6 15l-2.4 2.4"/><path d="M17.6 7.2v2.2"/></symbol>
+  <symbol id="l-drop-block" viewBox="0 0 24 24"><path d="M12 3.6c3.2 4 5.2 6.6 5.2 9.3a5.2 5.2 0 0 1-10.4 0c0-2.7 2-5.3 5.2-9.3z"/><path d="M5.4 19.4 18.6 5.8"/></symbol>
   <symbol id="l-dry" viewBox="0 0 24 24"><path d="M4 9h10.5a3 3 0 1 0-2.9-3.7"/><path d="M4 13h14.5a3.2 3.2 0 1 1-3.1 4"/><path d="M4 17h6.5"/></symbol>
   <symbol id="l-ai-brain" viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="5.2"/><path d="M9.7 8.4c-.8-.5-.7-1.7.2-2 .3-.7 1.2-.9 1.7-.5.5-.4 1.4-.2 1.7.5.9.3 1 1.5.2 2"/><path d="M12 5.9v4.8"/><path d="M4.6 20.6c1.3-3.1 4-4.8 7.4-4.8s6.1 1.7 7.4 4.8"/></symbol>
   <symbol id="l-ai-wave" viewBox="0 0 24 24"><path d="M2.8 12.4h3.4l2.1-5.8 3.3 11.2 2.6-8.1 1.9 4.4h5.1"/></symbol>
@@ -1761,6 +1767,61 @@
     }
     return { active: active, hit: hit, names: names, sel: sel, mode: mode, ev: e };
   }
+  /* v22: 조건 설정의 4센서 기준(건조 미만·주의 이상·결로 이상·노점차 이하)과 AI 결로 감시 조합(하나라도/모두/평균)을
+     그대로 평가해, AI모드가 켜져 있는 동안 결로 조건이 걸리면 결로·건조 타일을 같이 점등한다.
+     AI모드 타일은 바꾸지 않고, 조건이 풀리면 원래대로 돌아간다. 모드를 직접 누르면 그 조작을 우선한다. */
+  let aiCondAutoDismissed = false;
+  function aiCondDrive() {
+    const active = S.power && !aiFallbackActive() && S.fn.ai && aiCondState().active;
+    if (!active) { aiCondAutoDismissed = false; return false; }
+    return !aiCondAutoDismissed;
+  }
+  /* v22: 결로 단계 자동 전환 — 조건 진입 시 진입 단계(유입/차단)로, 심화 기준(차단 습도 이상·차단 노점차 이하)을
+     넘으면 차단(1단계)으로 승격한다. 저장 없이 화면 표시에만 쓰고, 수동으로 켜 둔 결로/건조(S.fn)는 그대로 둔다. */
+  function aiCondAutoStageOn() { return chkBool("sb_ai_cond_auto_stage", true); }
+  function aiCondEnterStage() { return lsGet("sb_ai_cond_enter_stage") === "block" ? "block" : "inflow"; }
+  function aiCondBlockCfg() {
+    return {
+      rh: checkInt("sb_ai_cond_block_rh", 85, 30, 99),
+      dew: checkFloat("sb_ai_cond_block_dew", 1.0, 0, 10)
+    };
+  }
+  function aiCondSevere(ev) {
+    const e = ev || s4Eval();
+    const sel = aiCondSensors();
+    const present = sel.filter(n => e[n].has);
+    if (!present.length) return false;
+    const cfg = aiCondBlockCfg();
+    const hit = present.filter(n => {
+      const s = e[n];
+      const rhHit = s.rh !== null && s.rh >= cfg.rh;
+      const dewHit = s.t !== null && s.dp !== null && cfg.dew > 0 && (s.t - s.dp) <= cfg.dew;
+      return rhHit || dewHit;
+    });
+    const mode = aiCondMode();
+    if (mode === "OR") return hit.length > 0;
+    if (mode === "AND") return present.length === sel.length && hit.length === sel.length;
+    const rhPres = present.filter(n => e[n].rh !== null);
+    if (rhPres.length) {
+      let sum = 0;
+      rhPres.forEach(n => { sum += e[n].rh; });
+      if (sum / rhPres.length >= cfg.rh) return true;
+    }
+    const dewPres = present.filter(n => e[n].t !== null && e[n].dp !== null);
+    if (dewPres.length && cfg.dew > 0) {
+      let sum = 0;
+      dewPres.forEach(n => { sum += e[n].t - e[n].dp; });
+      if (sum / dewPres.length <= cfg.dew) return true;
+    }
+    return false;
+  }
+  function aiCondAutoStage(ev) {
+    if (!aiCondAutoStageOn()) return null;
+    const st = aiCondState(ev);
+    if (!st.active) return null;
+    if (aiCondEnterStage() === "block") return "block";
+    return aiCondSevere(ev || st.ev) ? "block" : "inflow";
+  }
   function s4RefreshLive() { renderGauge(); }
   function renderS4(ev, ai) {
     S4_NAMES.forEach(name => {
@@ -2185,6 +2246,8 @@
 
   function renderIcons() {
     const fbAll = aiFallbackActive();                         /* AI 오류/보조센서 → 전열 안전 폴백 (정지 안 함) */
+    const condDrive = aiCondDrive();                          /* v22: 결로 조건 충족 시 결로·건조 동시 점등 */
+    const condStage = (condDrive && !S.fn.condense) ? (aiCondAutoStage() || getCondVariant()) : null;   /* v22: 자동 전환 단계(유입/차단) */
     const aiErrFb = S.power && S.fn.ai && aiState() === "fallback";
     const senFb = S.power && sensorFallbackWanted();
     const warnShow = aiErrFb || (senFb && chkBool("sb_check_warn_show", true));
@@ -2192,9 +2255,10 @@
       const el = icoEls[it.id];
       const alarm = (it.id === "check" || it.id === "filter");
       let on = it.id === "auto" ? S.auto : !!S.fn[it.id];
+      if (condDrive && (it.id === "condense" || it.id === "dry")) on = true;   /* v22: 결로 조건 충족 → 결로·건조 동시 점등 */
       if (it.id === "ai" && fbAll) on = true;            /* 폴백 중에도 AI모드 타일에 경고 표시 */
       if (it.id === "preheat" && fbAll) on = true;       /* 폴백 → 전열 모드 자동 활성화 */
-      if (fbAll && (it.id === "dry" || it.id === "condense")) on = false;   /* v21: 폴백 중에는 AI 결로/건조 서브 모드를 켜진 것으로 표시하지 않음 */
+      if (fbAll && (it.id === "dry" || it.id === "condense")) on = false;   /* v21: 폴백 중에는 결로/건조 서브 모드를 켜진 것으로 표시하지 않음 */
       el.classList.toggle("on", alarm ? on : (on && S.power));
       el.classList.toggle("blink", (it.id === "filter" || it.id === "check") && on);
       el.classList.toggle("gone", isHidden(it.id));
@@ -2208,7 +2272,6 @@
         let aib = false;
         let fbCls = false;
         if (fbAll) { fbCls = warnShow; }
-        else if (isOn && aiCondState().active) { glyph = "l-drop"; text = "AI 결로"; aib = true; }
         else if (isOn && st === "learn") { glyph = "l-ai-brain"; text = "AI 학습"; aib = true; }
         else if (isOn && st === "predict") { glyph = "l-ai-wave"; text = "AI 예측"; aib = true; }
         setIcoGlyph(el, glyph);
@@ -2217,7 +2280,12 @@
         el.classList.toggle("fallback", fbCls);
       } else if (it.id === "condense") {
         /* v20: 결로 한 번 누르면 유입, 다시 누르면 차단 */
-        lblEl.textContent = S.fn.condense ? (lbl(it.id) + " " + COND_VARIANT_LABEL[getCondVariant()]) : lbl(it.id);
+        /* v22: AI모드 자동 점등이면 조건에 맞춘 단계(유입/차단) 표시, 수동으로 켜 둔 결로는 수동 단계 유지
+           상태별 색(data-stage)과 아이콘(유입=안쪽 화살표, 차단=슬래시)을 바꾼다 */
+        const stage = S.fn.condense ? getCondVariant() : condStage;
+        el.dataset.stage = stage || "off";
+        setIcoGlyph(el, stage === "block" ? "l-drop-block" : (stage === "inflow" ? "l-drop-in" : "l-drop"));
+        lblEl.textContent = stage ? (lbl(it.id) + " " + COND_VARIANT_LABEL[stage]) : lbl(it.id);
       } else {
         lblEl.textContent = lbl(it.id);
       }
@@ -2445,6 +2513,7 @@
     if (S.lock) return;
     if (!S.power) return;
     if (aiFallbackActive()) { clearFallbackSim(); renderRecipe(); renderCheckConfig(); }   /* v21: 폴백 중 모드를 누르면 폴백 시뮬레이션을 해제하고 선택한 모드로 전환 */
+    if (aiCondDrive()) aiCondAutoDismissed = true;   /* v22: 결로 조건 자동 점등 중에 모드를 직접 누르면 수동 조작을 우선 */
     pushUndo();
     if (AI_SUB_MODES.indexOf(id) >= 0 && modeIsOn("ai")) {
       /* AI모드 ON 상태: 결로/건조는 서브 모드로 동시 점등(숨쉬기 깜빡임) — AI모드는 그대로 두고 서브 모드만 토글 */
@@ -2491,6 +2560,7 @@
     if (S.lock) return;
     if (!S.power) return;
     if (aiFallbackActive()) { clearFallbackSim(); renderRecipe(); renderCheckConfig(); }   /* v21: 폴백 중 모드를 누르면 폴백 시뮬레이션을 해제하고 선택한 모드로 전환 */
+    if (aiCondDrive()) aiCondAutoDismissed = true;   /* v22: 결로 조건 자동 점등 중에 모드를 직접 누르면 수동 조작을 우선 */
     pushUndo();
     const aiOn = modeIsOn("ai");
     if (modeIsOn("condense")) {
@@ -3564,7 +3634,14 @@
       "AI_동작모드": aiOpModeLabel(),
       "AI_상태": aiStatusLabel(),
       "결로감시_4센서": buildS4Config(),
-      "AI_결로모드": { "대상_센서": aiCondSensors(), "조합": aiCondMode() },
+      "AI_결로모드": {
+        "대상_센서": aiCondSensors(),
+        "조합": aiCondMode(),
+        "단계_자동_전환": aiCondAutoStageOn(),
+        "진입_단계": aiCondEnterStage() === "block" ? "결로 차단" : "결로 유입",
+        "차단_습도_이상": aiCondBlockCfg().rh,
+        "차단_노점차_이하": aiCondBlockCfg().dew
+      },
       "오류시_동작": "전열_폴백_정지금지",
       "dry_config": buildDryConfig(),
       "점검_조건": buildCheckConfig(),
@@ -4162,6 +4239,14 @@
       }
       const cm = String(aic["조합"] == null ? "" : aic["조합"]).trim().toUpperCase();
       if (cm === "OR" || cm === "AND" || cm === "AVG") { lsSet("sb_ai_cond_mode", cm); n++; }
+      if (typeof aic["단계_자동_전환"] === "boolean") { lsSet("sb_ai_cond_auto_stage", aic["단계_자동_전환"] ? "1" : "0"); n++; }
+      const es = String(aic["진입_단계"] == null ? "" : aic["진입_단계"]).trim();
+      if (es === "결로 유입" || es === "유입" || es === "inflow") { lsSet("sb_ai_cond_enter_stage", "inflow"); n++; }
+      else if (es === "결로 차단" || es === "차단" || es === "block") { lsSet("sb_ai_cond_enter_stage", "block"); n++; }
+      const brh = parseInt(aic["차단_습도_이상"], 10);
+      if (!isNaN(brh)) { lsSet("sb_ai_cond_block_rh", String(Math.min(99, Math.max(30, brh)))); n++; }
+      const bdw = parseFloat(aic["차단_노점차_이하"]);
+      if (!isNaN(bdw)) { lsSet("sb_ai_cond_block_dew", String(Math.round(Math.min(10, Math.max(0, bdw)) * 10) / 10)); n++; }
     }
     const chk = obj["점검_조건"];
     if (chk && typeof chk === "object" && !Array.isArray(chk)) {
@@ -4500,7 +4585,7 @@
 
   const RECIPE_NUM_KEYS = ["sb_recipe_base", "sb_recipe_run", "sb_recipe_cond_humi", "sb_recipe_cond_hold", "sb_recipe_ai_humi", "sb_recipe_ai_dew", "sb_recipe_ai_min", "sb_recipe_ai_max",
     "sb_recipe_auto_low", "sb_recipe_auto_high", "sb_recipe_auto_low_mode", "sb_recipe_auto_mid_mode", "sb_recipe_auto_high_mode",
-    "sb_recipe_auto_low_sa", "sb_recipe_auto_low_ea", "sb_recipe_auto_mid_sa", "sb_recipe_auto_mid_ea", "sb_recipe_auto_high_sa", "sb_recipe_auto_high_ea"].concat(V12_RESET_KEYS, S4_RESET_KEYS);
+    "sb_recipe_auto_low_sa", "sb_recipe_auto_low_ea", "sb_recipe_auto_mid_sa", "sb_recipe_auto_mid_ea", "sb_recipe_auto_high_sa", "sb_recipe_auto_high_ea"].concat(V12_RESET_KEYS, S4_RESET_KEYS, ["sb_ai_cond_auto_stage", "sb_ai_cond_enter_stage", "sb_ai_cond_block_rh", "sb_ai_cond_block_dew"]);
   let recipeMode = ssGet("sb_recipe_tab") || "dry";
   if (["dry", "cond", "ai", "auto"].indexOf(recipeMode) < 0) recipeMode = "dry";   /* v20: 점검은 설정 탭으로 이동 */
   if (["dry", "cond", "ai", "auto", "check"].indexOf(recipeMode) < 0) recipeMode = "dry";
@@ -5516,6 +5601,32 @@
       body.appendChild(cg);
       renderAiCondLive(aiCondState());
 
+      /* v22: 결로 단계 자동 전환 — 진입 단계(유입/차단)와 심화 기준(차단 습도 이상·차단 노점차 이하) */
+      const aiStg = rcEl("div", "rp-grp");
+      aiStg.id = "aiCondStageGrp";
+      const aiStgHead = rcEl("div", "rp-grp-head");
+      aiStgHead.appendChild(rcEl("span", "rp-grp-t", "결로 단계 자동 전환"));
+      aiStg.appendChild(aiStgHead);
+      const aiStgTileBox = rcEl("div", "itg one");
+      aiStgTileBox.appendChild(itileBool("sb_ai_cond_auto_stage", "자동 전환", "l-drop", "blue", true, "aiCondAutoTile"));
+      aiStg.appendChild(aiStgTileBox);
+      if (aiCondAutoStageOn()) {
+        aiStg.appendChild(rcEl("div", "it-cap", "진입 단계"));
+        aiStg.appendChild(chkSegRow("", [["inflow", "결로 유입"], ["block", "결로 차단"]], aiCondEnterStage(), (v) => {
+          pushUndo();
+          lsSet("sb_ai_cond_enter_stage", v === "block" ? "block" : "inflow");
+          renderRecipe();
+          renderAll();
+          updateJson(true);
+        }, "blue", true));
+        aiStg.appendChild(rcEl("div", "it-cap", "차단 전환"));
+        const aiStgGrid = rcEl("div", "nv-grid");
+        aiStgGrid.appendChild(nvCard({ code: "차단_습도_이상", key: "sb_ai_cond_block_rh", label: "차단 습도 이상", unit: "%", def: 85, min: 30, max: 99, step: 5, after: s4RefreshLive }));
+        aiStgGrid.appendChild(nvCard({ code: "차단_노점차_이하", key: "sb_ai_cond_block_dew", label: "차단 노점차 이하", unit: "℃", def: 1.0, min: 0, max: 10, step: 0.5, float: true, after: s4RefreshLive }));
+        aiStg.appendChild(aiStgGrid);
+      }
+      body.appendChild(aiStg);
+
       /* 예측 기준값 */
       const aig = rcEl("div", "rp-grp");
       const aih = rcEl("div", "rp-grp-head");
@@ -5911,6 +6022,21 @@
   }, { passive: true });
 
   /* ============================================================
+     v22: 화면 상시 켜짐 (웹/미니앱) — Wake Lock이 있으면 조용히 유지, 버튼·설정은 만들지 않는다
+     ============================================================ */
+  let wakeLockSentinel = null;
+  function acquireWakeLock() {
+    if (!navigator.wakeLock || typeof navigator.wakeLock.request !== "function") return;
+    if (wakeLockSentinel && !wakeLockSentinel.released) return;
+    try {
+      navigator.wakeLock.request("screen").then((s) => { wakeLockSentinel = s; }).catch(() => {});
+    } catch (e) {}
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") acquireWakeLock();
+  });
+
+  /* ============================================================
      INIT
      ============================================================ */
   buildIcons();
@@ -5944,6 +6070,7 @@
   renderBt();
   setTab(curTab);
   playSplash();
+  acquireWakeLock();
 })();
 
 </script>
