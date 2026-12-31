@@ -102,7 +102,7 @@ if (!mainActivitySrc.includes("FLAG_KEEP_SCREEN_ON") || !/getWindow\(\)\.addFlag
 }
 console.log("MainActivity.java 화면 상시 켜짐(FLAG_KEEP_SCREEN_ON) 확인");
 /* v23: 한국어 TTS 브리지 (TextToSpeech + addJavascriptInterface("AndroidTTS") + onDestroy shutdown) */
-if (!mainActivitySrc.includes("TextToSpeech") || !mainActivitySrc.includes("addJavascriptInterface") || !mainActivitySrc.includes("AndroidTTS") || !/"QUEUE_FLUSH"/.test(mainActivitySrc) || !/onDestroy\(\)/.test(mainActivitySrc) || !/tts\.shutdown\(\)/.test(mainActivitySrc) || !/Locale\.KOREA/.test(mainActivitySrc)) {
+if (!mainActivitySrc.includes("TextToSpeech") || !mainActivitySrc.includes("addJavascriptInterface") || !mainActivitySrc.includes("AndroidTTS") || !/QUEUE_FLUSH/.test(mainActivitySrc) || !/onDestroy\(\)/.test(mainActivitySrc) || !/tts\.shutdown\(\)/.test(mainActivitySrc) || !/Locale\.KOREA/.test(mainActivitySrc)) {
   throw new Error("MainActivity.java에 v23 한국어 TTS 브리지(AndroidTTS / TextToSpeech / QUEUE_FLUSH / onDestroy shutdown)가 없습니다.");
 }
 console.log("MainActivity.java v23 TTS 브리지(AndroidTTS, ko-KR, QUEUE_FLUSH, onDestroy shutdown) 확인");
