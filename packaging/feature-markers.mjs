@@ -113,7 +113,32 @@ export const REQUIRED_MARKERS = [
   ["v19 4센서 실시간 수신", 'id="btRxSensors"'],
   ["v19 BLE 4센서 파싱", "function btParseSensor(o)"],
   ["v19 4센서 기준 JSON", '"결로감시_4센서": buildS4Config()'],
-  ["v19 AI 결로 JSON", '"AI_결로모드"']
+  ["v19 AI 결로 JSON", '"AI_결로모드"'],
+  ["v24 결로·건조 표시 전용 타일 (핸들러 없음)", 'const READONLY_ICO = { condense: true, dry: true };'],
+  ["v24 표시 전용 타일 클래스 (포인터 차단)", ".ico.ico-ro { pointer-events: none; cursor: default; }"],
+  ["v24 표시 전용 타일 aria-disabled", 'b.setAttribute("aria-disabled", "true");'],
+  ["v24 터치음 aria-disabled 제외", 't.getAttribute("aria-disabled") === "true"'],
+  ["v24 3단계 댐퍼 중간 45도 회전", '.damper[data-st="mid"] .dm-blade { transform: rotate(45deg); }'],
+  ["v24 3단계 댐퍼 열림 0도 회전", '.damper[data-st="open"] .dm-blade { transform: rotate(0deg); }'],
+  ["v24 댐퍼 바이패스 색상 기본 #38bdf8", 'function schemColorBypass() { const v = lsGet("sb_schem_col_bypass"); return /^#[0-9a-fA-F]{6}$/.test(v || "") ? v : "#38bdf8"; }'],
+  ["v24 댐퍼 색상 3종 (열림·바이패스·닫힘)", '["바이패스", "sb_schem_col_bypass", schemColorBypass()]'],
+  ["v24 기능 아이콘 점등 스타일", '.bdg[data-id="aux"].on { color: #2EE87A;'],
+  ["v24 건조측 댐퍼 1개는 아래쪽 y=186 유지", 'dryCnt === 1 ? "translate(110,186)" : "translate(110,142)"'],
+  ["v24 FAN 바람개비 회전 제거 (정지 고정)", '.fanbox .fan-rot { transform-box: fill-box; transform-origin: center; animation: none; }'],
+  ["v24 DC1 댐퍼 날개 반대 각도 (열림 90도)", '#dmDC1[data-st="open"] .dm-blade { transform: rotate(90deg); }'],
+  ["v24 DC1 댐퍼 닫힘 수평 0도", '#dmDC1[data-st="close"] .dm-blade'],
+  ["v24 3단계 댐퍼 상태 판정", 'if (getStep(i) === 3) return p === 0 ? "close" : (p === 2 ? "mid" : "open");'],
+  ["v24 결로 교대 운행 토글", 'itileBool("sb_cond_cyc_on", "결로 교대 운행", "l-drop", "blue", true, "condCycleTile")'],
+  ["v24 유입 유지 시간 설정", 'key: "sb_cond_cyc_in_min"'],
+  ["v24 차단 유지 시간 설정", 'key: "sb_cond_cyc_blk_min"'],
+  ["v24 해제 습도 여유 설정", 'key: "sb_cond_cyc_hyst_rh"'],
+  ["v24 최소 유지 시간 설정", 'key: "sb_cond_cyc_min_hold"'],
+  ["v24 결로 교대 상태머신", 'const COND_DRV = { on: false, stage: "inflow", stageEndsAt: 0, holdUntil: 0 };'],
+  ["v24 결로 교대 단계 표시", 'function condDriveStage()'],
+  ["v24 결로 해제 히스테리시스", 'function aiCondReleaseHold(ev)'],
+  ["v24 결로 교대 틱", 'function condTick()'],
+  ["v24 결로 교대 JSON", '"결로_교대_운행": {'],
+  ["v24 결로 교대 JSON 적용", 'lsSet("sb_cond_cyc_in_min", String(Math.min(120, Math.max(1, v))));']
 ];
 
 export function checkMarkers(html, label) {
