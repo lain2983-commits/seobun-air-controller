@@ -101,6 +101,11 @@ if (!mainActivitySrc.includes("FLAG_KEEP_SCREEN_ON") || !/getWindow\(\)\.addFlag
   throw new Error("MainActivity.java에 화면 상시 켜짐(getWindow().addFlags(FLAG_KEEP_SCREEN_ON))이 없습니다.");
 }
 console.log("MainActivity.java 화면 상시 켜짐(FLAG_KEEP_SCREEN_ON) 확인");
+/* v23: 한국어 TTS 브리지 (TextToSpeech + addJavascriptInterface("AndroidTTS") + onDestroy shutdown) */
+if (!mainActivitySrc.includes("TextToSpeech") || !mainActivitySrc.includes("addJavascriptInterface") || !mainActivitySrc.includes("AndroidTTS") || !/"QUEUE_FLUSH"/.test(mainActivitySrc) || !/onDestroy\(\)/.test(mainActivitySrc) || !/tts\.shutdown\(\)/.test(mainActivitySrc) || !/Locale\.KOREA/.test(mainActivitySrc)) {
+  throw new Error("MainActivity.java에 v23 한국어 TTS 브리지(AndroidTTS / TextToSpeech / QUEUE_FLUSH / onDestroy shutdown)가 없습니다.");
+}
+console.log("MainActivity.java v23 TTS 브리지(AndroidTTS, ko-KR, QUEUE_FLUSH, onDestroy shutdown) 확인");
 
 /* APK 안 dex에서도 MainActivity의 onCreate + addFlags를 확인 (dexdump, SDK가 있을 때만) */
 const dexHome = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT;
@@ -122,6 +127,7 @@ if (dexHome) {
       const desc = "L" + pkgParts.join("/") + "/MainActivity;";
       let foundClass = false;
       let foundKeep = false;
+      let foundTts = false;
       for (const f of dexFiles) {
         let out = "";
         try { out = run(dexdump, ["-d", join(dexTmp, f)]); } catch (e) { continue; }
@@ -132,10 +138,13 @@ if (dexHome) {
         const next = rest.indexOf("Class descriptor  : '");
         const body = next >= 0 ? rest.slice(0, next) : rest;
         if (body.includes("'onCreate'") && body.includes("addFlags") && /0x80|128/.test(body)) foundKeep = true;
+        if (body.includes("TextToSpeech") && body.includes("addJavascriptInterface") && body.includes("AndroidTTS") && body.includes("'onDestroy'")) foundTts = true;
       }
       if (!foundClass) throw new Error("APK dex에서 MainActivity 클래스를 찾지 못했습니다.");
       if (!foundKeep) throw new Error("APK dex의 MainActivity에 onCreate의 FLAG_KEEP_SCREEN_ON(0x80) addFlags가 없습니다.");
       console.log("APK dex MainActivity: onCreate + addFlags(0x80 = FLAG_KEEP_SCREEN_ON) 확인");
+      if (!foundTts) throw new Error("APK dex의 MainActivity에 TTS 브리지(TextToSpeech / addJavascriptInterface / AndroidTTS / onDestroy)가 없습니다.");
+      console.log("APK dex MainActivity: TextToSpeech + addJavascriptInterface(AndroidTTS) + onDestroy 확인");
     } finally {
       rmSync(dexTmp, { recursive: true, force: true });
     }

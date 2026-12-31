@@ -36,6 +36,14 @@ if (!manifest.includes('xmlns:tools=')) {
   );
 }
 
+if (!manifest.includes("android.intent.action.TTS_SERVICE")) {
+  /* v23: Android 11+ TTS 엔진 조회(package visibility) — 한국어 음성 안내용 TextToSpeech */
+  manifest = manifest.replace(
+    /<application\b/,
+    '<queries>\n        <intent>\n            <action android:name="android.intent.action.TTS_SERVICE" />\n        </intent>\n    </queries>\n\n    <application'
+  );
+}
+
 if (!manifest.includes('android:usesCleartextTraffic=')) {
   manifest = manifest.replace(/<application\b/, '<application\n        android:usesCleartextTraffic="true"');
 }
@@ -197,5 +205,93 @@ if (!mainActivity.includes("FLAG_KEEP_SCREEN_ON")) {
   console.log("MainActivity.java 화면 상시 켜짐(FLAG_KEEP_SCREEN_ON) 적용");
 } else {
   console.log("MainActivity.java 화면 상시 켜짐 이미 적용됨");
+}
+/* ---------- 7) MainActivity: v23 한국어 TTS 브리지 (window.AndroidTTS) ----------
+ * v22의 화면 상시 켜짐(FLAG_KEEP_SCREEN_ON)을 유지하면서, ko-KR TextToSpeech를 초기화하고
+ * addJavascriptInterface로 window.AndroidTTS.speak(text)를 노출한다. onDestroy에서 tts.shutdown(). */
+if (!mainActivity.includes("AndroidTTS") || !mainActivity.includes("TextToSpeech")) {
+  const pkgMatch = /^package\s+([A-Za-z0-9_.]+)\s*;/m.exec(mainActivity);
+  const pkg = pkgMatch ? pkgMatch[1] : "com.seobun.aircontroller";
+  const canonical = `package ${pkg};
+
+import android.os.Bundle;
+import android.speech.tts.TextToSpeech;
+import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebView;
+
+import com.getcapacitor.BridgeActivity;
+
+import java.util.Locale;
+
+public class MainActivity extends BridgeActivity {
+    private TextToSpeech tts;
+    private boolean ttsReady = false;
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        /* v22: 화면 자동 꺼짐 방지 — 항상 켜짐, ON/OFF 버튼 없음 */
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        /* v23: 한국어 음성 안내 — Android 네이티브 TextToSpeech 브리지 (window.AndroidTTS.speak) */
+        tts = new TextToSpeech(getApplicationContext(), new TextToSpeech.OnInitListener() {
+            @Override
+            public void onInit(int status) {
+                if (status == TextToSpeech.SUCCESS && tts != null) {
+                    tts.setLanguage(Locale.KOREA);
+                    ttsReady = true;
+                }
+            }
+        });
+        try {
+            WebView webView = getBridge().getWebView();
+            if (webView != null) {
+                webView.addJavascriptInterface(new TtsBridge(), "AndroidTTS");
+            }
+        } catch (Exception e) {
+            // 브리지가 아직 없으면 웹의 speechSynthesis 폴백을 그대로 쓴다
+        }
+    }
+
+    public class TtsBridge {
+        @JavascriptInterface
+        public void speak(String text) {
+            if (!ttsReady || tts == null || text == null) return;
+            final String msg = String.valueOf(text);
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (ttsReady && tts != null) {
+                        tts.speak(msg, TextToSpeech.QUEUE_FLUSH, null, "seobun-v23-tts");
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public boolean isReady() {
+            return ttsReady;
+        }
+    }
+
+    @Override
+    public void onDestroy() {
+        if (tts != null) {
+            try {
+                tts.stop();
+                tts.shutdown();
+            } catch (Exception e) {
+            }
+            tts = null;
+        }
+        ttsReady = false;
+        super.onDestroy();
+    }
+}
+`;
+  writeFileSync(mainActivityPath, canonical, "utf8");
+  console.log("MainActivity.java v23 TTS 브리지(AndroidTTS) 적용");
+} else {
+  console.log("MainActivity.java v23 TTS 브리지 이미 적용됨");
 }
 console.log("Android 프로젝트 패치 완료");

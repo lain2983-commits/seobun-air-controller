@@ -37,16 +37,17 @@
     --led-orange-rgb: 251, 146, 60;
     --led-yellow: #FACC15;
     --led-yellow-rgb: 250, 204, 21;
-    /* v22: 건조 타일 호박색 (결로 유입 파랑·결로 차단 빨강과 겹치지 않는 따뜻한 색) */
-    --led-amber: #FFB020;
-    --led-amber-rgb: 255, 176, 32;
+    /* v23: 건조 타일 붉은색 (#FF3B30) — 결로 유입(파랑)·결로 차단(보라)과 겹치지 않는 건조 전용 색 */
+    --led-dry: #FF3B30;
+    --led-dry-rgb: 255, 59, 48;
     /* v12: 룸컨트롤러 우측 상단 배기/급기 표시등 네온 색 */
     --led-neon-yellow: #FFE600;
     --led-neon-yellow-rgb: 255, 230, 0;
     --led-neon-cyan: #00E5FF;
     --led-neon-cyan-rgb: 0, 229, 255;
-    --led-purple: #A78BFA;
-    --led-purple-rgb: 167, 139, 250;
+    /* v23: 결로 차단(1단계) 보라 (#A855F7) */
+    --led-purple: #A855F7;
+    --led-purple-rgb: 168, 85, 247;
     --radius: 16px;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -273,24 +274,24 @@
   .panel.editing .edit-banner { display: flex; }
 
   /* ---------- Room controller device (phone-optimized) ---------- */
-  .device { margin-top: 8px; background: linear-gradient(160deg, #151517 0%, #0F0F11 55%, #121214 100%); border-radius: 24px; padding: 7px; box-shadow: 0 24px 38px -24px rgba(0, 0, 0, .9), 0 2px 8px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .06); }
-  .lcd { position: relative; border-radius: 17px; padding: 6px 7px 7px; background: linear-gradient(180deg, #0B0B0D 0%, #0D0D0F 55%, #0A0A0C 100%); border: 1px solid var(--line); box-shadow: inset 0 2px 16px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(255, 255, 255, .02); overflow: hidden; color: #E4E4E7; }
+  .device { margin-top: 8px; background: linear-gradient(160deg, #151517 0%, #0F0F11 55%, #121214 100%); border-radius: 24px; padding: 7px; display: flex; flex-direction: column; min-height: calc(100dvh - 146px); box-shadow: 0 24px 38px -24px rgba(0, 0, 0, .9), 0 2px 8px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .06); }
+  .lcd { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; border-radius: 17px; padding: 6px 7px 7px; background: linear-gradient(180deg, #0B0B0D 0%, #0D0D0F 55%, #0A0A0C 100%); border: 1px solid var(--line); box-shadow: inset 0 2px 16px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(255, 255, 255, .02); overflow: hidden; color: #E4E4E7; }
   .lcd::before { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(118deg, rgba(255, 255, 255, .04) 0%, rgba(255, 255, 255, .008) 18%, rgba(255, 255, 255, 0) 34%); }
 
   .lcd-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 6px; }
   .lcd-gauge { min-width: 0; display: flex; justify-content: center; }
 
   /* mode icons — one uniform 4 x 3 grid (12 modes), inactive ghost, lit LED accent */
-  .icon-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 4px; margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--line); }
-  .ico { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 100%; min-width: 0; padding: 0; border: 0; background: none; font-family: inherit; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-  .ico-round { position: relative; width: 100%; height: clamp(34px, 4.9vh, 41px); border-radius: 10px; border: 1px solid var(--off-line); background: rgba(255, 255, 255, .015); color: var(--off-ink); display: flex; align-items: center; justify-content: center; transition: color .2s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease, transform .08s ease; }
-  .ico-round svg { width: clamp(17px, 4.8vw, 21px); height: clamp(17px, 4.8vw, 21px); display: block; }
-  .ico-txt { font-size: clamp(10px, 2.9vw, 11.5px); font-weight: 900; letter-spacing: 0; line-height: 1; }
-  .ico-lbl { max-width: 100%; font-size: clamp(11.5px, 3.2vw, 13px); font-weight: 800; color: var(--off-ink); letter-spacing: -0.01em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .2s ease; }
+  .icon-grid { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 5px 4px; margin-top: 0; padding-top: 0; }
+  .ico { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 100%; min-width: 0; min-height: 0; padding: 0 2px 6px; border: 0; background: none; font-family: inherit; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .ico-round { position: absolute; inset: 0; width: auto; height: auto; border-radius: 12px; border: 1.2px solid var(--off-line); background: rgba(255, 255, 255, .015); color: var(--off-ink); display: flex; align-items: center; justify-content: center; padding-bottom: 14px; transition: color .2s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease, transform .08s ease; }
+  .ico-round svg { width: clamp(20px, 5.8vw, 24px); height: clamp(20px, 5.8vw, 24px); display: block; }
+  .ico-txt { font-size: clamp(11px, 3.3vw, 12.5px); font-weight: 800; letter-spacing: .5px; line-height: 1; }
+  .ico-lbl { position: relative; z-index: 1; max-width: 100%; font-size: clamp(10.5px, 3.2vw, 12.5px); font-weight: 800; color: var(--off-ink); letter-spacing: -0.01em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .2s ease; }
   .ico.on .ico-round { color: #FFFFFF; border-color: rgba(255, 255, 255, .65); background: rgba(255, 255, 255, .06); box-shadow: 0 0 9px rgba(255, 255, 255, .18); }
   .ico.on .ico-lbl { color: #F4F4F5; }
   .ico:active .ico-round { transform: scale(.93); }
-  .ico.cursor .ico-round { outline: 1.5px dashed rgba(255, 255, 255, .65); outline-offset: 2px; }
+  .ico.cursor .ico-round { outline: 1.5px dashed rgba(255, 255, 255, .65); outline-offset: -4px; }
   .ico.gone { visibility: hidden; pointer-events: none; }
 
   /* status badges — 2 x 3 LED indicator bank beside the gauge */
@@ -337,6 +338,77 @@
     .lcd-badges { width: clamp(118px, 38vw, 172px); gap: 3px; }
     .bdg { font-size: 11px; }
   }
+
+  /* ===== v23: 메인화면 라이브 SVG 계통도 + 7개 일렬 아이콘 바 ===== */
+  .schem-card { background: linear-gradient(180deg, #111722 0%, #0b1017 100%); border: 1.3px solid #263244; border-radius: 14px; padding: 5px 3px 5px; margin-bottom: 8px; }
+  .schem { display: block; width: 100%; height: auto; }
+  .schem text { font-family: Pretendard, "Noto Sans CJK KR", -apple-system, BlinkMacSystemFont, sans-serif; }
+
+  /* 4센서 카드: 테두리·이름·배지 색 = 실시간 결로 상태 색 */
+  .sc .sc-bg { fill: #131c28; stroke: #64748b; stroke-width: 1.5; transition: stroke .25s ease, filter .25s ease; }
+  .sc .sc-k { font-size: 12.5px; font-weight: 800; fill: #94a3b8; transition: fill .25s ease; }
+  .sc .sc-bd { fill: rgba(148, 163, 184, .12); stroke: #64748b; stroke-width: 1; transition: fill .25s ease, stroke .25s ease; }
+  .sc .sc-st { font-size: 8px; font-weight: 800; fill: #94a3b8; transition: fill .25s ease; }
+  .sc .sc-v { font-size: 16px; font-weight: 800; fill: #FFFFFF; }
+  .sc .sc-u { font-size: 10.5px; font-weight: 800; fill: #cbd5e1; }
+  .sc .sc-v3 { font-size: 14px; font-weight: 700; fill: #e2e8f0; }
+  .sc .sc-u3 { font-size: 9.5px; font-weight: 700; fill: #cbd5e1; }
+  .sc[data-st="condense"] .sc-bg { stroke: #ff3b30; stroke-width: 1.7; }
+  .sc[data-st="condense"] .sc-k { fill: #ff8e88; }
+  .sc[data-st="condense"] .sc-bd { fill: rgba(255, 59, 48, .22); stroke: #ff3b30; }
+  .sc[data-st="condense"] .sc-st { fill: #ff8e88; }
+  .sc[data-st="caution"] .sc-bg { stroke: #facc15; stroke-width: 1.7; }
+  .sc[data-st="caution"] .sc-k { fill: #fde047; }
+  .sc[data-st="caution"] .sc-bd { fill: rgba(250, 204, 21, .18); stroke: #facc15; }
+  .sc[data-st="caution"] .sc-st { fill: #fde047; }
+  .sc[data-st="normal"] .sc-bg { stroke: #2ee87a; stroke-width: 1.7; }
+  .sc[data-st="normal"] .sc-k { fill: #86efac; }
+  .sc[data-st="normal"] .sc-bd { fill: rgba(46, 232, 122, .18); stroke: #2ee87a; }
+  .sc[data-st="normal"] .sc-st { fill: #86efac; }
+  .sc[data-st="dry"] .sc-bg { stroke: #38bdf8; stroke-width: 1.5; }
+  .sc[data-st="dry"] .sc-k { fill: #7dd3fc; }
+  .sc[data-st="dry"] .sc-bd { fill: rgba(56, 189, 248, .18); stroke: #38bdf8; }
+  .sc[data-st="dry"] .sc-st { fill: #7dd3fc; }
+  .sc[data-st="idle"] .sc-v, .sc[data-st="idle"] .sc-v3 { fill: #A1A1AA; }
+  .sc.trip .sc-bg { filter: drop-shadow(0 0 2.5px rgba(255, 59, 48, .75)); }
+
+  /* 댐퍼(AC1·AC2·DC1~DC4): 날개 회전 애니메이션 + 색상(조건 설정 커스텀) */
+  .damper .dm-box { fill: #171026; stroke: #a855f7; stroke-width: 1.6; transition: stroke .35s ease, fill .35s ease; }
+  .damper .dm-blade { stroke: #d8b4fe; stroke-width: 2.3; stroke-linecap: round; transform-box: fill-box; transform-origin: center; transition: transform .35s ease, stroke .35s ease; }
+  .damper .dm-lbl { font-size: 7px; font-weight: 800; fill: #d8b4fe; transition: fill .35s ease; }
+  .damper[data-st="close"] .dm-blade { transform: rotate(90deg); }
+  .damper[data-st="off"] .dm-blade, .damper[data-st="unused"] .dm-blade { transform: rotate(90deg); }
+
+  /* EA FAN(주황) / SA FAN(초록) 일체형 사각형 박스 */
+  .fanbox { --fb: #2ee87a; --fb-fill: #0d1d18; --fb-cbg: #08120f; --fb-t1: #86efac; --fb-t2: #bbf7d0; }
+  .fanbox.fan-ea { --fb: #fb923c; --fb-fill: #21140b; --fb-cbg: #140c06; --fb-t1: #fdba74; --fb-t2: #fed7aa; }
+  .fanbox .fb-box { fill: var(--fb-fill); stroke: var(--fb); stroke-width: 1.6; transition: stroke .25s ease, fill .25s ease; }
+  .fanbox .fb-bg { fill: var(--fb-cbg); stroke: var(--fb); stroke-width: 1.4; }
+  .fanbox .fb-bl { fill: var(--fb); }
+  .fanbox .fb-t1 { font-size: 9.5px; font-weight: 800; fill: var(--fb-t1); }
+  .fanbox .fb-t2 { font-size: 8px; font-weight: 700; fill: var(--fb-t2); }
+  .fanbox[data-on="0"] { --fb: #4b5563; --fb-fill: #101216; --fb-cbg: #0c0d10; --fb-t1: #8e8e97; --fb-t2: #6b7280; }
+  .fanbox .fan-rot { transform-box: fill-box; transform-origin: center; animation: fanSpin var(--fan-spd, 1.6s) linear infinite; }
+  .fanbox[data-on="0"] .fan-rot { animation-play-state: paused; }
+
+  .he-rot { transform-box: fill-box; transform-origin: center; animation: fanSpin var(--he-spd, 3.2s) linear infinite; }
+  .lcd.off .he-rot { animation-play-state: paused; }
+
+  .vb { fill: #1e293b; transition: fill .15s ease; }
+  .vb.on { fill: #2dd4bf; }
+  .lcd.off #vspBox .vsp-bg { stroke: #334155; }
+  .lcd.off #vspBox .vsp-t { fill: #64748b; }
+
+  .ubar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-bottom: 8px; }
+  .ubar .bdg { flex-direction: column; gap: 3px; width: 100%; min-height: 46px; height: 46px; padding: 0 1px; border-radius: 10px; border: 1.2px solid var(--line-2); background: #141920; color: #9aa6b5; font-size: 9.5px; font-weight: 800; line-height: 1; }
+  .ubar .bdg svg { width: 15px; height: 15px; }
+  .ubar .bdg .bdg-lbl { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .ubar .bdg:active { transform: scale(.96); }
+
+  /* 계통도 설정(조건 설정): 건조측 댐퍼 수 + 댐퍼 색상 */
+  .sch-col-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .sch-col { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 7px 0 12px; border-radius: 11px; border: 1px solid var(--line); background: #0E0E10; font-size: 12.5px; font-weight: 800; color: #D4D4D8; }
+  .sch-col-inp { width: 42px; height: 32px; padding: 0; border: 1px solid var(--line-2); border-radius: 8px; background: transparent; cursor: pointer; }
 
   /* v19/v21: 4센서 결로 감시 스트립 (OA·SA·EA·RA, 2×2) — AC1~DC6 LED 행 바로 위 */
   .s4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-top: 4px; }
@@ -391,11 +463,9 @@
     .s4-val em { font-size: 10px; }
     .dm-leds { margin-top: 5px; padding: 4px 3px; }
     .dm-led-dot { height: 16px; }
-    .icon-grid { margin-top: 6px; padding-top: 8px; gap: 6px 4px; }
-    .ico { gap: 4px; }
-    .ico-round { height: clamp(40px, 11vw, 44px); }
-    .ico-round svg { width: 22px; height: 22px; }
-    .ico-lbl { font-size: 13px; }
+    .icon-grid { gap: 6px 4px; }
+    .ico-round svg { width: 24px; height: 24px; }
+    .ico-lbl { font-size: 12.5px; }
     .keypad { margin-top: 6px; padding: 9px 8px; }
     .key { min-height: 64px; gap: 6px; padding: 8px 2px; }
     .key svg { width: 25px; height: 25px; }
@@ -420,7 +490,7 @@
 
   /* edit mode outlines */
   .panel.editing .ico.gone, .panel.editing .bdg.gone { visibility: visible; pointer-events: auto; opacity: .45; }
-  .panel.editing .ico .ico-round { outline: 1.5px dashed rgba(255, 255, 255, .6); outline-offset: 3px; }
+  .panel.editing .ico .ico-round { outline: 1.5px dashed rgba(255, 255, 255, .6); outline-offset: -4px; }
   .panel.editing .ico .ico-lbl { color: #FFFFFF; }
   .panel.editing .bdg:not(.bdg-ind) { outline: 1.5px dashed rgba(255, 255, 255, .6); outline-offset: 3px; }
 
@@ -461,17 +531,21 @@
   .mchip[data-id="clean"].on { color: var(--led-green); border-color: rgba(var(--led-green-rgb), .85); background: rgba(var(--led-green-rgb), .10); box-shadow: 0 0 12px rgba(var(--led-green-rgb), .28), inset 0 0 8px rgba(var(--led-green-rgb), .10); }
   .ico[data-id="clean"].on .ico-lbl { color: var(--led-green); text-shadow: 0 0 8px rgba(var(--led-green-rgb), .28); }
 
-  /* 결로: 유입(2단계) = 파랑 (#38BDF8), 차단(1단계) = 빨강 경고 (#FF4D5A) — v22 상태별 색·아이콘 구분 */
+  /* 결로: 유입(2단계) = 하늘/파랑 (#38BDF8), 차단(1단계) = 보라 (#A855F7) — v23 상태별 색·아이콘 구분 */
   .ico[data-id="condense"].on .ico-round,
   .mchip[data-id="condense"].on { color: var(--led-blue); border-color: rgba(var(--led-blue-rgb), .9); background: rgba(var(--led-blue-rgb), .14); box-shadow: 0 0 13px rgba(var(--led-blue-rgb), .42), inset 0 0 8px rgba(var(--led-blue-rgb), .14); }
   .ico[data-id="condense"].on .ico-lbl { color: var(--led-blue); text-shadow: 0 0 8px rgba(var(--led-blue-rgb), .36); }
-  .ico[data-id="condense"][data-stage="block"].on .ico-round { color: var(--led-red); border-color: rgba(var(--led-red-rgb), .95); background: rgba(var(--led-red-rgb), .20); box-shadow: 0 0 16px rgba(var(--led-red-rgb), .62), inset 0 0 10px rgba(var(--led-red-rgb), .26); }
-  .ico[data-id="condense"][data-stage="block"].on .ico-lbl { color: var(--led-red); text-shadow: 0 0 9px rgba(var(--led-red-rgb), .45); }
+  .ico[data-id="condense"][data-stage="block"].on .ico-round { color: var(--led-purple); border-color: rgba(var(--led-purple-rgb), .95); background: rgba(var(--led-purple-rgb), .22); box-shadow: 0 0 16px rgba(var(--led-purple-rgb), .66), inset 0 0 10px rgba(var(--led-purple-rgb), .28); }
+  .ico[data-id="condense"][data-stage="block"].on .ico-lbl { color: var(--led-purple); text-shadow: 0 0 9px rgba(var(--led-purple-rgb), .50); }
 
-  /* 건조: 호박색 (#FFB020) — 결로 유입(파랑)·차단(빨강)과 겹치지 않는 따뜻한 색, 히터는 빨강 유지 */
+  /* 건조: 붉은색 (#FF3B30) — v23 호박색에서 변경, 타이머 중에는 남은 시간(MM:SS)을 라벨에 표시, 히터는 기존 빨강 유지 */
   .ico[data-id="dry"].on .ico-round,
-  .mchip[data-id="dry"].on { color: var(--led-amber); border-color: rgba(var(--led-amber-rgb), .92); background: rgba(var(--led-amber-rgb), .14); box-shadow: 0 0 13px rgba(var(--led-amber-rgb), .40), inset 0 0 8px rgba(var(--led-amber-rgb), .14); }
-  .ico[data-id="dry"].on .ico-lbl { color: var(--led-amber); text-shadow: 0 0 8px rgba(var(--led-amber-rgb), .36); }
+  .mchip[data-id="dry"].on { color: var(--led-dry); border-color: rgba(var(--led-dry-rgb), .95); background: rgba(var(--led-dry-rgb), .16); box-shadow: 0 0 14px rgba(var(--led-dry-rgb), .50), inset 0 0 8px rgba(var(--led-dry-rgb), .18); }
+  .ico[data-id="dry"].on .ico-lbl { color: var(--led-dry); text-shadow: 0 0 8px rgba(var(--led-dry-rgb), .40); }
+  .ico[data-id="dry"].tm .ico-lbl { font-size: 10.5px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  @media (min-height: 790px) {
+    .ico[data-id="dry"].tm .ico-lbl { font-size: 11.5px; }
+  }
   .ico[data-id="heater"].on .ico-round { color: var(--led-red); border-color: rgba(var(--led-red-rgb), .85); background: rgba(var(--led-red-rgb), .10); box-shadow: 0 0 12px rgba(var(--led-red-rgb), .28), inset 0 0 8px rgba(var(--led-red-rgb), .10); }
   .ico[data-id="heater"].on .ico-lbl { color: var(--led-red); text-shadow: 0 0 8px rgba(var(--led-red-rgb), .28); }
 
@@ -508,7 +582,7 @@
   .ico.attn .ico-round { outline: 2px solid var(--led-red); outline-offset: 2px; }
 
   /* keypad — graphite membrane keys on matte black */
-  .keypad { position: relative; margin-top: 5px; padding: 6px 7px; border-radius: 16px; background: linear-gradient(180deg, #1B1B1E 0%, #131315 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), inset 0 -1px 0 rgba(0, 0, 0, .5); }
+  .keypad { position: relative; margin-top: auto; padding: 6px 7px; border-radius: 16px; background: linear-gradient(180deg, #1B1B1E 0%, #131315 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), inset 0 -1px 0 rgba(0, 0, 0, .5); }
   .keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
   .key { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: clamp(54px, 7.8vh, 68px); padding: 6px 2px; border-radius: 12px; border: 1px solid #2F2F35; background: linear-gradient(180deg, #232327 0%, #1B1B1F 100%); color: #F4F4F5; font-family: inherit; cursor: pointer; box-shadow: 0 2px 0 #0D0D0F, 0 3px 6px -4px rgba(0, 0, 0, .8); transition: transform .06s ease, box-shadow .06s ease, background .12s ease; }
   .key:active, .key.press { transform: translateY(1.5px); box-shadow: 0 0 0 #0D0D0F, inset 0 2px 5px rgba(0, 0, 0, .7); background: #151518; }
@@ -892,8 +966,8 @@
 
 
   /* ---------- Bottom 5-tab bar ---------- */
-  .tabbar { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 60; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; width: 100%; max-width: 520px; padding: 6px 5px calc(6px + env(safe-area-inset-bottom)); background: #0B0B0D; border-top: 1px solid var(--line); border-radius: 20px 20px 0 0; box-shadow: 0 -10px 24px -20px rgba(0, 0, 0, .9); }
-  .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 56px; padding: 4px 0; border: 0; border-radius: 14px; background: transparent; color: #8E8E97; font-family: inherit; font-size: clamp(9.5px, 2.75vw, 11.5px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; text-align: center; cursor: pointer; white-space: nowrap; transition: background .15s ease, color .15s ease; }
+  .tabbar { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 60; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; width: 100%; max-width: 520px; height: 68px; padding: 5px 5px calc(5px + env(safe-area-inset-bottom)); background: #0B0B0D; border-top: 1px solid var(--line); border-radius: 20px 20px 0 0; box-shadow: 0 -10px 24px -20px rgba(0, 0, 0, .9); }
+  .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; height: 100%; min-height: 56px; padding: 4px 0; border: 0; border-radius: 14px; background: transparent; color: #8E8E97; font-family: inherit; font-size: clamp(10.5px, 2.9vw, 12px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; text-align: center; cursor: pointer; white-space: nowrap; transition: background .15s ease, color .15s ease; }
   .tab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
   .tab svg { width: 19px; height: 19px; flex-shrink: 0; }
   .tab.active { background: #F4F4F5; color: #0A0A0B; }
@@ -959,6 +1033,7 @@
   .chk-seg.s4 button { font-size: 11px; letter-spacing: -0.02em; }
   .chk-seg.yellow button.on { background: var(--led-yellow); color: #1C1603; }
   .chk-seg.red button.on { background: var(--led-red); color: #1C0507; }
+  .chk-seg.dry button.on { background: var(--led-dry); color: #1C0507; }
   .chk-seg.orange button.on { background: var(--led-orange); color: #1C0E03; }
   .chk-seg.blue button.on { background: var(--led-blue); color: #041820; }
   .chk-sec-desc { margin: 4px 2px 0; font-size: 11px; font-weight: 600; color: var(--muted); line-height: 1.5; }
@@ -1053,6 +1128,9 @@
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4.5 19.5h4L19 9l-4-4L4.5 15.5v4z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="i-tap" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.6"/><path d="M7.4 7.4a6.5 6.5 0 0 0 0 9.2"/><path d="M16.6 7.4a6.5 6.5 0 0 1 0 9.2"/><path d="M4.6 4.6a10.4 10.4 0 0 0 0 14.8"/><path d="M19.4 4.6a10.4 10.4 0 0 1 0 14.8"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/><path d="M15.2 9a4.2 4.2 0 0 1 0 6"/><path d="M17.8 6.4a8 8 0 0 1 0 11.2"/></symbol>
+  <symbol id="i-aux" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.4"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.4"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.4"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.4"/></symbol>
   <symbol id="i-bt" viewBox="0 0 24 24"><path stroke-width="2.2" d="M7 7l10 10-5 5V2l5 5L7 17"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3.1 1.9"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.2 10.5V7.9a3.8 3.8 0 0 1 7.6 0v2.6"/></symbol>
@@ -1062,13 +1140,13 @@
   <symbol id="i-vsp" viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.6v2.2M12 18.2v2.2M3.6 12h2.2M18.2 12h2.2M6.1 6.1l1.6 1.6M16.3 16.3l1.6 1.6M17.9 6.1l-1.6 1.6M7.7 16.3l-1.6 1.6"/></symbol>
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="17" r="2"/></symbol>
-  <symbol id="g-bypass" viewBox="0 0 24 24"><path d="M2.8 6.2h16.7"/><path d="M16.2 3.1 19.6 6.2l-3.4 3.1"/><rect x="8.3" y="11.4" width="7.4" height="7.8" rx="1.5"/><path d="M10.3 13.5l3.4 3.9M13.7 13.5l-3.4 3.9"/></symbol>
+  <symbol id="g-bypass" viewBox="0 0 24 24"><path d="M3 7h3c2.6 0 4.1 1 5.3 3.2l1.4 2.6c1.2 2.2 2.7 3.2 5.3 3.2h3"/><path d="M3 17h3c2.6 0 4.1-1 5.3-3.2l1.4-2.6c1.2-2.2 2.7-3.2 5.3-3.2h3"/><path d="M18.2 13.2 21 16l-2.8 2.8"/><path d="M18.2 5.2 21 8l-2.8 2.8"/></symbol>
   <symbol id="g-exchange" viewBox="0 0 24 24"><path d="M4 8.5h14.5l-3.4-3.4"/><path d="M20 15.5H5.5l3.4 3.4"/></symbol>
   <symbol id="g-clean" viewBox="0 0 24 24"><path d="M5 19c0-8.3 6.2-14 14.5-14 0 8.3-6.2 14-14.5 14z"/><path d="M5 19c3.4-5.4 6.8-8 11.5-10"/></symbol>
   <symbol id="g-sleep" viewBox="0 0 24 24"><path d="M20 14.2A8.4 8.4 0 1 1 9.8 4 6.6 6.6 0 0 0 20 14.2z"/></symbol>
   <symbol id="g-sterilize" viewBox="0 0 24 24"><path d="M11 3.4c.9 4.2 2.3 5.6 6.5 6.5-4.2.9-5.6 2.3-6.5 6.5-.9-4.2-2.3-5.6-6.5-6.5 4.2-.9 5.6-2.3 6.5-6.5z"/><path d="M18.4 15c.4 1.8 1 2.4 2.8 2.8-1.8.4-2.4 1-2.8 2.8-.4-1.8-1-2.4-2.8-2.8 1.8-.4 2.4-1 2.8-2.8z"/></symbol>
-  <symbol id="g-warn" viewBox="0 0 24 24"><path d="M12 3.9 20.9 19.4H3.1z"/><path d="M12 9.5v4.3"/><circle cx="12" cy="16.7" r="0.9" fill="currentColor" stroke="none"/></symbol>
-  <symbol id="g-heater" viewBox="0 0 24 24"><path d="M6.5 20c-1.8-1.4 1.8-2.6 0-4s1.8-2.6 0-4 1.8-2.6 0-4 1.8-2.6 0-4"/><path d="M12 20c-1.8-1.4 1.8-2.6 0-4s1.8-2.6 0-4 1.8-2.6 0-4 1.8-2.6 0-4"/><path d="M17.5 20c-1.8-1.4 1.8-2.6 0-4s1.8-2.6 0-4 1.8-2.6 0-4 1.8-2.6 0-4"/></symbol>
+  <symbol id="g-warn" viewBox="0 0 24 24"><path d="M12 3.5 21 19.5H3L12 3.5Z"/><line x1="12" y1="9.5" x2="12" y2="14"/><circle cx="12" cy="17" r="0.9" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="g-heater" viewBox="0 0 24 24"><path stroke-linecap="round" d="M7 20c-1.8-2.5 1.8-5.5 0-8s1.8-5.5 0-8"/><path stroke-linecap="round" d="M12 20c-1.8-2.5 1.8-5.5 0-8s1.8-5.5 0-8"/><path stroke-linecap="round" d="M17 20c-1.8-2.5 1.8-5.5 0-8s1.8-5.5 0-8"/></symbol>
   <symbol id="g-filter" viewBox="0 0 24 24"><rect x="3.4" y="4.8" width="17.2" height="14.4" rx="2.6"/><path d="M3.4 9.6h17.2M3.4 14.4h17.2M9.1 4.8v14.4M14.9 4.8v14.4"/></symbol>
   <symbol id="l-ai" viewBox="0 0 24 24"><circle cx="5" cy="17" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="19" cy="17" r="2"/><path d="M6 15.5 11 8M13 8l5 7.5M7 17h10"/></symbol>
   <symbol id="l-drop" viewBox="0 0 24 24"><path d="M12 3.6c3.2 4 5.2 6.6 5.2 9.3a5.2 5.2 0 0 1-10.4 0c0-2.7 2-5.3 5.2-9.3z"/></symbol>
@@ -1130,69 +1208,166 @@
 
       <div class="device" id="device">
         <div class="lcd" id="lcd">
-          <div class="lcd-top">
-            <div class="lcd-gauge">
-              <div class="gauge" id="gauge" role="img" aria-label="CO2 690 ppm 좋음">
-                <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
-                  <circle class="arc" data-i="0" cx="60" cy="60" r="53" pathLength="100" stroke-dasharray="20 80" transform="rotate(-81 60 60)"/>
-                  <circle class="arc" data-i="1" cx="60" cy="60" r="53" pathLength="100" stroke-dasharray="20 80" transform="rotate(9 60 60)"/>
-                  <circle class="arc" data-i="2" cx="60" cy="60" r="53" pathLength="100" stroke-dasharray="20 80" transform="rotate(99 60 60)"/>
-                  <circle class="arc" data-i="3" cx="60" cy="60" r="53" pathLength="100" stroke-dasharray="20 80" transform="rotate(189 60 60)"/>
-                  <circle class="ring-in" cx="60" cy="60" r="43"/>
-                </svg>
-                <div class="g-core">
-                  <div class="g-label" id="gLabel">CO2</div>
-                  <div class="g-value"><b id="gVal">690</b><em id="gUnit">ppm</em></div>
-                  <div class="qual" id="gQual"><span data-i="0">좋음</span><span data-i="1">보통</span><span data-i="2">나쁨</span><span data-i="3">매우나쁨</span></div>
-                  <div class="fanblade" id="fanBlade" aria-hidden="true"><img src="seobun-o-spin.png" alt="" draggable="false"></div>
-                </div>
-              </div>
-            </div>
+          <!-- v23: 라이브 SVG 계통도 — EA·OA(좌측) / RA·SA(우측) 4센서, EA·SA FAN, 중앙 전열소자, AC1·AC2·DC1~DC4 댐퍼, CO₂, 풍량 -->
+          <div class="schem-card" id="schemCard">
+            <svg class="schem" id="schemSvg" viewBox="0 0 364 252" role="img" aria-label="계통도">
+              <line x1="76" y1="6" x2="76" y2="244" stroke="#1e293b" stroke-dasharray="3 3" stroke-width="1"/>
+              <line x1="288" y1="6" x2="288" y2="244" stroke="#1e293b" stroke-dasharray="3 3" stroke-width="1"/>
 
-            <div class="lcd-badges">
-              <div class="badge-row" id="badgeLeft"></div>
-              <div class="badge-row" id="badgeRight"></div>
-            </div>
+              <rect x="92" y="18" width="180" height="224" rx="10" fill="#0b1017" stroke="#566b85" stroke-width="1.8"/>
+              <line x1="226" y1="60" x2="226" y2="198" stroke="#4b5f78" stroke-width="1.2"/>
+              <line x1="226" y1="123" x2="272" y2="123" stroke="#4b5f78" stroke-width="1.2"/>
+
+              <path id="ductSa" d="M 70 164 L 133 164 L 174 123 L 215 164 L 294 164" fill="none" stroke="#38bdf8" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+              <path id="ductEa" d="M 294 82 L 215 82 L 174 123 L 133 82 L 70 82" fill="none" stroke="#fb923c" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- 좌측 EA/OA 관통형 덕트 칼라 (날개 없음) -->
+              <g transform="translate(86,82)">
+                <rect x="-8" y="-16" width="16" height="32" rx="2.5" fill="#0b1017" stroke="#fb923c" stroke-width="1.5"/>
+                <line x1="-8" y1="0" x2="8" y2="0" stroke="#fb923c" stroke-width="1.8"/>
+              </g>
+              <g transform="translate(86,164)">
+                <rect x="-8" y="-16" width="16" height="32" rx="2.5" fill="#0b1017" stroke="#38bdf8" stroke-width="1.5"/>
+                <line x1="-8" y1="0" x2="8" y2="0" stroke="#38bdf8" stroke-width="1.8"/>
+              </g>
+
+              <!-- 우측 RA/SA 플랜지 댐퍼 -->
+              <g class="damper" id="dmAC1" data-st="close" transform="translate(278,82)">
+                <rect class="dm-box" x="-8" y="-16" width="16" height="32" rx="2.5"/>
+                <line class="dm-blade" x1="-7" y1="0" x2="7" y2="0"/>
+                <text class="dm-lbl" y="-20" text-anchor="middle">AC1</text>
+              </g>
+              <g class="damper" id="dmAC2" data-st="close" transform="translate(278,164)">
+                <rect class="dm-box" x="-8" y="-16" width="16" height="32" rx="2.5"/>
+                <line class="dm-blade" x1="-7" y1="0" x2="7" y2="0"/>
+                <text class="dm-lbl" y="26" text-anchor="middle">AC2</text>
+              </g>
+
+              <!-- 좌측 건조측 댐퍼 DC3 / DC4 -->
+              <g class="damper" id="dmDC3" data-st="close" transform="translate(110,142)">
+                <rect class="dm-box" x="-7.5" y="-12" width="15" height="24" rx="2.5"/>
+                <line class="dm-blade" x1="-7" y1="0" x2="7" y2="0"/>
+                <text class="dm-lbl" x="12" y="2.5" text-anchor="start">DC3</text>
+              </g>
+              <g class="damper" id="dmDC4" data-st="close" transform="translate(110,186)">
+                <rect class="dm-box" x="-7.5" y="-12" width="15" height="24" rx="2.5"/>
+                <line class="dm-blade" x1="-7" y1="0" x2="7" y2="0"/>
+                <text class="dm-lbl" x="12" y="2.5" text-anchor="start">DC4</text>
+              </g>
+
+              <g class="fanbox fan-ea" id="fanEa" data-on="0" transform="translate(97,23)">
+                <rect class="fb-box" width="82" height="34" rx="6"/>
+                <g transform="translate(16,17)">
+                  <circle class="fb-bg" r="8.5"/>
+                  <g class="fan-rot"><g class="fb-bl">
+                    <path d="M0,-1 C1.4,-5.4 5.2,-4.7 3.2,-1 Z"/>
+                    <path d="M1,0 C5.4,1.4 4.7,5.2 1,3.2 Z"/>
+                    <path d="M0,1 C-1.4,5.4 -5.2,4.7 -3.2,1 Z"/>
+                    <path d="M-1,0 C-5.4,-1.4 -4.7,-5.2 -1,-3.2 Z"/>
+                  </g></g>
+                </g>
+                <text class="fb-t1" x="53" y="15" text-anchor="middle">EA 0</text>
+                <text class="fb-t2" x="53" y="27" text-anchor="middle">m³/h</text>
+              </g>
+              <g class="fanbox fan-sa" id="fanSa" data-on="0" transform="translate(185,23)">
+                <rect class="fb-box" width="82" height="34" rx="6"/>
+                <g transform="translate(16,17)">
+                  <circle class="fb-bg" r="8.5"/>
+                  <g class="fan-rot"><g class="fb-bl">
+                    <path d="M0,-1 C1.4,-5.4 5.2,-4.7 3.2,-1 Z"/>
+                    <path d="M1,0 C5.4,1.4 4.7,5.2 1,3.2 Z"/>
+                    <path d="M0,1 C-1.4,5.4 -5.2,4.7 -3.2,1 Z"/>
+                    <path d="M-1,0 C-5.4,-1.4 -4.7,-5.2 -1,-3.2 Z"/>
+                  </g></g>
+                </g>
+                <text class="fb-t1" x="53" y="15" text-anchor="middle">SA 0</text>
+                <text class="fb-t2" x="53" y="27" text-anchor="middle">m³/h</text>
+              </g>
+
+              <!-- 중앙 마름모 전열소자 + 밝은 흰색 회전 회사 마크 -->
+              <g transform="translate(174,123) rotate(45)">
+                <rect x="-32" y="-32" width="64" height="64" rx="4" fill="#172233" stroke="#7c8ea6" stroke-width="1.7"/>
+                <line x1="-18" y1="-32" x2="-18" y2="32" stroke="#334155" stroke-width="1"/>
+                <line x1="-6" y1="-32" x2="-6" y2="32" stroke="#334155" stroke-width="1"/>
+                <line x1="6" y1="-32" x2="6" y2="32" stroke="#334155" stroke-width="1"/>
+                <line x1="18" y1="-32" x2="18" y2="32" stroke="#334155" stroke-width="1"/>
+              </g>
+              <circle cx="174" cy="123" r="17" fill="#0f172a" stroke="#94a3b8" stroke-width="1.4"/>
+              <g class="he-rot"><image href="seobun-o-spin.png" x="161" y="110" width="26" height="26" style="filter: brightness(0) invert(1);"/></g>
+
+              <g class="damper" id="dmDC1" data-st="close" transform="translate(249,123)">
+                <rect class="dm-box" x="-12" y="-7.5" width="24" height="15" rx="2.5"/>
+                <line class="dm-blade" x1="-7" y1="0" x2="7" y2="0"/>
+                <text class="dm-lbl" y="-12" text-anchor="middle">DC1</text>
+              </g>
+              <g class="damper" id="dmDC2" data-st="close" transform="translate(226,186)">
+                <rect class="dm-box" x="-7.5" y="-12" width="15" height="24" rx="2.5"/>
+                <line class="dm-blade" x1="-7" y1="0" x2="7" y2="0"/>
+                <text class="dm-lbl" x="-11" y="2.5" text-anchor="end">DC2</text>
+              </g>
+
+              <!-- CO₂ / 풍량 3단 -->
+              <g id="co2Box" transform="translate(97,201)">
+                <rect id="co2Rect" width="82" height="35" rx="6.5" fill="#111a28" stroke="#38bdf8" stroke-width="1.3"/>
+                <text x="7" y="13.5" font-size="7.4" font-weight="800" fill="#94a3b8">CO₂</text>
+                <rect id="co2Bg" x="26" y="5.5" width="21" height="11" rx="3" fill="#fff"/>
+                <text id="co2Badge" x="36.5" y="13.5" text-anchor="middle" font-size="6.8" font-weight="800" fill="#0f172a">좋음</text>
+                <text id="co2Val" x="75" y="15" text-anchor="end" font-size="11.5" font-weight="800" fill="#ffffff">690</text>
+                <text x="75" y="27" text-anchor="end" font-size="7.2" font-weight="700" fill="#cbd5e1">ppm</text>
+                <rect x="7" y="24" width="46" height="4.5" rx="2" fill="#1e293b"/>
+                <rect id="co2Fill" x="7" y="24" width="18" height="4.5" rx="2" fill="#38bdf8"/>
+              </g>
+              <g id="vspBox" transform="translate(185,201)">
+                <rect class="vsp-bg" width="82" height="35" rx="6.5" fill="#111a28" stroke="#2dd4bf" stroke-width="1.3"/>
+                <text class="vsp-t" x="11" y="14" font-size="7.6" font-weight="800" fill="#5eead4">풍량</text>
+                <text id="vspTxt" x="11" y="26.5" font-size="9.5" font-weight="800" fill="#ffffff">2단</text>
+                <rect class="vb" data-lv="1" x="38" y="19" width="10" height="9" rx="2" fill="#1e293b"/>
+                <rect class="vb" data-lv="2" x="51" y="14" width="10" height="14" rx="2" fill="#1e293b"/>
+                <rect class="vb" data-lv="3" x="64" y="9" width="10" height="19" rx="2" fill="#1e293b"/>
+              </g>
+
+              <!-- EA / OA / RA / SA 4센서 카드 (상태 색상 실시간 연동) -->
+              <g class="sc" data-s="EA" data-st="idle" transform="translate(2,18)">
+                <rect class="sc-bg" width="68" height="109" rx="8"/>
+                <text class="sc-k" x="8" y="21">EA</text>
+                <rect class="sc-bd" x="38" y="8" width="23" height="15" rx="4"/>
+                <text class="sc-st s4-st-t" x="49.5" y="19" text-anchor="middle">대기</text>
+                <text class="sc-v" x="8" y="49"><tspan class="s4-tv">--.-</tspan><tspan class="sc-u" dx="0.8">°C</tspan></text>
+                <text class="sc-v" x="8" y="74"><tspan class="s4-rv">--</tspan><tspan class="sc-u" dx="0.8">%</tspan></text>
+                <text class="sc-v3" x="8" y="97"><tspan class="s4-dv">--.-</tspan><tspan class="sc-u3" dx="0.8">°C</tspan></text>
+              </g>
+              <g class="sc" data-s="OA" data-st="idle" transform="translate(2,133)">
+                <rect class="sc-bg" width="68" height="109" rx="8"/>
+                <text class="sc-k" x="8" y="21">OA</text>
+                <rect class="sc-bd" x="38" y="8" width="23" height="15" rx="4"/>
+                <text class="sc-st s4-st-t" x="49.5" y="19" text-anchor="middle">대기</text>
+                <text class="sc-v" x="8" y="49"><tspan class="s4-tv">--.-</tspan><tspan class="sc-u" dx="0.8">°C</tspan></text>
+                <text class="sc-v" x="8" y="74"><tspan class="s4-rv">--</tspan><tspan class="sc-u" dx="0.8">%</tspan></text>
+                <text class="sc-v3" x="8" y="97"><tspan class="s4-dv">--.-</tspan><tspan class="sc-u3" dx="0.8">°C</tspan></text>
+              </g>
+              <g class="sc" data-s="RA" data-st="idle" transform="translate(294,18)">
+                <rect class="sc-bg" width="68" height="109" rx="8"/>
+                <text class="sc-k" x="8" y="21">RA</text>
+                <rect class="sc-bd" x="38" y="8" width="23" height="15" rx="4"/>
+                <text class="sc-st s4-st-t" x="49.5" y="19" text-anchor="middle">대기</text>
+                <text class="sc-v" x="8" y="49"><tspan class="s4-tv">--.-</tspan><tspan class="sc-u" dx="0.8">°C</tspan></text>
+                <text class="sc-v" x="8" y="74"><tspan class="s4-rv">--</tspan><tspan class="sc-u" dx="0.8">%</tspan></text>
+                <text class="sc-v3" x="8" y="97"><tspan class="s4-dv">--.-</tspan><tspan class="sc-u3" dx="0.8">°C</tspan></text>
+              </g>
+              <g class="sc" data-s="SA" data-st="idle" transform="translate(294,133)">
+                <rect class="sc-bg" width="68" height="109" rx="8"/>
+                <text class="sc-k" x="8" y="21">SA</text>
+                <rect class="sc-bd" x="38" y="8" width="23" height="15" rx="4"/>
+                <text class="sc-st s4-st-t" x="49.5" y="19" text-anchor="middle">대기</text>
+                <text class="sc-v" x="8" y="49"><tspan class="s4-tv">--.-</tspan><tspan class="sc-u" dx="0.8">°C</tspan></text>
+                <text class="sc-v" x="8" y="74"><tspan class="s4-rv">--</tspan><tspan class="sc-u" dx="0.8">%</tspan></text>
+                <text class="sc-v3" x="8" y="97"><tspan class="s4-dv">--.-</tspan><tspan class="sc-u3" dx="0.8">°C</tspan></text>
+              </g>
+            </svg>
           </div>
 
-          <!-- v19: 4센서 결로 감시 (OA·SA·EA·RA) -->
-          <div class="s4" id="s4Strip" role="group" aria-label="결로 감시 4센서">
-            <div class="s4-card" data-s="OA" data-st="idle">
-              <div class="s4-top"><span class="s4-k">OA</span><span class="s4-st"><span class="s4-st-t">대기</span></span><span class="s4-ai">AI</span></div>
-              <div class="s4-vals">
-                <div class="s4-col"><span class="s4-l">온도</span><span class="s4-val"><b class="s4-tv">--.-</b><em>°C</em></span></div>
-                <div class="s4-col"><span class="s4-l">습도</span><span class="s4-val"><b class="s4-rv">--</b><em>%</em></span></div>
-                <div class="s4-col"><span class="s4-l">이슬점</span><span class="s4-val"><b class="s4-dv">--.-</b><em>°C</em></span></div>
-              </div>
-            </div>
-            <div class="s4-card" data-s="SA" data-st="idle">
-              <div class="s4-top"><span class="s4-k">SA</span><span class="s4-st"><span class="s4-st-t">대기</span></span><span class="s4-ai">AI</span></div>
-              <div class="s4-vals">
-                <div class="s4-col"><span class="s4-l">온도</span><span class="s4-val"><b class="s4-tv">--.-</b><em>°C</em></span></div>
-                <div class="s4-col"><span class="s4-l">습도</span><span class="s4-val"><b class="s4-rv">--</b><em>%</em></span></div>
-                <div class="s4-col"><span class="s4-l">이슬점</span><span class="s4-val"><b class="s4-dv">--.-</b><em>°C</em></span></div>
-              </div>
-            </div>
-            <div class="s4-card" data-s="EA" data-st="idle">
-              <div class="s4-top"><span class="s4-k">EA</span><span class="s4-st"><span class="s4-st-t">대기</span></span><span class="s4-ai">AI</span></div>
-              <div class="s4-vals">
-                <div class="s4-col"><span class="s4-l">온도</span><span class="s4-val"><b class="s4-tv">--.-</b><em>°C</em></span></div>
-                <div class="s4-col"><span class="s4-l">습도</span><span class="s4-val"><b class="s4-rv">--</b><em>%</em></span></div>
-                <div class="s4-col"><span class="s4-l">이슬점</span><span class="s4-val"><b class="s4-dv">--.-</b><em>°C</em></span></div>
-              </div>
-            </div>
-            <div class="s4-card" data-s="RA" data-st="idle">
-              <div class="s4-top"><span class="s4-k">RA</span><span class="s4-st"><span class="s4-st-t">대기</span></span><span class="s4-ai">AI</span></div>
-              <div class="s4-vals">
-                <div class="s4-col"><span class="s4-l">온도</span><span class="s4-val"><b class="s4-tv">--.-</b><em>°C</em></span></div>
-                <div class="s4-col"><span class="s4-l">습도</span><span class="s4-val"><b class="s4-rv">--</b><em>%</em></span></div>
-                <div class="s4-col"><span class="s4-l">이슬점</span><span class="s4-val"><b class="s4-dv">--.-</b><em>°C</em></span></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- v14: 댐퍼 현황 LED 바 8칸 (AC1, AC2, DC1~DC6, 위 라벨 + 아래 세로 LED 바, 읽기 전용) -->
-          <div class="dm-leds" id="dmLeds" role="group" aria-label="댐퍼 현황"></div>
+          <!-- v23: 계통도 바로 아래 7개 일렬 아이콘 바 (배기 | 급기 | 꺼짐 | 켜짐 | BT | 잠금 | 부가) -->
+          <div class="ubar" id="mBar" role="group" aria-label="운전 보조"></div>
 
           <div class="icon-grid" id="icoGrid"></div>
         </div>
@@ -1282,6 +1457,13 @@
           <button class="rp-btn" id="recipeReset" type="button">복원</button>
         </div>
       </div>
+
+      <div class="card slim" data-noswipe id="schemCfgCard">
+        <div class="card-head">
+          <span class="card-title">계통도</span>
+        </div>
+        <div id="schemCfgBody"></div>
+      </div>
     </section>
 
     <!-- ================= TAB 5 : 설정 (v20) ================= -->
@@ -1343,6 +1525,13 @@
             <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-eye"></use></svg><span>숨긴 항목</span><span class="scr-n" id="hiddenCount" hidden></span>
           </button>
         </div>
+      </div>
+
+      <div class="card slim" data-noswipe id="soundCfgCard">
+        <div class="card-head">
+          <span class="card-title">소리</span>
+        </div>
+        <div id="soundCfgBody" class="itg"></div>
       </div>
 
       <div class="card slim" id="btRxCard" data-noswipe>
@@ -1483,6 +1672,12 @@
     { id: "ton",     side: "R", def: "켜짐예약" },
     { id: "supply",  side: "R", def: "급기" }
   ];
+  /* v23: 계통도 아래 7개 일렬 아이콘 바 순서와 짧은 이름 */
+  const BADGE_BY_ID = {};
+  BADGE_ITEMS.forEach(it => { BADGE_BY_ID[it.id] = it; });
+  const BAR_ORDER = ["exhaust", "supply", "toff", "ton", "link", "lock", "aux"];
+  const BAR_DEF = { exhaust: "배기", supply: "급기", toff: "꺼짐", ton: "켜짐", link: "BT", lock: "잠금", aux: "기능" };
+  const BAR_ICON = { exhaust: "i-up", supply: "i-down", toff: "i-toff", ton: "i-ton", link: "i-bt", lock: "i-lock", aux: "i-aux" };
 
   const METRICS = [
     { id: "co2",  def: "CO2",     unit: "ppm",   qual: 0 },
@@ -1822,10 +2017,74 @@
     if (aiCondEnterStage() === "block") return "block";
     return aiCondSevere(ev || st.ev) ? "block" : "inflow";
   }
+  /* v23: 실제 건조 유지 타이머
+     - AI모드 결로 조건이 걸려 결로 + 건조가 켜지면 운전 중 건조 시간(DRY_RUN_DRY_MIN, 기본 30분)으로 시작
+     - 습도·이슬점이 정상 범위로 돌아가 결로가 해제돼도 건조는 남은 시간이 00:00이 될 때까지 점등 유지
+     - 운전/정지로 전원을 켜면 켤 때 점검 시간(DRY_STARTUP_CHECK_MIN, 기본 10분) 동안 건조 점등 유지 (켤 때 건조 점검 ON일 때)
+     - 타이머 시험 배속(빠름)이면 1분을 1초로 세어 30분 → 30초, 10분 → 10초로 시험
+     - 건조 버튼을 직접 누르거나 전원을 끄면 타이머 즉시 취소 */
+  const DRY_TM = { active: false, src: "", endsAt: 0, totalMs: 0, lastSec: -1 };
+  let dryTickId = null;
+  let dryCondPrev = false;
+  function dryStartupCheckOn() { return chkBool("sb_dry_startup_check", true); }
+  function dryTimerFast() { return chkBool("sb_dry_timer_fast", false); }
+  function dryTimerUnitMs() { return dryTimerFast() ? 1000 : 60000; }
+  function dryTimerRunMs() { return checkInt("sb_recipe_run", 30, 10, 120) * dryTimerUnitMs(); }
+  function dryTimerStartupMs() { return checkInt("sb_cfg_dry_startup_check_min", 10, 1, 30) * dryTimerUnitMs(); }
+  function dryTimerRemainMs(now) { return DRY_TM.active ? Math.max(0, DRY_TM.endsAt - (now || Date.now())) : 0; }
+  function dryTimerRemainSec() { return Math.floor(dryTimerRemainMs() / 1000); }
+  function dryTimerFmt(sec) {
+    const s = Math.max(0, sec);
+    return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+  }
+  function dryTimerActive() { return DRY_TM.active && S.power && !aiFallbackActive(); }
+  function dryTimerStart(src, ms) {
+    if (!(ms > 0)) return;
+    DRY_TM.active = true;
+    DRY_TM.src = src;
+    DRY_TM.endsAt = Date.now() + ms;
+    DRY_TM.totalMs = ms;
+    DRY_TM.lastSec = -1;
+    if (!dryTickId) dryTickId = setInterval(dryTimerTick, 200);
+  }
+  function dryTimerCancel() {
+    DRY_TM.active = false;
+    DRY_TM.src = "";
+    DRY_TM.endsAt = 0;
+    DRY_TM.totalMs = 0;
+    DRY_TM.lastSec = -1;
+  }
+  function dryTimerTick() {
+    if (!DRY_TM.active) { if (dryTickId) { clearInterval(dryTickId); dryTickId = null; } return; }
+    if (!S.power || aiFallbackActive() || (DRY_TM.src === "condense" && !S.fn.ai)) {
+      dryTimerCancel();
+      renderAll();
+      return;
+    }
+    const rem = dryTimerRemainMs();
+    if (rem <= 0) {
+      const src = DRY_TM.src;
+      dryTimerCancel();
+      if (src === "condense" && aiCondDrive()) dryTimerStart("condense", dryTimerRunMs());   /* 결로 조건이 계속되면 다시 운전 중 건조 시간 시작 */
+      renderAll();
+      return;
+    }
+    const sec = Math.floor(rem / 1000);
+    if (sec !== DRY_TM.lastSec) { DRY_TM.lastSec = sec; renderIcons(); }
+  }
+  /* 결로 조건 진입(상승 에지) 시 건조 타이머 시작 */
+  function dryCondTimerSync() {
+    const drive = aiCondDrive();
+    if (drive && !dryCondPrev) {
+      const runMs = dryTimerRunMs();
+      if (!DRY_TM.active || DRY_TM.src !== "condense" || dryTimerRemainMs() < runMs) dryTimerStart("condense", runMs);
+    }
+    dryCondPrev = drive;
+  }
   function s4RefreshLive() { renderGauge(); }
   function renderS4(ev, ai) {
     S4_NAMES.forEach(name => {
-      const card = document.querySelector('.s4-card[data-s="' + name + '"]');
+      const card = document.querySelector('.sc[data-s="' + name + '"]');
       if (!card) return;
       const e = ev[name];
       card.dataset.st = e.st;
@@ -1835,7 +2094,7 @@
       const dv = card.querySelector(".s4-dv");
       const stt = card.querySelector(".s4-st-t");
       if (tv) tv.textContent = e.t !== null ? rcFmt1(e.t) : "--.-";
-      if (rv) rv.textContent = e.rh !== null ? String(Math.round(e.rh)) : "--";
+      if (rv) rv.textContent = e.rh !== null ? (Math.round(e.rh * 10) / 10).toFixed(1) : "--";
       if (dv) dv.textContent = e.dp !== null ? rcFmt1(e.dp) : "--.-";
       if (stt) stt.textContent = S4_ST_LABEL[e.st] || "대기";
       card.setAttribute("aria-label", name + " " + (S4_ST_LABEL[e.st] || "대기"));
@@ -2168,68 +2427,45 @@
   }
 
   function buildBadges() {
-    const left = document.getElementById("badgeLeft");
-    const right = document.getElementById("badgeRight");
-    let pairBox = null;
-    BADGE_ITEMS.forEach(it => {
-      if (it.icoOnly) {
-        /* icon-only pair cell (블루투스 + 잠금) in the first right-column slot */
-        if (!pairBox) {
-          pairBox = document.createElement("div");
-          pairBox.className = "bdg-pair";
-          right.appendChild(pairBox);
-        }
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "bdg bdg-ico";
-        b.dataset.id = it.id;
-        b.setAttribute("aria-label", it.def);
-        b.appendChild(svgUse(it.ic));
-        pairBox.appendChild(b);
-        bdgEls[it.id] = b;
-        bindPress(b, {
-          click: () => {
-            if (editMode) { openEdit(it.id); return; }
-            badgeClick(it.id);
-          },
-          long: () => openEdit(it.id)
-        });
-        return;
-      }
-      if (it.id === "exhaust" || it.id === "supply") {
-        /* 우측 상단 배기/급기: 터치되지 않는 표시등(LED 인디케이터) */
+    const bar = document.getElementById("mBar");
+    if (!bar) return;
+    BAR_ORDER.forEach(id => {
+      const it = BADGE_BY_ID[id];
+      if (id === "exhaust" || id === "supply") {
+        /* 배기/급기: 터치되지 않는 표시등(LED 인디케이터) */
         const ind = document.createElement("div");
         ind.className = "bdg bdg-ind";
-        ind.dataset.id = it.id;
+        ind.dataset.id = id;
         ind.setAttribute("role", "img");
         ind.setAttribute("aria-label", it.def);
+        ind.appendChild(svgUse(BAR_ICON[id]));
         const t = document.createElement("span");
         t.className = "bdg-lbl";
-        t.textContent = it.def;
+        t.textContent = BAR_DEF[id];
         ind.appendChild(t);
-        (it.side === "L" ? left : right).appendChild(ind);
-        bdgEls[it.id] = ind;
+        bar.appendChild(ind);
+        bdgEls[id] = ind;
         return;
       }
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "bdg" + ((it.id === "toff" || it.id === "ton") ? " bdg-tm" : "");
-      b.dataset.id = it.id;
-      if (it.ic) b.appendChild(svgUse(it.ic));
-      if (it.id !== "toff" && it.id !== "ton") {
-        const t = document.createElement("span");
-        t.className = "bdg-lbl";
-        t.textContent = it.def;
-        b.appendChild(t);
-      }
-      (it.side === "L" ? left : right).appendChild(b);
-      bdgEls[it.id] = b;
+      b.className = "bdg" + ((id === "link" || id === "lock") ? " bdg-ico" : "");
+      b.dataset.id = id;
+      b.setAttribute("aria-label", it.def);
+      b.appendChild(svgUse(BAR_ICON[id]));
+      const t = document.createElement("span");
+      t.className = "bdg-lbl";
+      t.textContent = BAR_DEF[id];
+      b.appendChild(t);
+      bar.appendChild(b);
+      bdgEls[id] = b;
       bindPress(b, {
         click: () => {
-          if (editMode) { openEdit(it.id); return; }
-          badgeClick(it.id);
+          if (editMode) { openEdit(id); return; }
+          if (id === "link") btToggleFlow();
+          else badgeClick(id);
         },
-        long: () => openEdit(it.id)
+        long: () => openEdit(id)
       });
     });
   }
@@ -2248,6 +2484,7 @@
     const fbAll = aiFallbackActive();                         /* AI 오류/보조센서 → 전열 안전 폴백 (정지 안 함) */
     const condDrive = aiCondDrive();                          /* v22: 결로 조건 충족 시 결로·건조 동시 점등 */
     const condStage = (condDrive && !S.fn.condense) ? (aiCondAutoStage() || getCondVariant()) : null;   /* v22: 자동 전환 단계(유입/차단) */
+    const dryTmOn = dryTimerActive();                         /* v23: 건조 유지 타이머 동작 중(조건 해제 후에도 00:00까지 점등) */
     const aiErrFb = S.power && S.fn.ai && aiState() === "fallback";
     const senFb = S.power && sensorFallbackWanted();
     const warnShow = aiErrFb || (senFb && chkBool("sb_check_warn_show", true));
@@ -2256,6 +2493,7 @@
       const alarm = (it.id === "check" || it.id === "filter");
       let on = it.id === "auto" ? S.auto : !!S.fn[it.id];
       if (condDrive && (it.id === "condense" || it.id === "dry")) on = true;   /* v22: 결로 조건 충족 → 결로·건조 동시 점등 */
+      if (dryTmOn && it.id === "dry") on = true;                               /* v23: 건조 타이머 동작 중에는 결로 해제 후에도 건조 점등 유지 */
       if (it.id === "ai" && fbAll) on = true;            /* 폴백 중에도 AI모드 타일에 경고 표시 */
       if (it.id === "preheat" && fbAll) on = true;       /* 폴백 → 전열 모드 자동 활성화 */
       if (fbAll && (it.id === "dry" || it.id === "condense")) on = false;   /* v21: 폴백 중에는 결로/건조 서브 모드를 켜진 것으로 표시하지 않음 */
@@ -2286,6 +2524,10 @@
         el.dataset.stage = stage || "off";
         setIcoGlyph(el, stage === "block" ? "l-drop-block" : (stage === "inflow" ? "l-drop-in" : "l-drop"));
         lblEl.textContent = stage ? (lbl(it.id) + " " + COND_VARIANT_LABEL[stage]) : lbl(it.id);
+      } else if (it.id === "dry") {
+        /* v23: 타이머 동작 중에는 건조 버튼 라벨에 남은 시간(MM:SS)을 표시 */
+        el.classList.toggle("tm", dryTmOn);
+        lblEl.textContent = dryTmOn ? (lbl(it.id) + " " + dryTimerFmt(dryTimerRemainSec())) : lbl(it.id);
       } else {
         lblEl.textContent = lbl(it.id);
       }
@@ -2304,23 +2546,23 @@
     return false;
   }
 
+  function barLabel(id) {
+    const custom = lsGet("sb_lbl_" + id);
+    if (custom && custom.trim()) return custom.trim();
+    return BAR_DEF[id];
+  }
   function renderBadges() {
     BADGE_ITEMS.forEach(it => {
       const el = bdgEls[it.id];
       if (!el) return;
       el.classList.toggle("gone", isHidden(it.id));
-      if (it.id === "toff") {
-        const on = S.tOff > 0;
+      const l = el.querySelector(".bdg-lbl");
+      if (it.id === "toff" || it.id === "ton") {
+        const t = it.id === "toff" ? S.tOff : S.tOn;
+        const on = t > 0;
         el.classList.toggle("on", on);
-        el.textContent = on ? (S.tOff + "H") : "꺼짐";
-        el.setAttribute("aria-label", "꺼짐 예약 " + (on ? S.tOff + "시간" : "해제"));
-        return;
-      }
-      if (it.id === "ton") {
-        const on = S.tOn > 0;
-        el.classList.toggle("on", on);
-        el.textContent = on ? (S.tOn + "H") : "켜짐";
-        el.setAttribute("aria-label", "켜짐 예약 " + (on ? S.tOn + "시간" : "해제"));
+        if (l) l.textContent = on ? (t + "H") : barLabel(it.id);
+        el.setAttribute("aria-label", (it.id === "toff" ? "꺼짐 예약 " : "켜짐 예약 ") + (on ? t + "시간" : "해제"));
         return;
       }
       if (it.id === "exhaust" || it.id === "supply") {
@@ -2328,20 +2570,22 @@
         const on = it.id === "exhaust" ? st.exhaust : st.supply;
         el.classList.toggle("on", on);
         el.classList.toggle("ind-yellow", it.id === "exhaust" && on && st.yellow);
-        el.setAttribute("aria-label", lbl(it.id) + " 표시등 " + (on ? "켜짐" : "꺼짐"));
-        const il = el.querySelector(".bdg-lbl");
-        if (il) il.textContent = lbl(it.id);
+        el.setAttribute("aria-label", barLabel(it.id) + " 표시등 " + (on ? "켜짐" : "꺼짐"));
+        if (l) l.textContent = barLabel(it.id);
         return;
       }
       el.classList.toggle("on", badgeOn(it.id));
-      if (it.icoOnly) {
-        el.setAttribute("aria-label", lbl(it.id) + (it.id === "link" ? (BT.connected ? " 연결됨" : " 연결 안 됨") : ""));
-        el.setAttribute("aria-pressed", (it.id === "link" ? BT.connected : false) ? "true" : "false");
-        if (it.id === "link") el.classList.toggle("busy", !!BT.busy);
-        return;
+      if (it.id === "link") {
+        el.setAttribute("aria-label", it.def + (BT.connected ? " 연결됨" : " 연결 안 됨"));
+        el.setAttribute("aria-pressed", BT.connected ? "true" : "false");
+        el.classList.toggle("busy", !!BT.busy);
+      } else if (it.id === "lock") {
+        el.setAttribute("aria-label", it.def + (S.lock ? " 켜짐" : " 꺼짐"));
+        el.setAttribute("aria-pressed", S.lock ? "true" : "false");
+      } else if (it.id === "aux") {
+        el.setAttribute("aria-label", it.def + (badgeOn("aux") ? " 켜짐" : " 꺼짐"));
       }
-      const l = el.querySelector(".bdg-lbl");
-      if (l) l.textContent = lbl(it.id);
+      if (l) l.textContent = barLabel(it.id);
     });
   }
 
@@ -2384,40 +2628,6 @@
     if (p === 1) return "open";
     return "unused";
   }
-  function buildDamperLeds() {
-    const box = document.getElementById("dmLeds");
-    if (!box) return;
-    box.innerHTML = "";
-    DML_ITEMS.forEach(it => {
-      const cell = document.createElement("div");
-      cell.className = "dm-led";
-      cell.dataset.ch = it.ch;
-      cell.setAttribute("role", "img");
-      const l = document.createElement("span");
-      l.className = "dm-led-lbl";
-      l.textContent = dmlLabel(it);
-      const d = document.createElement("span");
-      d.className = "dm-led-dot";
-      cell.appendChild(l);
-      cell.appendChild(d);
-      box.appendChild(cell);
-      dmlEls[it.ch] = cell;
-    });
-  }
-  function renderDamperLeds() {
-    const activeId = rcActiveModeId();
-    const mode = activeIndicatorMode(activeId);
-    DML_ITEMS.forEach(it => {
-      const el = dmlEls[it.ch];
-      if (!el) return;
-      const st = damperLedState(mode, it);
-      el.dataset.state = st;
-      const le = el.querySelector(".dm-led-lbl");
-      if (le) le.textContent = dmlLabel(it);
-      el.setAttribute("aria-label", it.ch + " 댐퍼 " + DML_STATE_LABEL[st]);
-    });
-  }
-
   function renderPowerUI() {
     const kp = document.getElementById("keypad");
     if (kp) kp.classList.toggle("on", S.power);
@@ -2436,33 +2646,170 @@
     return 0;
   }
   function rcFmt1(v) { return (Math.round(v * 10) / 10).toFixed(1); }
+  /* v23: 라이브 SVG 계통도
+     - EA / SA FAN: 현재 운전 모드의 VSP % × 정격풍량(250 m³/h) 환산값, ON=초록·회전 / OFF=회색·정지
+     - DC1 SAD / DC2 EAD: 열림=초록 가로 / 닫힘=보라 세로 (결로 1·2단계, 전열, 바이패스 등 활성 모드 실시간 반영)
+     - CO₂: 값 + 좋음/보통/나쁨/매우나쁨 배지 + 막대
+     - 풍량 3단 막대(1단 약 / 2단 중 / 3단 강): 올림·내림 키(S.fan) 연동
+     - 중앙 회사 마크: 운전 중 회전 / 정지 시 정지 */
+  const RATED_FLOW_M3H = 250;
+  const CO2_SEV_COL = ["#38bdf8", "#facc15", "#fb923c", "#ff3b30"];
+  const CO2_SEV_BG = ["#ffffff", "#facc15", "#fb923c", "#ff3b30"];
+  const HE_SPEED = ["4.2s", "3.2s", "2.4s", "1.6s"];
+  const DM_OFF_COL = "#4b5563";
+  function schemDryCnt() { return lsGet("sb_schem_dry_cnt") === "1" ? 1 : 2; }
+  function schemColorOpen() { const v = lsGet("sb_schem_col_open"); return /^#[0-9a-fA-F]{6}$/.test(v || "") ? v : "#2ee87a"; }
+  function schemColorClose() { const v = lsGet("sb_schem_col_close"); return /^#[0-9a-fA-F]{6}$/.test(v || "") ? v : "#a855f7"; }
+  function schemName(kind, i) {
+    const v = kind === "ac" ? lsGet("sb_ac_name_" + i) : lsGet("sb_dc_name_" + i);
+    if (v && v.trim()) return v.trim().slice(0, 8);
+    return (kind === "ac" ? "AC" : "DC") + (i + 1);
+  }
+  function schemMode() {
+    const activeId = rcActiveModeId();
+    if (!activeId) return null;
+    /* AI모드 자동 결로 점등 중에는 표시된 단계(결로 유입 2단계 / 결로 차단 1단계)의 댐퍼 상태를 따른다 */
+    if (activeId === "ai" && aiCondDrive()) return COND_VARIANT_MODE[aiCondAutoStage() || getCondVariant()];
+    return activeIndicatorMode(activeId);
+  }
+  function schemDcState(i) {
+    if (!S.power) return "off";
+    const mode = schemMode();
+    if (!mode) return "unused";
+    return getPos(mode, i) >= 1 ? "open" : "close";
+  }
+  function schemAcState(j) {
+    if (!S.power) return "off";
+    const mode = schemMode();
+    if (!mode) return "unused";
+    const p = getAcPos(mode, j);
+    return p === 1 ? "open" : (p === 0 ? "close" : "unused");
+  }
+  function renderSchem() {
+    const fanIx = Math.max(0, Math.min(3, S.fan - 1));
+    const ind = rcIndicatorState();
+    const fanMode = rcFanMode();
+
+    /* EA(주황) / SA(초록) FAN 박스 — VSP % × 정격풍량(250 m³/h), ON=점등+회전 / OFF=회색+정지 */
+    [["ea", "EA", ind.exhaust, "fanEa"], ["sa", "SA", ind.supply, "fanSa"]].forEach(row => {
+      const box = document.getElementById(row[3]);
+      if (!box) return;
+      const on = !!row[2];
+      const pct = getVsp(fanMode, row[0]);
+      const flow = on ? Math.round(pct * RATED_FLOW_M3H / 100) : 0;
+      box.dataset.on = on ? "1" : "0";
+      const t1 = box.querySelector(".fb-t1");
+      if (t1) t1.textContent = row[1] + " " + flow;
+      box.style.setProperty("--fan-spd", FAN_SPEED[fanIx]);
+      box.setAttribute("aria-label", row[1] + " FAN " + flow + " m³/h " + (on ? "운전" : "정지"));
+    });
+
+    /* 댐퍼: AC1·AC2(R·S 우측 플랜지), DC1·DC2(우측 챔버), DC3·DC4(좌측 건조측) — 날개 회전 + 색상 커스텀 */
+    const openCol = schemColorOpen();
+    const closeCol = schemColorClose();
+    const paintDamper = (id, st, txt) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.dataset.st = st;
+      const box = el.querySelector(".dm-box");
+      const blade = el.querySelector(".dm-blade");
+      const lb = el.querySelector(".dm-lbl");
+      let col, fill;
+      if (st === "open") { col = openCol; fill = openCol + "26"; }
+      else if (st === "close") { col = closeCol; fill = closeCol + "26"; }
+      else { col = DM_OFF_COL; fill = "#0f1115"; }
+      if (box) { box.style.stroke = col; box.style.fill = fill; }
+      if (blade) blade.style.stroke = col;
+      if (lb) { lb.style.fill = col; if (txt) lb.textContent = txt; }
+      el.setAttribute("aria-label", (txt || "") + " 댐퍼 " + (st === "open" ? "열림" : (st === "close" ? "닫힘" : (st === "off" ? "꺼짐" : "미사용"))));
+    };
+    paintDamper("dmAC1", schemAcState(0), schemName("ac", 0));
+    paintDamper("dmAC2", schemAcState(1), schemName("ac", 1));
+    paintDamper("dmDC1", schemDcState(0), schemName("dc", 0));
+    paintDamper("dmDC2", schemDcState(1), schemName("dc", 1));
+    /* 좌측 건조측 댐퍼 1개 / 2개 (2개면 y=142·186 상하 대칭, 1개면 y=164 중앙) */
+    const dryCnt = schemDryCnt();
+    const d3 = document.getElementById("dmDC3");
+    const d4 = document.getElementById("dmDC4");
+    if (d3) d3.setAttribute("transform", dryCnt === 1 ? "translate(110,164)" : "translate(110,142)");
+    if (d4) d4.style.display = dryCnt === 1 ? "none" : "";
+    paintDamper("dmDC3", schemDcState(2), schemName("dc", 2));
+    paintDamper("dmDC4", schemDcState(3), schemName("dc", 3));
+
+    /* CO₂ 값 + 등급 배지 + 막대 */
+    const co2 = VAL.co2;
+    const sev = co2Severity(co2);
+    const q = CO2_QUAL[sev];
+    const cv = document.getElementById("co2Val");
+    if (cv) cv.textContent = String(co2);
+    const cb = document.getElementById("co2Badge");
+    const bg = document.getElementById("co2Bg");
+    const bw = q.length > 2 ? 31 : 21;
+    if (cb) { cb.textContent = q; cb.setAttribute("x", String(26 + bw / 2)); cb.setAttribute("fill", "#0f172a"); }
+    if (bg) { bg.setAttribute("width", String(bw)); bg.setAttribute("fill", CO2_SEV_BG[sev]); }
+    const fill = document.getElementById("co2Fill");
+    if (fill) { fill.setAttribute("width", String(Math.max(3, Math.min(46, Math.round(co2 / 1750 * 46))))); fill.setAttribute("fill", CO2_SEV_COL[sev]); }
+    const rect = document.getElementById("co2Rect");
+    if (rect) rect.setAttribute("stroke", CO2_SEV_COL[sev]);
+    const box = document.getElementById("co2Box");
+    if (box) box.setAttribute("aria-label", "CO₂ " + co2 + " ppm " + q);
+
+    /* 풍량 3단 막대 (1단=약 / 2단=중 / 3단=강) — 올림·내림 키 연동 */
+    const lvl = S.power ? Math.max(1, Math.min(3, S.fan)) : 0;
+    $$(".vb").forEach(vb => vb.classList.toggle("on", parseInt(vb.dataset.lv, 10) <= lvl));
+    const vspTxt = document.getElementById("vspTxt");
+    if (vspTxt) vspTxt.textContent = lvl ? (lvl + "단") : "정지";
+    const vspBox = document.getElementById("vspBox");
+    if (vspBox) vspBox.setAttribute("aria-label", "풍량 " + (lvl ? lvl + "단" : "정지"));
+
+    /* 회사 마크 회전 속도 (운전 중에만 회전) */
+    const svg = document.getElementById("schemSvg");
+    if (svg) {
+      svg.style.setProperty("--he-spd", HE_SPEED[fanIx]);
+      const stageTxt = S.fn.condense ? (lbl("condense") + " " + COND_VARIANT_LABEL[getCondVariant()]) : "";
+      svg.setAttribute("aria-label", "계통도 " + (S.power ? "운전" : "정지") + (stageTxt ? ", " + stageTxt : "") + ", 풍량 " + (lvl ? lvl + "단" : "정지") + ", CO₂ " + co2 + " ppm " + q);
+    }
+  }
+
+  /* 조건 설정 → 계통도: 건조측 댐퍼 1개/2개 + 댐퍼 열림·닫힘 색상 */
+  function buildSchemCfg() {
+    const body = document.getElementById("schemCfgBody");
+    if (!body) return;
+    body.innerHTML = "";
+    body.appendChild(chkSegRow("건조측 댐퍼", [["1", "1개"], ["2", "2개"]], String(schemDryCnt()), (v) => {
+      pushUndo();
+      lsSet("sb_schem_dry_cnt", v === "1" ? "1" : "2");
+      buildSchemCfg();
+      renderSchem();
+    }, "", true));
+    const row = rcEl("div", "chk-row stack");
+    row.appendChild(rcEl("span", "chk-lbl", "댐퍼 색상"));
+    const wrap = rcEl("div", "sch-col-row");
+    [["열림", "sb_schem_col_open", schemColorOpen()], ["닫힘", "sb_schem_col_close", schemColorClose()]].forEach(def => {
+      const lab = rcEl("label", "sch-col");
+      lab.appendChild(rcEl("span", "sch-col-t", def[0]));
+      const inp = document.createElement("input");
+      inp.type = "color";
+      inp.className = "sch-col-inp";
+      inp.value = def[2];
+      inp.setAttribute("aria-label", "댐퍼 " + def[0] + " 색상");
+      inp.addEventListener("input", () => { lsSet(def[1], inp.value); renderSchem(); });
+      lab.appendChild(inp);
+      wrap.appendChild(lab);
+    });
+    row.appendChild(wrap);
+    body.appendChild(row);
+  }
+
   function renderGauge() {
-    const gauge = document.getElementById("gauge");
+    dryCondTimerSync();
     const ev = s4Eval();
     const ai = aiCondState(ev);
-
-    /* CO2 (시뮬레이션 값 VAL.co2) — 원형 게이지에 표시 */
-    const co2 = VAL.co2;
-    const co2Sev = co2Severity(co2);
-    const co2St = CO2_QUAL[co2Sev];
-    const gVal = document.getElementById("gVal");
-    if (gVal) gVal.textContent = String(co2);
-    const qual = document.getElementById("gQual");
-    if (qual) $$("span", qual).forEach(sp => sp.classList.toggle("on", parseInt(sp.dataset.i, 10) === co2Sev));
-    if (gauge) {
-      $$(".arc", gauge).forEach((a, i) => a.classList.toggle("on", S.power && S.fan > i));
-      gauge.setAttribute("aria-label", "CO2 " + co2 + " ppm " + co2St + " 풍량 " + Math.min(4, S.fan) + "단" + (S.power ? "" : " 정지"));
-    }
-
-    /* v19: 4센서 스트립 + AI 결로 감시 상태 */
     renderS4(ev, ai);
     renderAiCondLive(ai);
     renderIcons();
-
-    /* 허브 정품 마크 회전 속도 (풍량 연동) */
-    const blade = document.getElementById("fanBlade");
-    if (blade) blade.style.setProperty("--fan-spd", FAN_SPEED[S.fan - 1]);
-
+    renderSchem();
+    voiceSync();
     const lcd = document.getElementById("lcd");
     if (lcd) lcd.classList.toggle("off", !S.power);
   }
@@ -2470,7 +2817,6 @@
   function renderAll() {
     renderIcons();
     renderBadges();
-    renderDamperLeds();
     renderGauge();
     renderPowerUI();
     updateHiddenBtn();
@@ -2513,6 +2859,16 @@
     if (S.lock) return;
     if (!S.power) return;
     if (aiFallbackActive()) { clearFallbackSim(); renderRecipe(); renderCheckConfig(); }   /* v21: 폴백 중 모드를 누르면 폴백 시뮬레이션을 해제하고 선택한 모드로 전환 */
+    if (id === "dry" && dryTimerActive()) {
+      /* v23: 건조 타이머 중 건조 버튼을 직접 누르면 타이머와 건조를 즉시 끈다(수동 조작 우선) */
+      if (aiCondDrive()) aiCondAutoDismissed = true;
+      pushUndo();
+      dryTimerCancel();
+      if (modeIsOn("dry")) modeSet("dry", false);
+      renderAll();
+      updateJson();
+      return;
+    }
     if (aiCondDrive()) aiCondAutoDismissed = true;   /* v22: 결로 조건 자동 점등 중에 모드를 직접 누르면 수동 조작을 우선 */
     pushUndo();
     if (AI_SUB_MODES.indexOf(id) >= 0 && modeIsOn("ai")) {
@@ -2644,6 +3000,9 @@
     }
     S.power = !S.power;
     lsSet("sb_rc_power", S.power ? "1" : "0");
+    /* v23: 전원을 끄면 건조 타이머 즉시 취소, 켜면 켤 때 건조 점검(기본 10분) 타이머 시작 */
+    if (S.power) { if (dryStartupCheckOn()) dryTimerStart("startup", dryTimerStartupMs()); }
+    else dryTimerCancel();
     /* 필터 막힘 정도는 운전 정지 시 자동 초기화 */
     const sat = lsGet("sb_dev_cfilter_sat");
     if (!S.power && sat !== null && sat !== "0") lsSet("sb_dev_cfilter_sat", "0");
@@ -2879,6 +3238,7 @@
     document.getElementById("vspReadSA").textContent = sa + "%";
     document.getElementById("vspReadEA").textContent = ea + "%";
     paintVspFan();
+    renderSchem();
   }
 
   function onVspInput(side, el) {
@@ -3083,7 +3443,7 @@
       card.appendChild(prow);
       acList.appendChild(card);
     }
-    renderDamperLeds();
+    renderSchem();
   }
 
   $$("#dmodePills .mchip, #dmodePills2 .mchip").forEach(b => {
@@ -3641,6 +4001,12 @@
         "진입_단계": aiCondEnterStage() === "block" ? "결로 차단" : "결로 유입",
         "차단_습도_이상": aiCondBlockCfg().rh,
         "차단_노점차_이하": aiCondBlockCfg().dew
+      },
+      "건조_타이머": {
+        "켤때_건조_점검": dryStartupCheckOn(),
+        "켤때_점검_분": checkInt("sb_cfg_dry_startup_check_min", 10, 1, 30),
+        "운전중_건조_분": checkInt("sb_recipe_run", 30, 10, 120),
+        "시험_배속": dryTimerFast() ? "빠름(초)" : "실제(분)"
       },
       "오류시_동작": "전열_폴백_정지금지",
       "dry_config": buildDryConfig(),
@@ -4248,6 +4614,17 @@
       const bdw = parseFloat(aic["차단_노점차_이하"]);
       if (!isNaN(bdw)) { lsSet("sb_ai_cond_block_dew", String(Math.round(Math.min(10, Math.max(0, bdw)) * 10) / 10)); n++; }
     }
+    const dct = obj["건조_타이머"];
+    if (dct && typeof dct === "object" && !Array.isArray(dct)) {
+      if (typeof dct["켤때_건조_점검"] === "boolean") { lsSet("sb_dry_startup_check", dct["켤때_건조_점검"] ? "1" : "0"); n++; }
+      let v = parseInt(dct["켤때_점검_분"], 10);
+      if (!isNaN(v)) { lsSet("sb_cfg_dry_startup_check_min", String(Math.min(30, Math.max(1, v)))); n++; }
+      v = parseInt(dct["운전중_건조_분"], 10);
+      if (!isNaN(v)) { lsSet("sb_recipe_run", String(Math.min(120, Math.max(10, v)))); n++; }
+      const spd = String(dct["시험_배속"] == null ? "" : dct["시험_배속"]).trim();
+      if (spd === "빠름(초)" || spd === "빠름" || spd === "fast" || spd === "1") { lsSet("sb_dry_timer_fast", "1"); n++; }
+      else if (spd === "실제(분)" || spd === "실제" || spd === "real" || spd === "0") { lsSet("sb_dry_timer_fast", "0"); n++; }
+    }
     const chk = obj["점검_조건"];
     if (chk && typeof chk === "object" && !Array.isArray(chk)) {
       [["팬_구속_사용", "sb_check_fan_stall_on"], ["모터_보호_사용", "sb_check_motor_on"], ["젖음_고착_판정", "sb_check_wet_stuck"], ["SHT40_단선_전열폴백", "sb_check_sht40_fallback"], ["CO2_무응답_전열폴백", "sb_check_co2_fallback"], ["보조센서_경고_표시", "sb_check_warn_show"]].forEach(pair => {
@@ -4585,7 +4962,7 @@
 
   const RECIPE_NUM_KEYS = ["sb_recipe_base", "sb_recipe_run", "sb_recipe_cond_humi", "sb_recipe_cond_hold", "sb_recipe_ai_humi", "sb_recipe_ai_dew", "sb_recipe_ai_min", "sb_recipe_ai_max",
     "sb_recipe_auto_low", "sb_recipe_auto_high", "sb_recipe_auto_low_mode", "sb_recipe_auto_mid_mode", "sb_recipe_auto_high_mode",
-    "sb_recipe_auto_low_sa", "sb_recipe_auto_low_ea", "sb_recipe_auto_mid_sa", "sb_recipe_auto_mid_ea", "sb_recipe_auto_high_sa", "sb_recipe_auto_high_ea"].concat(V12_RESET_KEYS, S4_RESET_KEYS, ["sb_ai_cond_auto_stage", "sb_ai_cond_enter_stage", "sb_ai_cond_block_rh", "sb_ai_cond_block_dew"]);
+    "sb_recipe_auto_low_sa", "sb_recipe_auto_low_ea", "sb_recipe_auto_mid_sa", "sb_recipe_auto_mid_ea", "sb_recipe_auto_high_sa", "sb_recipe_auto_high_ea"].concat(V12_RESET_KEYS, S4_RESET_KEYS, ["sb_ai_cond_auto_stage", "sb_ai_cond_enter_stage", "sb_ai_cond_block_rh", "sb_ai_cond_block_dew", "sb_dry_startup_check", "sb_dry_timer_fast"]);
   let recipeMode = ssGet("sb_recipe_tab") || "dry";
   if (["dry", "cond", "ai", "auto"].indexOf(recipeMode) < 0) recipeMode = "dry";   /* v20: 점검은 설정 탭으로 이동 */
   if (["dry", "cond", "ai", "auto", "check"].indexOf(recipeMode) < 0) recipeMode = "dry";
@@ -5374,6 +5751,25 @@
       DRY_START_VARS.forEach(def => trig.appendChild(nvCard(def)));
       body.appendChild(trig);
 
+      /* v23: 건조 유지 타이머 — 켤 때 건조 점검(기본 ON) + 타이머 시험 배속(실제 분 / 빠름 초) */
+      const tmg = rcEl("div", "rp-grp");
+      tmg.id = "dryTimerGrp";
+      const tmh = rcEl("div", "rp-grp-head");
+      tmh.appendChild(rcEl("span", "rp-grp-t", "건조 타이머"));
+      tmg.appendChild(tmh);
+      const tmBox = rcEl("div", "itg one");
+      tmBox.appendChild(itileBool("sb_dry_startup_check", "켤 때 건조 점검", "l-dry", "red", true, "dryStartupTile"));
+      tmg.appendChild(tmBox);
+      tmg.appendChild(rcEl("div", "it-cap", "타이머 시험 배속"));
+      tmg.appendChild(chkSegRow("", [["0", "실제(분)"], ["1", "빠름(초)"]], dryTimerFast() ? "1" : "0", (v) => {
+        pushUndo();
+        lsSet("sb_dry_timer_fast", v === "1" ? "1" : "0");
+        renderRecipe();
+        renderAll();
+        updateJson(true);
+      }, "dry", true));
+      body.appendChild(tmg);
+
       /* 측정 주기 / 끄기 직전, 건조 중 저장 주기 */
       const secg = rcEl("div", "rp-grp");
       const sech = rcEl("div", "rp-grp-head");
@@ -6022,6 +6418,99 @@
   }, { passive: true });
 
   /* ============================================================
+     v23: 터치음(Web Audio, 기본 ON) + 한국어 음성 안내(AndroidTTS / speechSynthesis 폴백, 기본 ON)
+     ============================================================ */
+  const SND = { ctx: null };
+  function soundTouchOn() { return lsGet("sb_sound_touch") !== "0"; }
+  function soundVoiceOn() { return lsGet("sb_sound_voice") !== "0"; }
+  function soundCtx() {
+    if (SND.ctx) return SND.ctx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { SND.ctx = new AC(); } catch (e) { SND.ctx = null; }
+    return SND.ctx;
+  }
+  /* 갤럭시 스타일 "톡" 터치음 — 외부 mp3 없이 약 25ms, 1000Hz → 600Hz 감쇠 삼각파, 부드러운 볼륨 */
+  function playTouchTick() {
+    if (!soundTouchOn()) return;
+    const ctx = soundCtx();
+    if (!ctx) return;
+    try {
+      if (ctx.state === "suspended") ctx.resume();
+      const t0 = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gn = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(1000, t0);
+      osc.frequency.exponentialRampToValueAtTime(600, t0 + 0.025);
+      gn.gain.setValueAtTime(0.0001, t0);
+      gn.gain.exponentialRampToValueAtTime(0.085, t0 + 0.004);
+      gn.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.03);
+      osc.connect(gn);
+      gn.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.034);
+    } catch (e) {}
+  }
+  /* 모든 버튼(타일·아이콘칩·키패드·탭·설정 버튼·토글)에 공통 이벤트 위임 */
+  document.addEventListener("pointerdown", (e) => {
+    const t = (e.target && e.target.closest) ? e.target.closest("button, summary, input[type=color], .ico, .bdg, .tab, .key") : null;
+    if (!t || t.disabled) return;
+    playTouchTick();
+  }, true);
+
+  function speakText(text) {
+    if (!soundVoiceOn() || !text) return;
+    try {
+      if (window.AndroidTTS && typeof window.AndroidTTS.speak === "function") { window.AndroidTTS.speak(text); return; }
+    } catch (e) {}
+    try {
+      if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function") {
+        window.speechSynthesis.cancel();
+        const u = new window.SpeechSynthesisUtterance(text);
+        u.lang = "ko-KR";
+        u.rate = 1;
+        window.speechSynthesis.speak(u);
+      }
+    } catch (e) {}
+  }
+  const VOICE_NOTE = { cond: false, dry: false, ai: false };
+  /* 상태가 새로 들어설 때(상승 에지)만 1회 발화 — 같은 상태 반복 발화 방지 */
+  function voiceSync() {
+    if (!S.power || aiFallbackActive()) { VOICE_NOTE.cond = false; VOICE_NOTE.dry = false; VOICE_NOTE.ai = false; return; }
+    const condDrive = aiCondDrive();
+    const condOn = !!(S.fn.condense || condDrive);
+    const dryOn = !!(S.fn.dry || (S.fn.ai && condDrive));
+    const aiOn = !!S.fn.ai;
+    if (condOn && !VOICE_NOTE.cond) speakText("결로가 발생하였습니다");
+    else if (dryOn && !VOICE_NOTE.dry && !condOn) speakText("건조 모드 동작 중입니다");
+    else if (aiOn && !VOICE_NOTE.ai && !condOn && !dryOn) speakText("AI 모드 동작 중입니다");
+    VOICE_NOTE.cond = condOn;
+    VOICE_NOTE.dry = dryOn;
+    VOICE_NOTE.ai = aiOn;
+  }
+  /* 장비 설정 → 소리: 터치 소리 / 음성 안내 ON/OFF */
+  function buildSoundCfg() {
+    const body = document.getElementById("soundCfgBody");
+    if (!body) return;
+    body.innerHTML = "";
+    const tOn = soundTouchOn();
+    body.appendChild(itileBtn({
+      id: "soundTouchTile", key: "sb_sound_touch", tone: "blue", icon: "i-tap", label: "터치 소리",
+      on: tOn, st: tOn ? "ON" : "OFF",
+      aria: "터치 소리 " + (tOn ? "켜짐" : "꺼짐"),
+      onTap: () => { lsSet("sb_sound_touch", tOn ? "0" : "1"); buildSoundCfg(); if (soundTouchOn()) playTouchTick(); }
+    }));
+    const vOn = soundVoiceOn();
+    body.appendChild(itileBtn({
+      id: "soundVoiceTile", key: "sb_sound_voice", tone: "blue", icon: "i-vol", label: "음성 안내",
+      on: vOn, st: vOn ? "ON" : "OFF",
+      aria: "음성 안내 " + (vOn ? "켜짐" : "꺼짐"),
+      onTap: () => { lsSet("sb_sound_voice", vOn ? "0" : "1"); buildSoundCfg(); }
+    }));
+  }
+
+  /* ============================================================
      v22: 화면 상시 켜짐 (웹/미니앱) — Wake Lock이 있으면 조용히 유지, 버튼·설정은 만들지 않는다
      ============================================================ */
   let wakeLockSentinel = null;
@@ -6041,7 +6530,8 @@
      ============================================================ */
   buildIcons();
   buildBadges();
-  buildDamperLeds();
+  buildSchemCfg();
+  buildSoundCfg();
 
   document.getElementById("kPower").addEventListener("click", togglePower);
   document.getElementById("kUp").addEventListener("click", () => stepFan(1));

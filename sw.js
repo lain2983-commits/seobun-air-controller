@@ -1,4 +1,4 @@
-const CACHE_NAME = "seobun-ctrl-v22";
+const CACHE_NAME = "seobun-ctrl-v23";
 const APP_SHELL = [
   "./",
   "./index.html",
