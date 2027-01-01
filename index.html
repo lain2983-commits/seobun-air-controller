@@ -346,6 +346,21 @@
   /* ===== v23: 메인화면 라이브 SVG 계통도 + 7개 일렬 아이콘 바 ===== */
   .schem-card { background: linear-gradient(180deg, #111722 0%, #0b1017 100%); border: 1.3px solid #263244; border-radius: 14px; padding: 5px 3px 5px; margin-bottom: 8px; }
   .schem { display: block; width: 100%; height: auto; }
+  /* v26: 빗물(수분) 센서 1개 — 계통도 카드 아래 한 줄 표시 (값 0~1023 + 마름/주의/젖음/폭우/고장) */
+  .rain-bar { display: flex; align-items: center; gap: 6px; margin: 5px 4px 0; padding: 0 8px; height: 25px; border-radius: 8px; border: 1.2px solid #263244; background: #0d1520; color: #94a3b8; --rs: #94A3B8; --rb: rgba(255, 255, 255, .14); }
+  .rain-bar .rain-ic { flex: 0 0 auto; width: 13px; height: 13px; color: var(--rs); }
+  .rain-bar .rain-k { font-size: 10px; font-weight: 800; color: #cbd5e1; letter-spacing: .02em; line-height: 1; }
+  .rain-bar .rain-v { margin-left: auto; font-family: "Barlow Condensed", "JetBrains Mono", Pretendard, sans-serif; font-size: 16px; font-weight: 800; color: var(--rs); line-height: 1; letter-spacing: .01em; }
+  .rain-bar .rain-st { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--rb); background: rgba(255, 255, 255, .03); font-size: 10px; font-weight: 800; color: var(--rs); line-height: 1.1; white-space: nowrap; }
+  .rain-bar .rain-st::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--rs); box-shadow: 0 0 5px var(--rs); }
+  .rain-bar[data-st="dry"] { --rs: #2EE87A; --rb: rgba(46, 232, 122, .55); border-color: rgba(46, 232, 122, .30); }
+  .rain-bar[data-st="caution"] { --rs: #FACC15; --rb: rgba(250, 204, 21, .55); border-color: rgba(250, 204, 21, .30); }
+  .rain-bar[data-st="wet"] { --rs: #38BDF8; --rb: rgba(56, 189, 248, .55); border-color: rgba(56, 189, 248, .30); }
+  .rain-bar[data-st="heavy"] { --rs: #FF4D5A; --rb: rgba(255, 77, 90, .65); border-color: rgba(255, 77, 90, .40); }
+  .rain-bar[data-st="fault"] { --rs: #A855F7; --rb: rgba(168, 85, 247, .65); border-color: rgba(168, 85, 247, .40); }
+  .rain-bar[data-st="idle"] { --rs: #94A3B8; --rb: rgba(148, 163, 184, .35); }
+  .rain-bar[data-st="idle"] .rain-st::before { box-shadow: none; }
+  .lcd.off .rain-bar { opacity: .55; }
   .schem text { font-family: Pretendard, "Noto Sans CJK KR", -apple-system, BlinkMacSystemFont, sans-serif; }
 
   /* 4센서 카드: 테두리·이름·배지 색 = 실시간 결로 상태 색 */
@@ -1384,6 +1399,12 @@
                 <text class="sc-v3" x="8" y="97"><tspan class="s4-dv">--.-</tspan><tspan class="sc-u3" dx="0.8">°C</tspan></text>
               </g>
             </svg>
+            <div class="rain-bar" id="rainBar" data-st="idle" role="status" aria-label="빗물 대기">
+              <svg class="ic rain-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#l-drop"></use></svg>
+              <span class="rain-k">빗물</span>
+              <span class="rain-v" id="rainVal">--</span>
+              <span class="rain-st" id="rainSt">대기</span>
+            </div>
           </div>
 
           <!-- v23: 계통도 바로 아래 7개 일렬 아이콘 바 (배기 | 급기 | 꺼짐 | 켜짐 | BT | 잠금 | 부가) -->
@@ -1748,6 +1769,21 @@
     if (lsGet("sb_rc_fn_check") === "1") lsSet("sb_rc_fn_check", "0");
     lsSet("sb_mig_check_alarm_v1", "1");
   }
+  /* v26 one-time migration: 건조모드 저장값을 V3 제어표 기준으로 한 번 정렬
+     (SA OFF·EA ON, EA(AC1) 닫힘·OA(AC2) 열림, SAD(DC1) 열림·EAD(DC2) 닫힘, BYPASS(DC3·DC4) 전열) */
+  if (lsGet("sb_mig_v26_dry_v3") !== "1") {
+    lsSet("sb_fan_건조모드_sa", "0");
+    lsSet("sb_fan_건조모드_ea", "1");
+    lsSet("sb_acpos_건조모드_0", "0");
+    lsSet("sb_acpos_건조모드_1", "1");
+    lsSet("sb_dpos_건조모드_0", "1");
+    lsSet("sb_dpos_건조모드_1", "0");
+    lsSet("sb_dpos_건조모드_2", "1");
+    lsSet("sb_dpos_건조모드_3", "1");
+    lsSet("sb_dpos_건조모드_4", "1");
+    lsSet("sb_dpos_건조모드_5", "1");
+    lsSet("sb_mig_v26_dry_v3", "1");
+  }
 
   const S = {
     power: lsGet("sb_rc_power") !== "0",
@@ -1809,6 +1845,8 @@
   const COND_VARIANT_MODE = { inflow: "결로2단계", block: "결로1단계" };
   function getCondVariant() { return lsGet("sb_var_cond") === "block" ? "block" : "inflow"; }
   function setCondVariant(v) { lsSet("sb_var_cond", v === "block" ? "block" : "inflow"); }
+  /* v26: 결로 차단(1단계) 급기팬 — V3 PPTX는 SA ON, 본부장님 12-22 피드백은 SA OFF → 기본 OFF + 조건 설정 토글 */
+  function cond1SaOn() { return chkBool("sb_cond1_sa_fan", false); }
   function activeIndicatorMode(modeId) {
     if (!modeId) return null;
     if (modeId === "condense") return COND_VARIANT_MODE[getCondVariant()];
@@ -1847,10 +1885,11 @@
   function rcActiveModeId() {
     /* v12: AI 오류 폴백 · 보조센서 단선 시 전열 모드로 안전 폴백 (정지 안 함) */
     if (aiFallbackActive()) return "preheat";
+    if (dryEngineActive()) return "dry";   /* v26: 빗물 건조 엔진이 동작 중이면 건조모드(SA OFF · EA ON) 우선 */
     if (S.auto) return "auto";
     if (S.fn.ai) {
       if (S.fn.condense || aiCondDrive()) return "condense";
-      if (S.fn.dry || dryCondTimerOn()) return "dry";
+      if (S.fn.dry) return "dry";
       if (S.fn.preheat) return "preheat";
       if (S.fn.bypass) return "bypass";
       return "ai";
@@ -1864,7 +1903,8 @@
     if (S.fn.dry) return "dry";
     return null;
   }
-  function dryCondTimerOn() { return DRY_TM.active && DRY_TM.src === "condense"; }
+  /* v26: 결로모드와 건조모드는 별개 — 결로(SHT40)는 건조를 켜지 않는다 */
+  function dryCondTimerOn() { return false; }
 
   /* currently lit operating mode → per-mode fan state name (fallback 자동) */
   const MODE_FAN_NAME = { auto: "자동", preheat: "전열", bypass: "바이패스", clean: "청정", sleep: "취침", ai: "AI모드", condense: "결로모드", dry: "건조모드" };
@@ -1882,10 +1922,19 @@
      - AI모드 + 결로/건조 서브 모드가 같이 켜져 있으면 동작 중인 서브 모드(결로모드/건조모드)의 팬 상태를 따른다 */
   function rcIndicatorState() {
     if (!S.power) return { exhaust: false, supply: false, yellow: false };
+    if (dryEngineActive()) {
+      /* v26: V3 제어표 건조모드 — SA OFF · EA ON */
+      return { exhaust: getFan("건조모드", "ea"), supply: getFan("건조모드", "sa"), yellow: false };
+    }
     const modeId = rcActiveModeId();
     if (!modeId) return { exhaust: false, supply: false, yellow: false };
+    if (modeId === "condense") {
+      /* v26: 결로 차단(1단계) 급기팬은 조건 설정 토글(기본 OFF), 결로 유입(2단계)은 결로모드 급기팬 설정 */
+      const stg = (S.fn.condense && !aiCondDrive()) ? getCondVariant() : (condDriveStage() || getCondVariant());
+      return { exhaust: getFan("결로모드", "ea"), supply: stg === "block" ? cond1SaOn() : getFan("결로모드", "sa"), yellow: false };
+    }
     const variant = VARIANT_IDS.indexOf(modeId) >= 0 ? getVariant(modeId) : "normal";
-    const fm = modeId === "condense" ? "결로모드" : MODE_FAN_NAME[modeId];
+    const fm = MODE_FAN_NAME[modeId];
     return { exhaust: getFan(fm, "ea"), supply: getFan(fm, "sa"), yellow: variant === "exhaust" };
   }
 
@@ -1915,6 +1964,7 @@
     rxState: "idle",
     rxData: null,
     rxSensors: null,
+    rxRain: null,
     rxRaw: "",
     rxTime: "",
     rxCount: 0
@@ -2060,7 +2110,7 @@
       if (!aiCondReleaseHold()) aiCondAutoDismissed = false;
       return false;
     }
-    if (!S.power || aiFallbackActive() || !S.fn.ai || aiBlockedByMode()) { condDriveReset(); return false; }
+    if (!S.power || aiFallbackActive() || !S.fn.ai || aiBlockedByMode() || dryEngineActive()) { condDriveReset(); return false; }
     const ev = s4Eval();
     const now = Date.now();
     if (!COND_DRV.on) {
@@ -2071,8 +2121,7 @@
       COND_DRV.holdUntil = now + condMinHoldMs();
       if (!condTickId) condTickId = setInterval(condTick, 200);
     } else {
-      const dryHold = DRY_TM.active && DRY_TM.src === "condense";
-      if (now >= COND_DRV.holdUntil && !aiCondReleaseHold(ev) && !(condCycleOn() && dryHold)) {
+      if (now >= COND_DRV.holdUntil && !aiCondReleaseHold(ev)) {
         condDriveReset();
         return false;
       }
@@ -2093,7 +2142,7 @@
   }
   function condTick() {
     if (!COND_DRV.on) { if (condTickId) { clearInterval(condTickId); condTickId = null; } return; }
-    if (!S.power || aiFallbackActive() || !S.fn.ai || aiBlockedByMode()) { condDriveReset(); renderAll(); return; }
+    if (!S.power || aiFallbackActive() || !S.fn.ai || aiBlockedByMode() || dryEngineActive()) { condDriveReset(); renderAll(); return; }
     const prevStage = COND_DRV.stage;
     const drive = aiCondDrive();
     if (!drive) { renderAll(); return; }
@@ -2145,69 +2194,304 @@
     if (aiCondEnterStage() === "block") return "block";
     return aiCondSevere(ev || st.ev) ? "block" : "inflow";
   }
-  /* v23: 실제 건조 유지 타이머
-     - AI모드 결로 조건이 걸려 결로 + 건조가 켜지면 운전 중 건조 시간(DRY_RUN_DRY_MIN, 기본 30분)으로 시작
-     - 습도·이슬점이 정상 범위로 돌아가 결로가 해제돼도 건조는 남은 시간이 00:00이 될 때까지 점등 유지
-     - 운전/정지로 전원을 켜면 켤 때 점검 시간(DRY_STARTUP_CHECK_MIN, 기본 10분) 동안 건조 점등 유지 (켤 때 건조 점검 ON일 때)
-     - 타이머 시험 배속(빠름)이면 1분을 1초로 세어 30분 → 30초, 10분 → 10초로 시험
-     - 건조 버튼을 직접 누르거나 전원을 끄면 타이머 즉시 취소 */
+  /* v23: 실제 건조 유지 타이머 — v26부터 빗물(수분) 센서 기반 건조 제어 엔진이 구동한다
+     - 결로모드(SHT40)와 완전히 분리: 결로가 건조모드를 켜지 않는다
+     - 켤 때 점검(DRY_STARTUP_CHECK_MIN) 중 수분값 <= DRY_WET_LEVEL → 기본 건조(DRY_BASE_MIN) 1회
+     - 운전 중: DRY_INFLOW_DROP_MIN 연속 하락 → 운전 중 건조(DRY_RUN_DRY_MIN), 폭우(<= DRY_HEAVY_RAIN_LEVEL)는 즉시
+     - 끄기 버튼: 기본 건조(DRY_BASE_MIN) 무조건 → 센서 정상이면 DRY_DRY_LEVEL 이상 DRY_DRY_HOLD_MIN 유지까지 연장(최대 DRY_MAX_TOTAL_MIN),
+       센서 고장·무응답이면 k-NN 예측 등급의 전체 건조(30/45/60분) 후 점검 알림
+     - 타이머 시험 배속(빠름)이면 1분을 1초로 센다 */
   const DRY_TM = { active: false, src: "", endsAt: 0, totalMs: 0, lastSec: -1 };
-  let dryTickId = null;
-  let dryCondPrev = false;
+  let dryVoicePending = false;
+
+  /* ---------- v26: 빗물(수분) 센서 1개 — OA 덕트 후드캡 쪽, 0~1023, 값이 작을수록 물이 많음 ---------- */
+  const RAIN_ST_LABEL = { dry: "마름", caution: "주의", wet: "젖음", heavy: "폭우", fault: "고장", idle: "대기" };
+  const RAIN_DET = { stuck: "", stuckSince: 0, jumpUntil: 0, jumpRefRaw: null, jumpRefAt: 0 };
+  function rainSimOn() { return lsGet("sb_sim_rain_on") === "1"; }
+  function rainSimVal() { return checkInt("sb_sim_rain_val", 1023, 0, 1023); }
+  function rainRawNow() {
+    if (rainSimOn()) return rainSimVal();
+    if (BT.rxRain && typeof BT.rxRain.raw === "number" && isFinite(BT.rxRain.raw)) return BT.rxRain.raw;
+    return null;
+  }
+  function rainStatusNow() {
+    const raw = rainRawNow();
+    const wet = checkInt("sb_cfg_dry_wet_level", 900, 0, 1023);
+    const dryL = checkInt("sb_cfg_dry_dry_level", 970, 0, 1023);
+    const heavyL = checkInt("sb_cfg_dry_heavy_rain_level", 500, 100, 900);
+    const shortL = checkInt("sb_cfg_dry_fault_short_level", 50, 0, 300);
+    if (raw === null) return { raw: null, st: "idle", label: RAIN_ST_LABEL.idle, normal: false, fault: false, reason: "" };
+    let st = "wet", reason = "";
+    if (raw < 0 || raw > 1023) { st = "fault"; reason = "단선"; }
+    else if (raw < shortL) { st = "fault"; reason = "합선"; }
+    else if (RAIN_DET.jumpUntil > Date.now()) { st = "fault"; reason = "신호 튐"; }
+    else if (RAIN_DET.stuck === "dry") { st = "fault"; reason = "마름 고착"; }
+    else if (RAIN_DET.stuck === "wet") { st = "fault"; reason = "젖음 고착"; }
+    else if (raw >= dryL) st = "dry";
+    else if (raw > wet) st = "caution";
+    else if (raw > heavyL) st = "wet";
+    else st = "heavy";
+    return { raw: raw, st: st, label: RAIN_ST_LABEL[st], normal: st !== "fault", fault: st === "fault", reason: reason };
+  }
+  function renderRain() {
+    const bar = document.getElementById("rainBar");
+    if (!bar) return;
+    const r = rainStatusNow();
+    bar.dataset.st = r.st;
+    const v = document.getElementById("rainVal");
+    const s = document.getElementById("rainSt");
+    if (v) v.textContent = r.raw === null ? "--" : String(Math.round(r.raw));
+    if (s) s.textContent = r.label;
+    bar.setAttribute("aria-label", "빗물 " + (r.raw === null ? "대기" : r.raw + " " + r.label + (r.reason ? " " + r.reason : "")));
+  }
+
+  /* ---------- v26: 건조 타이머/엔진 공통 ---------- */
   function dryStartupCheckOn() { return chkBool("sb_dry_startup_check", true); }
   function dryTimerFast() { return chkBool("sb_dry_timer_fast", false); }
   function dryTimerUnitMs() { return dryTimerFast() ? 1000 : 60000; }
-  function dryTimerRunMs() { return checkInt("sb_recipe_run", 30, 10, 120) * dryTimerUnitMs(); }
-  function dryTimerStartupMs() { return checkInt("sb_cfg_dry_startup_check_min", 10, 1, 30) * dryTimerUnitMs(); }
+  function dryBaseMin() { return checkInt("sb_recipe_base", 15, 5, 60); }
+  function dryRunMin() { return checkInt("sb_recipe_run", 30, 10, 120); }
+  function dryMaxTotalMin() { return checkInt("sb_cfg_dry_max_total_min", 60, 30, 180); }
+  function dryFaultMinTotal() { return checkInt("sb_cfg_dry_fault_min_total", 30, 15, 120); }
+  function dryStartupCheckMin() { return checkInt("sb_cfg_dry_startup_check_min", 10, 1, 30); }
+  function dryInflowDropMin() { return checkInt("sb_cfg_dry_inflow_drop_min", 10, 1, 30); }
+  function dryHeavyLevel() { return checkInt("sb_cfg_dry_heavy_rain_level", 500, 100, 900); }
+  function dryWetLevel() { return checkInt("sb_cfg_dry_wet_level", 900, 0, 1023); }
+  function dryDryLevel() { return checkInt("sb_cfg_dry_dry_level", 970, 0, 1023); }
+  function dryHoldMin() { return checkInt("sb_cfg_dry_hold_min", 3, 1, 15); }
+  function dryGuaranteeMin() { return checkInt("sb_cfg_dry_normal_guarantee_min", 60, 10, 180); }
+  function dryFaultShortLevel() { return checkInt("sb_cfg_dry_fault_short_level", 50, 0, 300); }
+  function dryFaultJumpLevel() { return checkInt("sb_cfg_dry_fault_jump_level", 300, 50, 800); }
+  function dryFaultStuckRh() { return checkInt("sb_cfg_dry_fault_stuck_rh", 95, 70, 99); }
+  function dryFaultConfirm() { return checkInt("sb_cfg_dry_fault_confirm_count", 3, 1, 10); }
   function dryTimerRemainMs(now) { return DRY_TM.active ? Math.max(0, DRY_TM.endsAt - (now || Date.now())) : 0; }
   function dryTimerRemainSec() { return Math.floor(dryTimerRemainMs() / 1000); }
   function dryTimerFmt(sec) {
     const s = Math.max(0, sec);
     return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
   }
-  function dryTimerActive() { return DRY_TM.active && S.power && !aiFallbackActive(); }
-  function dryTimerStart(src, ms) {
-    if (!(ms > 0)) return;
+  function dryTimerActive() { return DRY_TM.active && S.power; }
+
+  /* ---------- v26: 빗물 건조 제어 엔진 (설명서 수정3 5장 동작 흐름) ---------- */
+  const DRY_ENG = {
+    active: false, kind: "", phase: "",
+    startedAt: 0, baseEndAt: 0, maxEndAt: 0, endsAt: 0,
+    startRaw: null, holdStart: 0, extMin: 0, grade: null,
+    startupUntil: 0, startupDone: false,
+    dropStart: 0, prevRaw: null, prevAt: 0,
+    guaranteeUntil: 0, powerOnAt: 0
+  };
+  function dryEngineActive() { return !!(DRY_ENG.active && S.power); }
+  function dryOffActive() { return !!(DRY_ENG.active && DRY_ENG.kind === "off" && S.power); }
+  function dryKindLabel() {
+    if (!DRY_ENG.active) return "꺼짐";
+    if (DRY_ENG.kind === "startup") return "켤 때 건조";
+    if (DRY_ENG.kind === "run") return "운전 중 건조";
+    if (DRY_ENG.phase === "base") return "끌 때 건조";
+    if (DRY_ENG.phase === "extend") return "끌 때 건조 연장";
+    return "끌 때 건조 예측";
+  }
+  function dryReset() {
+    DRY_ENG.active = false; DRY_ENG.kind = ""; DRY_ENG.phase = "";
+    DRY_ENG.startedAt = 0; DRY_ENG.baseEndAt = 0; DRY_ENG.maxEndAt = 0; DRY_ENG.endsAt = 0;
+    DRY_ENG.startRaw = null; DRY_ENG.holdStart = 0; DRY_ENG.extMin = 0; DRY_ENG.grade = null;
+    DRY_TM.active = false; DRY_TM.src = ""; DRY_TM.endsAt = 0; DRY_TM.totalMs = 0; DRY_TM.lastSec = -1;
+    dryVoicePending = false;
+  }
+  function dryStart(kind, now) {
+    const unit = dryTimerUnitMs();
+    DRY_ENG.active = true;
+    DRY_ENG.kind = kind;
+    DRY_ENG.phase = "base";
+    DRY_ENG.startedAt = now;
+    DRY_ENG.holdStart = 0;
+    DRY_ENG.extMin = 0;
+    DRY_ENG.grade = null;
+    if (kind === "startup") DRY_ENG.endsAt = now + dryBaseMin() * unit;
+    else if (kind === "run") DRY_ENG.endsAt = now + dryRunMin() * unit;
+    else {
+      DRY_ENG.startRaw = rainRawNow();
+      DRY_ENG.baseEndAt = now + dryBaseMin() * unit;
+      DRY_ENG.maxEndAt = now + dryMaxTotalMin() * unit;
+      DRY_ENG.endsAt = DRY_ENG.baseEndAt;
+    }
     DRY_TM.active = true;
-    DRY_TM.src = src;
-    DRY_TM.endsAt = Date.now() + ms;
-    DRY_TM.totalMs = ms;
+    DRY_TM.src = kind;
+    DRY_TM.endsAt = DRY_ENG.endsAt;
+    DRY_TM.totalMs = DRY_ENG.endsAt - now;
     DRY_TM.lastSec = -1;
-    if (!dryTickId) dryTickId = setInterval(dryTimerTick, 200);
+    dryVoicePending = true;
   }
-  function dryTimerCancel() {
-    DRY_TM.active = false;
-    DRY_TM.src = "";
-    DRY_TM.endsAt = 0;
-    DRY_TM.totalMs = 0;
-    DRY_TM.lastSec = -1;
+  function dryGradeOf(extMin) { return extMin <= 0 ? 0 : (extMin <= 30 ? 1 : 2); }
+  function dryComplete(normalSensor, now, silent) {
+    const unit = dryTimerUnitMs();
+    const kind = DRY_ENG.kind;
+    const phase = DRY_ENG.phase;
+    const startedAt = DRY_ENG.startedAt;
+    const startRaw = DRY_ENG.startRaw;
+    const runMin = Math.max(0, Math.round((startedAt - (DRY_ENG.powerOnAt || startedAt)) / unit));
+    if (kind === "off") {
+      if (!silent && normalSensor) {
+        const elapsedMin = (now - startedAt) / unit;
+        const ext = Math.max(0, Math.round(elapsedMin - dryBaseMin()));
+        const grade = phase === "fault" ? (DRY_ENG.grade == null ? 0 : DRY_ENG.grade) : dryGradeOf(ext);
+        knnRecordDry(grade, { startRaw: startRaw, runMin: runMin });
+      } else if (!silent) {
+        setCheckAlarm(true);   /* 센서 점검 필요 알림 (고장 건은 저장·학습 안 함) */
+      }
+    } else if (kind === "run") {
+      DRY_ENG.guaranteeUntil = now + dryGuaranteeMin() * unit;
+      DRY_ENG.dropStart = 0;
+    }
+    dryReset();
+    if (kind === "off") {
+      S.power = false;
+      lsSet("sb_rc_power", "0");
+      const sat = lsGet("sb_dev_cfilter_sat");
+      if (sat !== null && sat !== "0") lsSet("sb_dev_cfilter_sat", "0");
+    }
   }
-  function dryTimerTick() {
-    if (!DRY_TM.active) { if (dryTickId) { clearInterval(dryTickId); dryTickId = null; } return; }
-    if (!S.power || aiFallbackActive() || (DRY_TM.src === "condense" && !S.fn.ai)) {
-      dryTimerCancel();
-      renderAll();
+  function dryTickRegion() {
+    const now = Date.now();
+    const unit = dryTimerUnitMs();
+    if (!S.power) { DRY_ENG.startupUntil = 0; return; }
+    knnSessionTick(now);
+    let rain = rainStatusNow();
+    /* 마름 고착 판정: OA 습도 95% 이상인데 수분값 1023 고정 */
+    if (rain.raw === 1023) {
+      const oa = s4Eval().OA;
+      const oaRh = oa && typeof oa.rh === "number" ? oa.rh : null;
+      if (oaRh !== null && oaRh >= dryFaultStuckRh()) {
+        if (!RAIN_DET.stuckSince) RAIN_DET.stuckSince = now;
+        else if (now - RAIN_DET.stuckSince >= dryFaultConfirm() * unit) RAIN_DET.stuck = "dry";
+      } else {
+        RAIN_DET.stuckSince = 0;
+        if (RAIN_DET.stuck === "dry") RAIN_DET.stuck = "";
+      }
+    } else {
+      RAIN_DET.stuckSince = 0;
+      if (RAIN_DET.stuck === "dry") RAIN_DET.stuck = "";
+    }
+    if (RAIN_DET.stuck === "wet" && rain.raw !== null && rain.raw > dryWetLevel()) RAIN_DET.stuck = "";
+    if (RAIN_DET.jumpUntil && RAIN_DET.jumpUntil <= now) RAIN_DET.jumpUntil = 0;
+    /* 신호 튐: 실제 센서(BLE) 값에서만 1분(= 단위 시간) 사이 300 이상 변화를 고장으로 본다. 시험값은 수동 주입이라 제외 */
+    if (rain.raw !== null && !rainSimOn()) {
+      if (RAIN_DET.jumpRefRaw === null) { RAIN_DET.jumpRefRaw = rain.raw; RAIN_DET.jumpRefAt = now; }
+      else if (now - RAIN_DET.jumpRefAt >= unit) {
+        if (Math.abs(rain.raw - RAIN_DET.jumpRefRaw) >= dryFaultJumpLevel()) RAIN_DET.jumpUntil = now + 2 * unit;
+        RAIN_DET.jumpRefRaw = rain.raw;
+        RAIN_DET.jumpRefAt = now;
+      }
+    } else if (rainSimOn()) { RAIN_DET.jumpRefRaw = null; RAIN_DET.jumpUntil = 0; }
+    else { RAIN_DET.jumpRefRaw = null; }
+    rain = rainStatusNow();
+    /* 기본 모드(오류 폴백): 정상 환기 + 끌 때 기본 건조만 */
+    if (aiFallbackActive()) {
+      if (DRY_ENG.active && DRY_ENG.kind !== "off") dryReset();
+      else if (DRY_ENG.active && DRY_ENG.kind === "off" && now >= DRY_ENG.baseEndAt) dryComplete(false, now, true);
       return;
     }
-    const rem = dryTimerRemainMs();
-    if (rem <= 0) {
-      const src = DRY_TM.src;
-      dryTimerCancel();
-      if (src === "condense" && aiCondDrive()) dryTimerStart("condense", dryTimerRunMs());   /* 결로 조건이 계속되면 다시 운전 중 건조 시간 시작 */
-      renderAll();
+    if (!DRY_ENG.active) {
+      /* 켤 때 첫 점검: 수분값 <= 젖음 기준이면 기본 건조 1회 */
+      if (DRY_ENG.startupUntil > now && !DRY_ENG.startupDone && rain.normal && rain.raw <= dryWetLevel()) {
+        DRY_ENG.startupDone = true;
+        dryStart("startup", now);
+        return;
+      }
+      if (DRY_ENG.startupUntil && now >= DRY_ENG.startupUntil) DRY_ENG.startupUntil = 0;
+      /* 운전 중 감시: 연속 하락 / 폭우 예외 */
+      if (rain.raw !== null) {
+        const prev = DRY_ENG.prevRaw;
+        if (prev === null) { DRY_ENG.prevRaw = rain.raw; DRY_ENG.prevAt = now; }
+        else if (rain.raw !== prev) {
+          if (rain.normal && rain.raw < prev) { if (!DRY_ENG.dropStart) DRY_ENG.dropStart = DRY_ENG.prevAt || now; }
+          else if (rain.raw >= prev) DRY_ENG.dropStart = 0;
+          DRY_ENG.prevRaw = rain.raw;
+          DRY_ENG.prevAt = now;
+        }
+        const heavyNow = rain.normal && rain.raw <= dryHeavyLevel();
+        const dropHit = !!(rain.normal && DRY_ENG.dropStart && (now - DRY_ENG.dropStart >= dryInflowDropMin() * unit) && now >= DRY_ENG.guaranteeUntil);
+        if (heavyNow || dropHit) dryStart("run", now);
+      } else { DRY_ENG.prevRaw = null; DRY_ENG.dropStart = 0; }
       return;
     }
-    const sec = Math.floor(rem / 1000);
-    if (sec !== DRY_TM.lastSec) { DRY_TM.lastSec = sec; renderIcons(); }
-  }
-  /* 결로 조건 진입(상승 에지) 시 건조 타이머 시작 */
-  function dryCondTimerSync() {
-    const drive = aiCondDrive();
-    if (drive && !dryCondPrev) {
-      const runMs = dryTimerRunMs();
-      if (!DRY_TM.active || DRY_TM.src !== "condense" || dryTimerRemainMs() < runMs) dryTimerStart("condense", runMs);
+    /* 건조 엔진 진행 */
+    if (DRY_ENG.kind === "startup" || DRY_ENG.kind === "run") {
+      if (now >= DRY_ENG.endsAt) dryComplete(true, now);
+      return;
     }
-    dryCondPrev = drive;
+    if (DRY_ENG.kind === "off") {
+      if (DRY_ENG.phase === "base") {
+        if (now >= DRY_ENG.baseEndAt) {
+          if (rain.normal) {
+            DRY_ENG.phase = "extend";
+            DRY_ENG.endsAt = DRY_ENG.maxEndAt;
+            DRY_ENG.holdStart = 0;
+          } else if (rain.raw === null) {
+            /* 수분 센서 값 자체가 없으면(미연결) 기본 건조만 하고 조용히 종료 — 학습·점검 알림 없음 */
+            dryComplete(true, now, true);
+            return;
+          } else {
+            const pred = knnPredictDry();
+            const total = Math.min(dryMaxTotalMin(), Math.max(dryFaultMinTotal(), pred.totalMin));
+            DRY_ENG.grade = pred.grade;
+            DRY_ENG.phase = "fault";
+            DRY_ENG.endsAt = Math.max(now, Math.min(DRY_ENG.maxEndAt, DRY_ENG.startedAt + total * unit));
+          }
+          DRY_TM.endsAt = DRY_ENG.endsAt;
+        }
+      } else if (DRY_ENG.phase === "extend") {
+        if (rain.normal && rain.raw >= dryDryLevel()) {
+          if (!DRY_ENG.holdStart) DRY_ENG.holdStart = now;
+          else if (now - DRY_ENG.holdStart >= dryHoldMin() * unit) { dryComplete(true, now); return; }
+        } else DRY_ENG.holdStart = 0;
+        if (now >= DRY_ENG.maxEndAt) {
+          if (rain.raw !== null && rain.raw <= dryWetLevel()) RAIN_DET.stuck = "wet";
+          dryComplete(true, now);
+        }
+      } else if (DRY_ENG.phase === "fault") {
+        if (now >= DRY_ENG.endsAt) dryComplete(false, now);
+      }
+    }
+  }
+  let dryLastRainKey = "";
+  let dryLastRenderSec = -1;
+  function rainKey() { const r = rainStatusNow(); return [r.raw, r.st, r.reason, rainSimOn() ? "sim" : "bt"].join("|"); }
+  function dryEngineTick() {
+    if (!S.power) {
+      if (DRY_TM.active) { dryReset(); renderAll(); }
+    }
+    const before = JSON.stringify([DRY_ENG.active, DRY_ENG.kind, DRY_ENG.phase, DRY_ENG.endsAt, RAIN_DET.stuck, RAIN_DET.jumpUntil > Date.now(), S.power]);
+    dryTickRegion();
+    const after = JSON.stringify([DRY_ENG.active, DRY_ENG.kind, DRY_ENG.phase, DRY_ENG.endsAt, RAIN_DET.stuck, RAIN_DET.jumpUntil > Date.now(), S.power]);
+    if (dryLastRainKey !== rainKey()) {
+      dryLastRainKey = rainKey();
+      renderRain();
+      if (before !== after) { renderAll(); updateJson(); return; }
+      renderIcons();
+      return;
+    }
+    if (before !== after) { renderAll(); updateJson(); return; }
+    if (DRY_ENG.active && S.power) {
+      const sec = Math.floor(dryTimerRemainMs() / 1000);
+      if (sec !== dryLastRenderSec) { dryLastRenderSec = sec; renderIcons(); }
+    }
+    renderKnnLive();
+  }
+  function dryTimerStart(src, ms) { /* v26: 건조 엔진이 직접 시작한다 */ }
+  function dryTimerCancel() { dryReset(); }
+  function dryApplySettingsChange() {
+    /* 시험값·기준값 변경: 추적 상태를 초기화하고 다음 틱에서 바로 재평가 */
+    RAIN_DET.jumpRefRaw = null;
+    RAIN_DET.jumpRefAt = 0;
+    RAIN_DET.stuck = "";
+    RAIN_DET.stuckSince = 0;
+    DRY_ENG.prevRaw = null;
+    DRY_ENG.dropStart = 0;
+    dryLastRainKey = "";
+    dryEngineTick();
+    renderAll();
+    updateJson(true);
   }
   function s4RefreshLive() { renderGauge(); }
   function renderS4(ev, ai) {
@@ -2277,7 +2561,7 @@
     "청정": [0, 0, 0, 0, 0, 0],
     "취침": [1, 1, 0, 0, 0, 0],
     "결로모드": [1, 0, 0, 0, 0, 0],
-    "건조모드": [0, 1, 0, 0, 0, 0],
+    "건조모드": [1, 0, 1, 1, 0, 0],   /* v26: V3 건조모드 — SAD(③=DC1) 열림, EAD(④=DC2) 닫힘, BYPASS(⑤⑥=DC3·DC4) 전열(0°) */
     "결로1단계": [0, 0, 0, 0, 0, 0],
     "결로2단계": [0, 0, 0, 0, 0, 0]
   };
@@ -2312,6 +2596,7 @@
     if (raw === "0") return false;
     if (v === "exhaust") return side === "ea";
     if (v === "supply") return side === "sa";
+    if (mode === "건조모드" && v === "normal") return side === "ea";   /* v26: V3 제어표 건조모드 SA OFF · EA ON */
     return true;
   }
   function setFanByVariant(mode, variant, side, on) {
@@ -2630,12 +2915,13 @@
       const el = icoEls[it.id];
       const alarm = (it.id === "check" || it.id === "filter");
       let on = it.id === "auto" ? S.auto : !!S.fn[it.id];
-      if (condDrive && (it.id === "condense" || it.id === "dry")) on = true;   /* v22: 결로 조건 충족 → 결로·건조 동시 점등 */
+      if (condDrive && it.id === "condense") on = true;   /* v26: 결로 조건 충족 → 결로 타일만 점등 (건조는 빗물 센서가 따로 판단) */
+      if (dryEngineActive() && it.id === "dry") on = true;   /* v26: 빗물 건조 엔진 동작 중 */
       if (dryTmOn && it.id === "dry") on = true;                               /* v23: 건조 타이머 동작 중에는 결로 해제 후에도 건조 점등 유지 */
-      if ((it.id === "preheat" || it.id === "bypass") && (condDrive || dryCondTimerOn())) on = false;   /* v25: 결로·건조가 동작 중이면 기본 운전(전열·바이패스)은 잠시 대기 — 건조가 끝나면 다시 점등 */
+      if ((it.id === "preheat" || it.id === "bypass") && (condDrive || dryEngineActive())) on = false;   /* v26: 결로·건조가 동작 중이면 기본 운전(전열·바이패스)은 잠시 대기 — 끝나면 다시 점등 */
       if (it.id === "ai" && fbAll) on = true;            /* 폴백 중에도 AI모드 타일에 경고 표시 */
       if (it.id === "preheat" && fbAll) on = true;       /* 폴백 → 전열 모드 자동 활성화 */
-      if (fbAll && (it.id === "dry" || it.id === "condense")) on = false;   /* v21: 폴백 중에는 결로/건조 서브 모드를 켜진 것으로 표시하지 않음 */
+      if (fbAll && ((it.id === "dry" && !dryEngineActive()) || it.id === "condense")) on = false;   /* v21/v26: 폴백 중에는 결로 서브 모드를 표시하지 않음 (기본모드 끌 때 기본 건조는 표시) */
       el.classList.toggle("on", alarm ? on : (on && S.power));
       el.classList.toggle("blink", (it.id === "filter" || it.id === "check") && on);
       el.classList.toggle("gone", isHidden(it.id));
@@ -2668,12 +2954,9 @@
         lblEl.textContent = stage ? (lbl(it.id) + " " + COND_VARIANT_LABEL[stage]) : lbl(it.id);
         if (READONLY_ICO[it.id]) el.setAttribute("aria-label", "결로 상태 표시 " + (stage ? (COND_VARIANT_LABEL[stage] + " " + (on && S.power ? "점등" : "꺼짐")) : "꺼짐"));
       } else if (it.id === "dry") {
-        /* v23: 타이머 동작 중에는 건조 버튼 라벨에 남은 시간(MM:SS)을 표시
-           v25: 결로 유입/차단과 함께 진행되는 건조는 '유입 건조' / '차단 건조' + 타이머,
-                결로 해제 후 건조만 남으면 '건조' + 타이머 유지 */
-        const dryStage = (on && S.power) ? (S.fn.condense ? getCondVariant() : condStage) : null;
-        const dryName = dryStage === "inflow" ? "유입 건조" : (dryStage === "block" ? "차단 건조" : lbl(it.id));
-        el.dataset.stage = dryStage || "off";
+        /* v26: 건조 타이머 동작 중에는 건조 버튼 라벨에 남은 시간(MM:SS)을 표시 — 결로와 분리된 빗물 건조 전용 */
+        const dryName = lbl(it.id);
+        el.dataset.stage = dryEngineActive() ? (DRY_ENG.kind || "on") : "off";
         el.classList.toggle("tm", dryTmOn);
         lblEl.textContent = dryTmOn ? (dryName + " " + dryTimerFmt(dryTimerRemainSec())) : dryName;
         if (READONLY_ICO[it.id]) el.setAttribute("aria-label", "건조 상태 표시 " + (dryTmOn ? (dryName + " 동작 중 " + dryTimerFmt(dryTimerRemainSec())) : ((on && S.power) ? (dryName + " 켜짐") : "꺼짐")));
@@ -2963,13 +3246,12 @@
   }
 
   function renderGauge() {
-    dryCondTimerSync();
-    knnSync();
-    renderKnnLive();
     const ev = s4Eval();
     const ai = aiCondState(ev);
     renderS4(ev, ai);
     renderAiCondLive(ai);
+    renderRain();
+    renderKnnLive();
     renderIcons();
     renderSchem();
     voiceSync();
@@ -3185,16 +3467,37 @@
       }
       return;
     }
-    S.power = !S.power;
-    lsSet("sb_rc_power", S.power ? "1" : "0");
-    /* v23: 전원을 끄면 건조 타이머 즉시 취소, 켜면 켤 때 건조 점검(기본 10분) 타이머 시작 */
-    if (S.power) { if (dryStartupCheckOn()) dryTimerStart("startup", dryTimerStartupMs()); }
-    else dryTimerCancel();
-    /* 필터 막힘 정도는 운전 정지 시 자동 초기화 */
-    const sat = lsGet("sb_dev_cfilter_sat");
-    if (!S.power && sat !== null && sat !== "0") lsSet("sb_dev_cfilter_sat", "0");
+    if (S.power) {
+      /* v26: 끄기 버튼 → 바로 꺼지지 않고 끌 때 건조 시작 (기본 건조 무조건 실행) */
+      if (dryOffActive()) {
+        /* 건조 중 다시 켜면: 건조 중단 → 바로 일반 운전, 이번 건은 학습 안 함 */
+        dryReset();
+        renderAll();
+        updateJson();
+        return;
+      }
+      if (dryEngineActive()) dryReset();
+      dryStart("off", Date.now());
+      renderAll();
+      updateJson();
+      dryEngineTick();
+      return;
+    }
+    S.power = true;
+    lsSet("sb_rc_power", "1");
+    /* v26: 켤 때 첫 점검 창 시작 (창 안에 수분값 <= 젖음 기준이면 기본 건조 1회) */
+    DRY_ENG.powerOnAt = Date.now();
+    DRY_ENG.startupDone = false;
+    DRY_ENG.startupUntil = dryStartupCheckOn() ? Date.now() + dryStartupCheckMin() * dryTimerUnitMs() : 0;
+    DRY_ENG.prevRaw = null;
+    DRY_ENG.dropStart = 0;
+    DRY_ENG.guaranteeUntil = 0;
+    DRY_ENG.dropStart = 0;
+    knnSessionReset();
     renderAll();
     renderDeviceDetail();
+    updateJson();
+    dryEngineTick();
   }
 
   function stepFan(dir) {
@@ -3777,6 +4080,7 @@
     BT.rxState = "idle";
     BT.rxData = null;
     BT.rxSensors = null;
+    BT.rxRain = null;
     BT.rxRaw = "";
     BT.rxTime = "";
     BT.rxCount = 0;
@@ -3876,6 +4180,18 @@
         if (p) { sensors = {}; sensors[single] = p; }
       }
     }
+    /* v26: 빗물(수분) 센서 값 1개 — rain / moisture / water / 수분 (숫자 또는 {raw|value|v}) */
+    let rainVal = null;
+    if (obj && typeof obj === "object" && !Array.isArray(obj)) {
+      const rv = obj.rain !== undefined ? obj.rain : (obj.moisture !== undefined ? obj.moisture : (obj.water !== undefined ? obj.water : obj["수분"]));
+      if (typeof rv === "number" && isFinite(rv)) rainVal = rv;
+      else if (typeof rv === "string" && rv.trim() !== "" && isFinite(parseFloat(rv))) rainVal = parseFloat(rv);
+      else if (rv && typeof rv === "object") {
+        const x = rv.raw !== undefined ? rv.raw : (rv.value !== undefined ? rv.value : (rv.v !== undefined ? rv.v : null));
+        if (typeof x === "number" && isFinite(x)) rainVal = x;
+      }
+    }
+    if (rainVal !== null) { BT.rxRain = { raw: rainVal, at: Date.now() }; dryLastRainKey = ""; }
     if (sensors) {
       BT.rxState = "data";
       BT.rxSensors = sensors;
@@ -4149,7 +4465,32 @@
         "모델": "SHT40I-AD1B-R3",
         "I2C_주소": "0x44",
         "멀티플렉서": "TCA9548A",
-        "수분센서": "미확인"
+        "온습도_수량": 4,
+        "온습도_배정": "OA, SA, EA, RA",
+        "수분센서": "OA 덕트 후드캡 쪽 빗물 수분 센서 1개 (0~1023, 값이 작을수록 물이 많음)"
+      },
+      "빗물_수분센서": {
+        "값": rainStatusNow().raw,
+        "상태": rainStatusNow().label,
+        "사유": rainStatusNow().reason,
+        "시험값_사용": rainSimOn(),
+        "시험값": rainSimVal(),
+        "기준": {
+          "마름_이상": dryDryLevel(),
+          "젖음_이하": dryWetLevel(),
+          "폭우_이하": dryHeavyLevel(),
+          "합선_미만": dryFaultShortLevel(),
+          "신호튐_변화량": dryFaultJumpLevel(),
+          "마름고착_습도": dryFaultStuckRh()
+        }
+      },
+      "빗물_건조_모드": {
+        "동작": DRY_ENG.active,
+        "종류": dryKindLabel(),
+        "남은_초": DRY_ENG.active ? dryTimerRemainSec() : 0,
+        "시작_수분값": DRY_ENG.startRaw,
+        "연장_등급": DRY_ENG.grade,
+        "댐퍼_팬": "SA OFF, EA ON, EA 닫힘, OA 열림, SAD(DC1) 열림, EAD(DC2) 닫힘, BYPASS 전열"
       },
       "하드웨어_상수": {
         "DC댐퍼": {
@@ -4195,12 +4536,14 @@
         "차단_유지_분": condCycleBlockMin(),
         "해제_습도_여유": condHystRh(),
         "최소_유지_분": condMinHoldMin(),
+        "결로차단_급기팬": cond1SaOn() ? "ON" : "OFF",
         "시험_배속": dryTimerFast() ? "빠름(초)" : "실제(분)"
       },
       "건조_타이머": {
         "켤때_건조_점검": dryStartupCheckOn(),
         "켤때_점검_분": checkInt("sb_cfg_dry_startup_check_min", 10, 1, 30),
         "운전중_건조_분": checkInt("sb_recipe_run", 30, 10, 120),
+        "빗물_연동": true,
         "시험_배속": dryTimerFast() ? "빠름(초)" : "실제(분)"
       },
       "오류시_동작": "전열_폴백_정지금지",
@@ -4222,7 +4565,10 @@
         "학습_기록_수": knnRecords().length,
         "최대_기록": knnMax(),
         "비교_K": knnK(),
-        "결로_위험도_%": knnRisk()
+        "예측_등급": knnPredictDry().grade,
+        "예측_건조_분": knnPredictDry().totalMin,
+        "예측_방식": knnPredictDry().from === "knn" ? "k-NN" : "공장규칙",
+        "등급_건조_분": { "0": 30, "1": 45, "2": 60 }
       },
       "풍량": vsp,
       "팬": fan,
@@ -4836,6 +5182,15 @@
       if (!isNaN(v)) { lsSet("sb_cond_cyc_hyst_rh", String(Math.min(20, Math.max(0, v)))); n++; }
       v = parseInt(ccy["최소_유지_분"], 10);
       if (!isNaN(v)) { lsSet("sb_cond_cyc_min_hold", String(Math.min(60, Math.max(0, v)))); n++; }
+      const csa = String(ccy["결로차단_급기팬"] == null ? "" : ccy["결로차단_급기팬"]).trim().toUpperCase();
+      if (csa === "ON" || csa === "1") { lsSet("sb_cond1_sa_fan", "1"); n++; }
+      else if (csa === "OFF" || csa === "0") { lsSet("sb_cond1_sa_fan", "0"); n++; }
+    }
+    const rsc = obj["빗물_수분센서"];
+    if (rsc && typeof rsc === "object" && !Array.isArray(rsc)) {
+      if (typeof rsc["시험값_사용"] === "boolean") { lsSet("sb_sim_rain_on", rsc["시험값_사용"] ? "1" : "0"); n++; }
+      const rsv = parseInt(rsc["시험값"], 10);
+      if (!isNaN(rsv)) { lsSet("sb_sim_rain_val", String(Math.min(1023, Math.max(0, rsv)))); n++; }
     }
     const chk = obj["점검_조건"];
     if (chk && typeof chk === "object" && !Array.isArray(chk)) {
@@ -5133,102 +5488,127 @@
     if (!opts || !opts.quiet) { renderAll(); updateJson(true); }
   }
   /* ============================================================
-     v25: 실제 경량 on-device k-NN 학습 (localStorage 영속)
-     - 실측 센서 벡터 [OA_T, OA_RH, SA_T, SA_RH, RA_T, RA_RH, EA_T, EA_RH] (결측은 null)
-     - 결로(1)/정상(0) 상태 전환이 일어날 때마다 샘플을 sb_knn_records 에 저장 (최대 KNN_MAX_RECORDS)
-     - 예측: 유클리드 거리(가용 채널 정규화) 최근접 K개 투표 → 결로 위험도 %
-     - 기록<K 또는 결로 상태 전환 직후 샘플 기록 순간은 AI 학습, 기록>=K 평소 감시는 AI 예측
-     - 청정/취침 중에는 AI 감시·학습·예측을 하지 않는다 */
+     v26: 빗물 건조 k-NN (k=5) — 설명서 수정3 7장
+     - 목적: 센서 고장(또는 무응답)일 때 끌 때 건조 시간 예측 (연장 등급 0/1/2 → 전체 30/45/60분)
+     - 입력 7종 + 시작 수분값: OA 습도 평균·최대, OA 습도 95% 이상 지속(분), OA 온도-이슬점 차,
+       실내-OA 절대습도 차(g/kg), 운전 시간(분), 평균 팬 단계, 시작 수분값
+     - 학습: 센서 정상으로 끌 때 건조(970 이상 3분 유지)를 끝낸 건마다 등급(0 연장 없음 / 1 30분 이내 / 2 30분 초과) 기록
+     - 기록<K 또는 건조 사이클 저장 직후 → AI 학습 / 기록>=K 평소 감시 → AI 예측
+     - 결로 감시(SHT40)와 별개 — 청정·취침 중에는 AI 감시를 멈춘다 */
   const KNN_RECORDS_KEY = "sb_knn_records";
-  const KNN_COOLDOWN_MS = 3000;   /* 같은 라벨 중복 과적재 방지 쿨다운 */
-  const KNN_PULSE_MS = 1500;      /* 샘플 기록 직후 AI 학습 표시 시간 */
-  const KNN = { prevDrive: null, lastAt: 0, lastLabel: null, pulseUntil: 0, pulseTm: null };
+  const KNN_PULSE_MS = 1500;      /* 건조 사이클 저장 직후 AI 학습 표시 시간 */
+  const KNN = { pulseUntil: 0, pulseTm: null, lastAt: 0 };
+  const KNN_SESS = { rhMax: 0, rh95Ms: 0, lastAt: 0 };
   function knnK() { return checkInt("sb_cfg_knn_k", 5, 1, 15); }
   function knnMax() { return checkInt("sb_cfg_knn_max_records", 200, 20, 200); }
   function knnRecords() {
     try {
       const a = JSON.parse(lsGet(KNN_RECORDS_KEY) || "[]");
-      return Array.isArray(a) ? a.filter(r => r && Array.isArray(r.v) && (r.y === 0 || r.y === 1)) : [];
+      return Array.isArray(a) ? a.filter(r => r && Array.isArray(r.f) && (r.g === 0 || r.g === 1 || r.g === 2)) : [];
     } catch (e) { return []; }
   }
   function knnSave(recs) { try { lsSet(KNN_RECORDS_KEY, JSON.stringify(recs)); } catch (e) {} }
-  function knnVector(ev) {
-    const e = ev || s4Eval();
-    const v = [];
-    ["OA", "SA", "RA", "EA"].forEach(n => {
-      const c = e && e[n];
-      v.push(c && typeof c.t === "number" && isFinite(c.t) ? c.t : null);
-      v.push(c && typeof c.rh === "number" && isFinite(c.rh) ? c.rh : null);
-    });
-    return v;
+  function knnSessionReset() { KNN_SESS.rhMax = 0; KNN_SESS.rh95Ms = 0; KNN_SESS.lastAt = Date.now(); }
+  function knnSessionTick(now) {
+    const dt = KNN_SESS.lastAt ? Math.min(5000, Math.max(0, now - KNN_SESS.lastAt)) : 0;
+    KNN_SESS.lastAt = now;
+    if (!S.power) return;
+    const oa = s4Eval().OA;
+    const rh = oa && typeof oa.rh === "number" ? oa.rh : null;
+    if (rh === null) return;
+    if (rh > KNN_SESS.rhMax) KNN_SESS.rhMax = rh;
+    if (rh >= checkInt("sb_cfg_knn_rule_humid_rh", 95, 50, 99)) KNN_SESS.rh95Ms += dt;
   }
-  function knnHasData(v) { return v.some(x => x !== null); }
-  function knnRecord(label, ev) {
-    const now = Date.now();
-    if (KNN.lastLabel === label && now - KNN.lastAt < KNN_COOLDOWN_MS) return false;
-    const v = knnVector(ev);
-    if (!knnHasData(v)) return false;
+  function knnAbsHum(t, rh) {
+    /* 절대습도 g/kg (1013.25 hPa) */
+    const e = (rh / 100) * 6.112 * Math.exp(17.62 * t / (243.12 + t));
+    return 622 * e / Math.max(1, 1013.25 - e);
+  }
+  function knnFeatures(startRaw, runMinOpt) {
+    const ev = s4Eval();
+    const oa = ev.OA;
+    const ra = ev.RA;
+    const unit = dryTimerUnitMs();
+    const rh95 = KNN_SESS.rh95Ms / unit;
+    const oaT = oa && typeof oa.t === "number" ? oa.t : null;
+    const oaRh = oa && typeof oa.rh === "number" ? oa.rh : (KNN_SESS.rhMax || null);
+    const oaDp = oa && typeof oa.dp === "number" ? oa.dp : null;
+    const tDiff = (oaT !== null && oaDp !== null) ? (oaT - oaDp) : 0;
+    const inT = ra && typeof ra.t === "number" ? ra.t : null;
+    const inRh = ra && typeof ra.rh === "number" ? ra.rh : null;
+    let absDiff = 0;
+    if (oaT !== null && oaRh !== null && inT !== null && inRh !== null) absDiff = knnAbsHum(inT, inRh) - knnAbsHum(oaT, oaRh);
+    const runMin = (runMinOpt !== undefined) ? runMinOpt : Math.max(0, Math.round(((S.power ? Date.now() : 0) - DRY_ENG.powerOnAt) / unit));
+    const fan = Math.max(0, Math.min(4, S.fan));
+    const raw = (startRaw !== undefined && startRaw !== null) ? startRaw : rainRawNow();
+    return [
+      oaRh === null ? 60 : oaRh,                                  /* 0 OA 습도 평균(%) */
+      KNN_SESS.rhMax || (oaRh === null ? 60 : oaRh),              /* 1 OA 습도 최대(%) */
+      Math.min(60, Math.max(0, rh95)),                            /* 2 95% 이상 지속(분) */
+      Math.max(0, Math.min(20, tDiff)),                           /* 3 OA 온도-이슬점차(℃) */
+      Math.max(-10, Math.min(10, absDiff)),                       /* 4 실내-OA 절대습도차(g/kg) */
+      Math.min(600, Math.max(0, runMin)),                         /* 5 운전 시간(분) */
+      fan,                                                        /* 6 평균 팬 단계 */
+      raw === null ? 900 : raw                                    /* 7 시작 수분값 */
+    ];
+  }
+  function knnFactoryGrade() {
+    const rh95Min = Math.round(KNN_SESS.rh95Ms / dryTimerUnitMs());
+    return rh95Min > checkInt("sb_cfg_knn_rule_humid_min", 20, 5, 60) ? 1 : 0;
+  }
+  function knnPredictDry() {
     const recs = knnRecords();
-    recs.push({ t: now, y: label, v: v });
+    const k = knnK();
+    if (recs.length < k) {
+      const g = k ? knnFactoryGrade() : 0;
+      return { grade: g, totalMin: [30, 45, 60][g], from: "rule" };
+    }
+    const v = knnFeatures(undefined, undefined);
+    const SCALE = [100, 100, 60, 20, 20, 600, 4, 1023];
+    const dists = recs.map(r => {
+      let sum = 0;
+      for (let i = 0; i < 8; i++) {
+        const b = r.f[i];
+        if (typeof b !== "number" || !isFinite(b)) continue;
+        const d = (v[i] - b) / SCALE[i];
+        sum += d * d;
+      }
+      return { d: sum, g: r.g };
+    });
+    dists.sort((a, b) => a.d - b.d);
+    const kk = Math.min(k, dists.length);
+    const votes = [0, 0, 0];
+    for (let i = 0; i < kk; i++) votes[dists[i].g]++;
+    let grade = 0;
+    for (let g = 1; g <= 2; g++) if (votes[g] >= votes[grade]) grade = g;   /* 동점이면 긴 쪽(안전한 쪽) */
+    return { grade: grade, totalMin: [30, 45, 60][grade], from: "knn" };
+  }
+  function knnRecordDry(grade, opt) {
+    const g = (grade === 0 || grade === 1 || grade === 2) ? grade : 0;
+    const f = knnFeatures(opt && opt.startRaw !== undefined ? opt.startRaw : null, opt ? opt.runMin : undefined);
+    if (!f) return false;
+    const recs = knnRecords();
+    recs.push({ t: Date.now(), g: g, f: f });
     const max = knnMax();
     while (recs.length > max) recs.shift();
     knnSave(recs);
-    KNN.lastAt = now;
-    KNN.lastLabel = label;
-    KNN.pulseUntil = now + KNN_PULSE_MS;   /* 결로 상태 전환 직후 샘플 기록 순간 → AI 학습 표시 */
+    KNN.lastAt = Date.now();
+    KNN.pulseUntil = Date.now() + KNN_PULSE_MS;   /* 건조 사이클 저장 순간 → AI 학습 표시 */
     clearTimeout(KNN.pulseTm);
     KNN.pulseTm = setTimeout(() => { renderIcons(); renderKnnLive(); }, KNN_PULSE_MS + 60);
     return true;
   }
-  /* 결로/정상 상태 전환 동기화: AI 감시 중에만, 청정/취침/오류 폴백/정지 중에는 기록하지 않는다 */
-  function knnSync() {
-    if (!S.power || aiFallbackActive() || !S.fn.ai || aiBlockedByMode()) { KNN.prevDrive = null; return; }
-    const drive = aiCondDrive();
-    const ev = s4Eval();
-    if (KNN.prevDrive === null) {
-      /* 감시 시작: 기록이 아직 없으면 현재 정상 상태를 첫 기준 샘플로 기록 */
-      if (!drive && knnRecords().length === 0) knnRecord(0, ev);
-    } else if (drive && !KNN.prevDrive) {
-      knnRecord(1, ev);
-    } else if (!drive && KNN.prevDrive) {
-      knnRecord(0, ev);
-    }
-    KNN.prevDrive = drive;
-  }
-  function knnRisk() {
-    const recs = knnRecords();
-    if (!recs.length) return null;
-    const v = knnVector(s4Eval());
-    if (!knnHasData(v)) return null;
-    const dists = [];
-    recs.forEach(r => {
-      let sum = 0, n = 0;
-      for (let i = 0; i < 8; i++) {
-        const a = v[i], b = r.v[i];
-        if (a === null || b === null || b === undefined) continue;
-        const scale = (i % 2 === 0) ? 40 : 100;   /* 온도 40℃·습도 100% 폭 기준 정규화 */
-        const d = (a - b) / scale;
-        sum += d * d; n++;
-      }
-      if (n > 0) dists.push({ d: Math.sqrt(sum / n), y: r.y });
-    });
-    if (!dists.length) return null;
-    dists.sort((a, b) => a.d - b.d);
-    const k = Math.min(knnK(), dists.length);
-    let votes = 0;
-    for (let i = 0; i < k; i++) votes += dists[i].y ? 1 : 0;
-    return Math.round(votes / k * 100);
-  }
-  /* v25: AI 타일 상태 — learn(AI 학습) / predict(AI 예측) / off */
+  /* v26: AI 타일 상태 — learn(AI 학습) / predict(AI 예측) / off */
   function knnStateNow() {
     if (!S.power || !S.fn.ai || aiBlockedByMode() || aiFallbackActive()) return "off";
     const n = knnRecords().length;
-    if (COND_DRV.on || n < knnK() || Date.now() < KNN.pulseUntil) return "learn";
+    if (n < knnK() || Date.now() < KNN.pulseUntil) return "learn";
     return "predict";
   }
   function knnStateLabel() { const st = knnStateNow(); return st === "predict" ? "AI 예측" : (st === "learn" ? "AI 학습" : "대기"); }
   function aiTileAria() {
     const stTxt = knnStateNow() === "predict" ? "AI 예측" : "AI 학습";
+    if (dryEngineActive()) return "빗물 건조 중 " + stTxt;
     if (COND_DRV.on) return "결로 감지 중 " + stTxt;
     return (S.fn.bypass ? "바이패스" : "전열") + " 중 AI 감시, " + stTxt;
   }
@@ -5240,9 +5620,11 @@
     box.dataset.state = st;
     const sEl = document.getElementById("knnStateTxt");
     if (sEl) sEl.textContent = knnStateLabel();
-    const rEl = document.getElementById("knnRiskTxt");
-    const risk = knnRisk();
-    if (rEl) rEl.textContent = risk === null ? "결로 위험도 --" : ("결로 위험도 " + risk + "%");
+    const pEl = document.getElementById("knnPredictTxt");
+    if (pEl) {
+      const p = knnPredictDry();
+      pEl.textContent = "빗물 건조 예측 " + p.grade + "등급 " + p.totalMin + "분";
+    }
     const cEl = document.getElementById("knnRecTxt");
     if (cEl) cEl.textContent = "학습 기록 " + n + " / " + knnMax() + "건";
   }
@@ -5261,10 +5643,9 @@
     const n = knnClearCount() + 1;
     lsSet("sb_knn_clear_count", String(n));
     lsSet("sb_knn_clear_state", "local");
-    /* v25: 실제 학습 기록(sb_knn_records) 삭제 */
+    /* v26: 실제 학습 기록(sb_knn_records) 삭제 */
     lsDel(KNN_RECORDS_KEY);
     KNN.lastAt = 0;
-    KNN.lastLabel = null;
     KNN.pulseUntil = 0;
     clearTimeout(KNN.pulseTm);
     renderKnnLive();
@@ -6089,6 +6470,26 @@
 
     if (recipeMode === "dry") {
       body.appendChild(recipeModeHead("건조"));
+      /* v26: 빗물(수분) 센서 1개 — 시험값으로 하드웨어 없이 건조 동작 시험 */
+      const rg = rcEl("div", "rp-grp");
+      rg.id = "rainSimGrp";
+      const rh2 = rcEl("div", "rp-grp-head");
+      rh2.appendChild(rcEl("span", "rp-grp-t", "빗물 센서"));
+      rg.appendChild(rh2);
+      const simOnNow = rainSimOn();
+      const rIt = rcEl("div", "itg one");
+      rIt.appendChild(itileBtn({
+        id: "rainSimTile", key: "sb_sim_rain_on", tone: "blue", icon: "l-drop", label: "수분 센서 시험값",
+        on: simOnNow, st: simOnNow ? "ON" : "OFF",
+        aria: "수분 센서 시험값 " + (simOnNow ? "사용" : "미사용"),
+        onTap: () => { pushUndo(); lsSet("sb_sim_rain_on", simOnNow ? "0" : "1"); dryApplySettingsChange(); renderRecipe(); updateJson(true); }
+      }));
+      rg.appendChild(rIt);
+      const rGrid = rcEl("div", "nv-grid");
+      rGrid.appendChild(nvCard({ code: "빗물_시험값", key: "sb_sim_rain_val", label: "수분 시험값", unit: "수분값", def: 1023, min: 0, max: 1023, step: 1, after: dryApplySettingsChange }));
+      rg.appendChild(rGrid);
+      body.appendChild(rg);
+
       /* 건조 모드 시작 조건: 건조 시작 습도 / 유지 시간 (기존 sb_dry_rh / sb_dry_hold 유지) */
       const trig = rcEl("div", "nv-grid");
       DRY_START_VARS.forEach(def => trig.appendChild(nvCard(def)));
@@ -6143,6 +6544,19 @@
       const times = rcEl("div", "nv-grid");
       COND_START_VARS.forEach(def => times.appendChild(nvCard(def)));
       body.appendChild(times);
+
+      /* v26: 결로 차단(1단계) 급기팬 — V3 PPTX는 SA ON, 본부장님 12-22 피드백은 SA OFF → 기본 OFF, 필요 시 ON */
+      const c1g = rcEl("div", "rp-grp");
+      c1g.id = "condBlockSaGrp";
+      c1g.appendChild(rcEl("div", "it-cap", "결로 차단(1단계) 급기팬"));
+      c1g.appendChild(chkSegRow("", [["0", "OFF"], ["1", "ON"]], cond1SaOn() ? "1" : "0", (v) => {
+        pushUndo();
+        lsSet("sb_cond1_sa_fan", v === "1" ? "1" : "0");
+        renderRecipe();
+        renderAll();
+        updateJson(true);
+      }, "blue", true));
+      body.appendChild(c1g);
 
       /* v19: 4센서 결로 기준 (OA·SA·EA·RA 각각) */
       const s4g = rcEl("div", "rp-grp");
@@ -6399,11 +6813,11 @@
       aiCyc.appendChild(aiHysGrid);
       body.appendChild(aiCyc);
 
-      /* v25: 실제 k-NN 학습 상태 (실시간) — AI 학습 / AI 예측, 결로 위험도 %, 학습 기록 N / 최대건 */
+      /* v26: 빗물 건조 k-NN 상태 (실시간) — AI 학습 / AI 예측, 빗물 건조 예측 등급·시간, 학습 기록 N / 최대건 */
       const klg = rcEl("div", "rp-grp");
       klg.id = "knnLiveGrp";
       const klh = rcEl("div", "rp-grp-head");
-      klh.appendChild(rcEl("span", "rp-grp-t", "k-NN 학습 상태"));
+      klh.appendChild(rcEl("span", "rp-grp-t", "빗물 건조 AI"));
       klg.appendChild(klh);
       const klBox = rcEl("div", "ai-cond-live");
       klBox.id = "knnLive";
@@ -6412,9 +6826,9 @@
       const klSt = rcEl("span", "acl-t", "대기");
       klSt.id = "knnStateTxt";
       klBox.appendChild(klSt);
-      const klRisk = rcEl("span", "acl-v", "결로 위험도 --");
-      klRisk.id = "knnRiskTxt";
-      klBox.appendChild(klRisk);
+      const klPred = rcEl("span", "acl-v", "빗물 건조 예측 0등급 30분");
+      klPred.id = "knnPredictTxt";
+      klBox.appendChild(klPred);
       klg.appendChild(klBox);
       const klRec = rcEl("div", "it-cap", "학습 기록 0 / 200건");
       klRec.id = "knnRecTxt";
@@ -6876,12 +7290,14 @@
   const VOICE_NOTE = { cond: false, dry: false, ai: false };
   /* 상태가 새로 들어설 때(상승 에지)만 1회 발화 — 같은 상태 반복 발화 방지 */
   function voiceSync() {
-    if (!S.power || aiFallbackActive()) { VOICE_NOTE.cond = false; VOICE_NOTE.dry = false; VOICE_NOTE.ai = false; return; }
+    if (!S.power || aiFallbackActive()) { VOICE_NOTE.cond = false; VOICE_NOTE.dry = false; VOICE_NOTE.ai = false; dryVoicePending = false; return; }
     const condDrive = aiCondDrive();
     const condOn = !!(S.fn.condense || condDrive);
-    const dryOn = !!(S.fn.dry || (S.fn.ai && condDrive));
+    const dryEngineNow = dryEngineActive();
+    const dryOn = !!(S.fn.dry || dryEngineNow);
     const aiOn = !!S.fn.ai;
-    if (condOn && !VOICE_NOTE.cond) speakText("결로가 발생하였습니다");
+    if (dryVoicePending && dryEngineNow) { dryVoicePending = false; speakText("빗물이 감지되어 건조 모드를 시작합니다"); }
+    else if (condOn && !VOICE_NOTE.cond) speakText("결로가 발생하였습니다");
     else if (dryOn && !VOICE_NOTE.dry && !condOn) speakText("건조 모드 동작 중입니다");
     else if (aiOn && !VOICE_NOTE.ai && !condOn && !dryOn) speakText("AI 모드 동작 중입니다");
     VOICE_NOTE.cond = condOn;
@@ -6954,6 +7370,8 @@
     playSplash._tm = setTimeout(() => splash.classList.add("hide"), SPLASH_BAR_MS);
   }
 
+  setInterval(dryEngineTick, 200);
+  dryLastRainKey = rainKey();
   renderAll();
   renderAdmin();
   renderBt();
